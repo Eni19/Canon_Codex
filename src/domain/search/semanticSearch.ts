@@ -22,6 +22,7 @@ export interface SemanticIndexStatus {
   active: number
   indexed: number
   running: boolean
+  preparing: boolean
   error: string | null
 }
 

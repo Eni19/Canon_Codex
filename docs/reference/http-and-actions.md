@@ -36,9 +36,11 @@ incluem `entityId`, `title`, `type`, `source`, `pageId` (nulo nas outras origens
 Cada registro aparece uma vez.
 
 `GET /api/search/semantic/index?worldId=<uuid>` consulta `{ status }` sem cache.
-O status tem `available`, `enabled`, `active`, `indexed`, `running` e `error`.
+O status tem `available`, `enabled`, `active`, `indexed`, `running`, `preparing` e `error`.
+`preparing` indica que o processo Python e o modelo estão sendo preparados.
 `POST /api/search/semantic/index` recebe `{ worldId }` em JSON e ativa ou retoma o índice
-em segundo plano. As duas rotas comparam o mundo solicitado com o mundo ativo. Respostas de erro
+em segundo plano. A tela chama o POST na primeira abertura de um mundo com índice inativo.
+As duas rotas comparam o mundo solicitado com o mundo ativo. Respostas de erro
 incluem 400 para dados inválidos, 409 para mundo divergente, 415 para POST sem JSON e
 503 se o modelo necessário à consulta não puder ser usado. No backend legado, a consulta de
 status indica indisponibilidade e os POSTs de pesquisa ou ativação retornam 409.

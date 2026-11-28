@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
     '/*': ['./workspace/**/*', './.venv/**/*', './**/*.sqlite', './**/*.sqlite-*'],
   },
   outputFileTracingIncludes: {
-    '/*': ['./scripts/semantic-search/worker.py'],
+    '/*': ['./scripts/semantic-search/setup.mjs', './scripts/semantic-search/requirements.txt', './scripts/semantic-search/worker.py'],
   },
   experimental: {
     serverActions: {

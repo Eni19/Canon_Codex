@@ -1,10 +1,11 @@
 import 'server-only'
-import { spawn } from 'node:child_process'
+import { execFile, spawn } from 'node:child_process'
 import type { ChildProcessByStdio } from 'node:child_process'
 import { Socket } from 'node:net'
 import { resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import type { Readable, Writable } from 'node:stream'
+import { promisify } from 'node:util'
 import { z } from 'zod'
 
 const startupTimeoutMs = 45_000
@@ -14,11 +15,15 @@ const idleTimeoutMs = 120_000
 const retryDelayMs = 10_000
 const maxQueuedJobs = 64
 const sourceBatchSize = 4
+const setupTimeoutMs = 100 * 60_000
 const vectorBatchSize = 4
 
 const unavailable = 'Não foi possível carregar o modelo da pesquisa semântica.'
 const inferenceFailure = 'Falha ao calcular vetores da pesquisa semântica.'
+const setupFailure = 'Não foi possível preparar o ambiente local da pesquisa semântica.'
 
+const execFileAsync = promisify(execFile)
+const setupResult = z.union([z.object({ python: z.string().min(1) }), z.object({ error: z.string().min(1) })])
 const readyMessage = z.object({ ready: z.string().min(1), dimensions: z.number().int().positive() })
 const resultMessage = z.object({ id: z.number().int(), result: z.unknown(), error: z.string().optional() })
 const vectorArray = z.array(z.number().finite())
@@ -76,8 +81,12 @@ class SemanticWorker {
   async metadata() {
     if (this.connection) return this.connection.start
     if (Date.now() < this.retryAfter) throw new Error(unavailable)
+    return this.connect(await preparePython())
+  }
 
-    const python = process.env.CANON_SEMANTIC_PYTHON || (process.platform === 'win32' ? 'python' : 'python3')
+  private connect(python: string) {
+    if (this.connection) return this.connection.start
+    if (Date.now() < this.retryAfter) throw new Error(unavailable)
     const script = resolve(process.cwd(), 'scripts/semantic-search/worker.py')
     const child = spawn(/* turbopackIgnore: true */ python, ['-u', script], {
       stdio: ['pipe', 'pipe', 'ignore'],
@@ -212,6 +221,7 @@ class SemanticWorker {
   private fail(connection: WorkerConnection, message: string, backoff = true) {
     if (this.connection !== connection) return
     this.connection = null
+    if (!connection.metadata) runtime.canonSemanticPython = undefined
     this.retryAfter = backoff ? Date.now() + retryDelayMs : 0
     clearTimeout(connection.timeout)
     connection.process.kill('SIGKILL')
@@ -294,6 +304,34 @@ export class LocalSemanticModel {
 
 const runtime = globalThis as typeof globalThis & {
   canonLocalSemanticWorker?: SemanticWorker
+  canonSemanticPython?: Promise<string>
+}
+
+export class SemanticSetupError extends Error {}
+
+function preparePython(): Promise<string> {
+  return runtime.canonSemanticPython ??= runSetup().catch((error: unknown) => {
+    runtime.canonSemanticPython = undefined
+    throw error
+  })
+}
+
+async function runSetup(): Promise<string> {
+  const script = resolve(process.cwd(), 'scripts/semantic-search/setup.mjs')
+  const output = await execFileAsync(/* turbopackIgnore: true */ process.execPath, [script, '--json'], {
+    timeout: setupTimeoutMs,
+    windowsHide: true,
+  }).then(({ stdout }) => stdout, (error: { stdout?: string }) => error.stdout ?? '')
+  let response: unknown
+  try {
+    response = JSON.parse(output)
+  } catch {
+    throw new SemanticSetupError(setupFailure)
+  }
+  const parsed = setupResult.safeParse(response)
+  if (!parsed.success) throw new SemanticSetupError(setupFailure)
+  if ('error' in parsed.data) throw new SemanticSetupError(parsed.data.error)
+  return parsed.data.python
 }
 
 export function getLocalSemanticModel(): Promise<LocalSemanticModel> {

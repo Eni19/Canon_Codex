@@ -6,13 +6,13 @@ import type { SemanticIndexStatus, SemanticSearchRequest } from '@/domain/search
 import type { World } from '@/domain/worlds/world'
 import { getSemanticSearchRepository, getWorldRepository } from '@/repositories'
 import type { SemanticArticle, SemanticSearchRepository } from '@/repositories/contracts/semanticSearchRepository'
-import { getLocalSemanticModel, type LocalSemanticModel } from './localSemanticModel'
+import { getLocalSemanticModel, SemanticSetupError, type LocalSemanticModel } from './localSemanticModel'
 
 const extractionVersion = 1
 const idleDelayMs = 5_000
 const modelError = 'A pesquisa semântica não conseguiu usar o modelo local. Verifique a instalação do Python e o cache do modelo.'
 const indexError = 'Não foi possível atualizar o índice semântico. Tente indexar novamente.'
-const unavailable = { available: false, enabled: false, active: 0, indexed: 0, running: false, error: null } satisfies SemanticIndexStatus
+const unavailable = { available: false, enabled: false, active: 0, indexed: 0, running: false, preparing: false, error: null } satisfies SemanticIndexStatus
 
 interface IndexJob {
   running: boolean
@@ -37,8 +37,8 @@ function profileFor(world: World, model: LocalSemanticModel): string {
 async function loadModel(): Promise<LocalSemanticModel> {
   try {
     return await getLocalSemanticModel()
-  } catch {
-    throw new SemanticSearchError(modelError, 503)
+  } catch (error) {
+    throw new SemanticSearchError(error instanceof SemanticSetupError ? error.message : modelError, 503)
   }
 }
 
@@ -103,7 +103,10 @@ export function getSemanticIndexStatus(world: World): SemanticIndexStatus {
   if (repo.isEnabled(world.id) && !jobs.has(world.id)) begin(repo, world.id)
   const job = jobs.get(world.id)
   const profile = job?.model ? profileFor(world, job.model) : undefined
-  return { ...repo.progress(world.id, profile), available: true, running: job?.running ?? false, error: job?.error ?? null }
+  return {
+    ...repo.progress(world.id, profile), available: true,
+    running: job?.running ?? false, preparing: Boolean(job?.running && !job.model), error: job?.error ?? null,
+  }
 }
 
 export function startSemanticIndex(world: World): SemanticIndexStatus {

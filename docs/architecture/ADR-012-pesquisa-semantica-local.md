@@ -4,7 +4,10 @@
 
 A pesquisa semântica está implementada para os registros ativos de mundos no SQLite. A interface
 combina filtros de origem e tipo, mostra o progresso do índice e abre a fonte do trecho retornado.
-O [guia de pesquisa](../user-guide/semantic-search.md) descreve a operação.
+A primeira visita à tela, em um mundo SQLite, inicia a preparação local e a indexação
+automaticamente. `scripts/semantic-search/setup.mjs` prepara um ambiente compartilhado por
+instalação e reaproveita o cache offline. O [guia de pesquisa](../user-guide/semantic-search.md)
+descreve a operação.
 
 ## Contexto
 
