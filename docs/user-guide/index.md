@@ -1,7 +1,7 @@
 # Guia de uso
 
-> **Estado:** implementado · **Última verificação:** 27/11/2026, rotas da tabela contra `src/app/` e busca em
-> `src/components/wiki/command-palette.tsx`.
+> **Estado:** implementado · **Última verificação:** 28/11/2026, rota de pesquisa semântica e
+> navegação em `src/components/wiki/wiki-sidebar-nav.tsx`.
 
 O Canon Codex é uma aplicação local. O fluxo normal é: escolher um mundo na biblioteca, criar
 registros, enriquecer o conteúdo, conectar referências e, quando necessário, preparar um quadro ou
@@ -15,6 +15,7 @@ uma cena para apresentação.
 | Início do mundo ativo | `/codex` |
 | Consulta mensal, anual e agenda de Eventos; configuração do calendário | `/calendar` |
 | Todos os registros | `/all` |
+| [Pesquisa semântica](semantic-search.md) | `/search/semantic` |
 | Catálogo de um tipo | `/<entityType>` |
 | Nova entidade | `/<entityType>/new` |
 | Leitura/edição | `/entity/<entityId>` e `/entity/<entityId>/edit` |
@@ -34,6 +35,9 @@ termos mais longos toleram erro de digitação. `#etiqueta` filtra pelos registr
 começam assim, e o resto do texto continua buscando. Use **↑**/**↓** para escolher e **Enter** ou
 clique para abrir o registro; **Esc** fecha. As regras de ordenação estão na
 [referência da rota de busca](../reference/http-and-actions.md).
+
+Para encontrar trechos de registros por assunto, abra [Pesquisa semântica](semantic-search.md)
+na barra lateral.
 
 ## Caderno do Codex
 

@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { ReactNode } from 'react'
-import { CalendarDays, Clapperboard, LayoutDashboard, LibraryBig, FolderInput, Layers, Music, Network, Search, Settings } from 'lucide-react'
+import { CalendarDays, Clapperboard, LayoutDashboard, LibraryBig, FolderInput, Layers, Music, Network, ScanSearch, Search, Settings } from 'lucide-react'
 import { EntityTypeIcon } from '@/components/entities/entity-type-icon'
 import { useCodexSettings } from '@/components/wiki/codex-settings-provider'
 import { useCommandPalette } from '@/components/wiki/command-palette-provider'
@@ -56,6 +56,9 @@ export function WikiSidebarNav({
           </span>
         )}
       </button>
+      <SidebarLink href="/search/semantic" active={pathname === '/search/semantic'} collapsed={collapsed} label="Pesquisa semântica" onNavigate={onNavigate}>
+        <ScanSearch className="size-4" />
+      </SidebarLink>
       <SidebarLink href="/" active={false} collapsed={collapsed} label="Trocar Codex" onNavigate={onNavigate}>
         <FolderInput className="size-4" />
       </SidebarLink>
@@ -73,7 +76,7 @@ export function WikiSidebarNav({
           <SidebarLink
             key={type.id}
             href={`/${type.id}`}
-            active={pathname.startsWith(`/${type.id}`)}
+            active={pathname !== '/search/semantic' && pathname.startsWith(`/${type.id}`)}
             collapsed={collapsed}
             label={type.pluralLabel}
             onNavigate={onNavigate}

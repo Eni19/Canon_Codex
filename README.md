@@ -27,6 +27,10 @@ No Windows, `Iniciar Canon Codex.cmd` faz o mesmo com um duplo clique: instala a
 responde. Se o servidor já estiver rodando, apenas abre o navegador. Fechar a janela encerra o
 servidor.
 
+A [pesquisa semântica](docs/user-guide/semantic-search.md) tem uma
+[configuração local opcional](docs/reference/configuration.md#configuração-da-pesquisa-semântica)
+de Python e do modelo.
+
 ## Onde ficam os dados
 
 O banco padrão é `workspace/canon-codex.sqlite`. A pasta `workspace/` é privada e fica fora do

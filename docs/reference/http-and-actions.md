@@ -1,6 +1,6 @@
 # Referência HTTP e Server Actions
 
-> **Estado:** implementado · **Última verificação:** 27/11/2026, todas as rotas de `src/app/api/` e
+> **Estado:** implementado · **Última verificação:** 28/11/2026, todas as rotas de `src/app/api/` e
 > todas as actions exportadas de `src/app/actions/` têm seção aqui; filtros de busca conferidos em
 > `src/app/api/entities/search/route.ts` e `src/services/search/searchEntities.ts`.
 
@@ -25,6 +25,23 @@ Pan e zoom espacial são estado local e não gravam URL, documentos ou payloads 
 Filtros não reiniciam a câmera; trocar orientação é uma mudança explícita de layout.
 
 ## Route Handlers
+
+### Pesquisa semântica
+
+`POST /api/search/semantic` recebe JSON com `worldId`, `query` de até 500 caracteres,
+`limit` (5, 10, 20 ou 50, padrão 10), `source` opcional (`content`, `sheet` ou `identity`)
+e `type` opcional (ID de um tipo do mundo). Responde com `{ results, status }`. Os resultados
+incluem `entityId`, `title`, `type`, `source`, `pageId` (nulo nas outras origens),
+`label`, `text` e o cosseno `score`. Filtros de origem e tipo são aplicados antes do ranking.
+Cada registro aparece uma vez.
+
+`GET /api/search/semantic/index?worldId=<uuid>` consulta `{ status }` sem cache.
+O status tem `available`, `enabled`, `active`, `indexed`, `running` e `error`.
+`POST /api/search/semantic/index` recebe `{ worldId }` em JSON e ativa ou retoma o índice
+em segundo plano. As duas rotas comparam o mundo solicitado com o mundo ativo. Respostas de erro
+incluem 400 para dados inválidos, 409 para mundo divergente, 415 para POST sem JSON e
+503 se o modelo necessário à consulta não puder ser usado. No backend legado, a consulta de
+status indica indisponibilidade e os POSTs de pesquisa ou ativação retornam 409.
 
 ### Download do calendário
 

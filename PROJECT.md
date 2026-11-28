@@ -1,7 +1,7 @@
 # PROJECT.md: memória arquitetural do Canon Codex
 
 > **Estado:** implementado · **Última verificação:** 29/11/2026, `package.json`,
-> `src/repositories/index.ts` e `src/components/entities/entity-page.tsx`.
+> `src/repositories/index.ts`, `src/components/entities/entity-page.tsx` e `src/services/search/`.
 
 Este arquivo guarda as regras e decisões que orientam qualquer mudança no código. Ele não descreve
 cada funcionalidade: o funcionamento de cada área está na [arquitetura](docs/architecture/overview.md)
@@ -26,7 +26,8 @@ exposto fora de `localhost` ([operação e privacidade](docs/reference/operation
 - Tailwind CSS v4, componentes locais no estilo shadcn/Radix e lucide-react;
 - Zod para validar dados persistidos e entradas;
 - Tiptap/ProseMirror para conteúdo rico, isolado por `ContentDocument` ([ADR-004](docs/architecture/ADR-004-editor.md));
-- Fuse.js para busca local;
+- Fuse.js para busca por nome e etiquetas. A pesquisa semântica usa SQLite e um subprocesso local
+  Python com Sentence Transformers ([ADR-012](docs/architecture/ADR-012-pesquisa-semantica-local.md));
 - Konva para os canvas de relacionamentos (`src/components/relations/relationship-scene.ts`), Cenas
   (`src/components/scenes/scene-stage.ts`) e Quadros (`src/components/boards/board-stage.ts`), com
   câmera e geometria comuns em `src/domain/canvas/` ([ADR-007](docs/architecture/ADR-007-konva-canvas.md));
@@ -68,7 +69,8 @@ src/lib/            caminhos, escrita atômica e registry de migrações
 em `src/repositories/index.ts` escolhe o driver e entrega cinco contratos: `WorldRepository`,
 `AssetStore`, `BoardRepository`, `SceneRepository` e `PlaylistRepository`
 ([ADR-001](docs/architecture/ADR-001-local-first-storage.md)). No SQLite entrega também o
-`TrashRepository`; no filesystem, `getTrashRepository()` devolve `null`.
+`TrashRepository` e o `SemanticSearchRepository`; no filesystem, essas factories devolvem
+`null`.
 
 - SQLite é o driver padrão ([ADR-006](docs/architecture/ADR-006-sqlite-storage.md)); o filesystem
   JSON continua para bibliotecas antigas com `PERSISTENCE_DRIVER=filesystem`.

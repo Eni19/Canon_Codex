@@ -10,7 +10,7 @@ export const semanticSearchRequest = semanticWorldRequest.extend({
   query: z.string().trim().min(1).max(semanticQueryMaxLength),
   limit: z.literal(semanticLimits).default(10),
   source: semanticSourceSchema.optional(),
-  type: z.string().min(1).max(128).optional(),
+  type: z.string().min(1).optional(),
 })
 
 export type SemanticSearchRequest = z.output<typeof semanticSearchRequest>
