@@ -1,5 +1,10 @@
 import K from 'konva'
 import type { ShapeConfig } from 'konva/lib/Shape'
+import { traceSilhouette } from '@/domain/canvas/entitySilhouettes'
+import { entityVisualFor, NEUTRAL_ENTITY_VISUAL, type SilhouetteId, type TextureId } from '@/domain/entities/entityVisual'
+import { typeIconBitmap } from '@/components/entities/type-icon-bitmap'
+import { getCardDisplay, subscribeCardDisplay } from '@/lib/canvas/cardDisplay'
+import { readTextureTheme, texturePaint } from '@/lib/canvas/textureTheme'
 import {
   CARD_HEIGHT, CARD_WIDTH, cardCenter, fitGraph, freeArrowPoints, relationshipLanes, relationshipPoints, resizeGraph, zoomGraph,
   type ArrowEndpoint, type Camera, type Point,
@@ -15,7 +20,7 @@ export type SceneState = {
   entities: GraphEntity[]; relations: Relation[]; styles: GraphStyle[]; annotations: FreeArrow[]
   visibleIds: Set<string>; visibleRelationIds: Set<string>; positions: Record<string, Point>
   dimmedIds: Set<string>; dimmedRelationIds: Set<string>
-  typeLabels: Record<string, string>
+  typeLabels: Record<string, string>; typeIcons: Record<string, string>
   tool: GraphTool; source: string; target: string; selectedCard: string; selectedEdge: string; selectedArrow: string
   arrowStart: ArrowEndpoint | null; arrowEnd: ArrowEndpoint | null
 }
@@ -45,7 +50,8 @@ const isField = (target: EventTarget | null) => target instanceof Element && !!t
 function readPalette(host: HTMLElement) {
   const style = getComputedStyle(host)
   const token = (name: string) => style.getPropertyValue('--' + name).trim()
-  return { card: token('surface-raised'), text: token('foreground'), muted: token('muted-foreground'), border: token('input'), accent: token('primary') }
+  const colors = { card: token('surface-raised'), text: token('foreground'), muted: token('muted-foreground'), border: token('input'), accent: token('primary') }
+  return { ...colors, texture: readTextureTheme({ card: colors.card, background: token('background'), foreground: colors.text, texts: [colors.text, colors.muted] }) }
 }
 
 type CurveConfig = ShapeConfig & { points?: number[] }
@@ -76,16 +82,43 @@ function traceCurve(context: K.Context, shape: K.Shape) {
   context.strokeShape(shape)
 }
 
+// Cards take the silhouette of their record type (ADR-011). Every silhouette fits the card box and
+// touches the midpoint of each side, so anchors and framing still use the box; clicks use it too,
+// which keeps the hit graph a plain rectangle.
+// The texture is a second fill of the same outline, between the solid fill and the stroke.
+type TexturePaint = (target: CanvasRenderingContext2D) => { pattern: CanvasPattern; opacity: number } | null
+type CardBoxConfig = ShapeConfig & { silhouette?: SilhouetteId; texture?: TexturePaint | null }
+const silhouetteOf = (shape: K.Shape) => (shape.getAttr('silhouette') as SilhouetteId | undefined) ?? NEUTRAL_ENTITY_VISUAL.silhouette
+function traceCardBox(context: K.Context, shape: K.Shape) {
+  context.beginPath()
+  traceSilhouette(context, silhouetteOf(shape), 0, 0, CARD_WIDTH, CARD_HEIGHT)
+  const paint = (shape.getAttr('texture') as TexturePaint | null | undefined)?.(context._context)
+  if (!paint) { context.fillStrokeShape(shape); return }
+  context.fillShape(shape)
+  const native = context._context, alpha = native.globalAlpha
+  native.globalAlpha = alpha * paint.opacity; native.fillStyle = paint.pattern; native.fill()
+  native.globalAlpha = alpha
+  context.strokeShape(shape)
+}
+function hitCardBox(context: K.Context, shape: K.Shape) {
+  context.beginPath()
+  context.rect(0, 0, CARD_WIDTH, CARD_HEIGHT)
+  context.closePath()
+  context.fillStrokeShape(shape)
+}
+
 function createCard(item: GraphEntity, point: Point) {
   const group = new K.Group(point)
-  const box = new K.Rect({ width: CARD_WIDTH, height: CARD_HEIGHT, cornerRadius: 8, strokeWidth: 1.5, perfectDrawEnabled: false })
+  const box = new K.Shape<CardBoxConfig>({ width: CARD_WIDTH, height: CARD_HEIGHT, sceneFunc: traceCardBox, hitFunc: hitCardBox, strokeWidth: 1.5, perfectDrawEnabled: false })
   const title = new K.Text({ x: 13, y: 11, width: 154, height: 34, fontSize: 15, lineHeight: 1.12, fontStyle: 'bold', fontFamily: 'system-ui', ellipsis: true, wrap: 'word', listening: false })
-  const type = new K.Text({ x: 13, y: 49, width: 154, fontSize: 12, fontFamily: 'system-ui', ellipsis: true, wrap: 'none', listening: false })
+  // The type's icon leads the type label, so the type never depends on colour alone (ADR-011).
+  const icon = new K.Image({ x: 13, y: 47, width: 14, height: 14, image: undefined, listening: false, perfectDrawEnabled: false })
+  const type = new K.Text({ x: 32, y: 49, width: 135, fontSize: 12, fontFamily: 'system-ui', ellipsis: true, wrap: 'none', listening: false })
   const port = new K.Circle({ x: CARD_WIDTH - 1, y: CARD_HEIGHT / 2, radius: 7, hitStrokeWidth: 16, strokeWidth: 2, perfectDrawEnabled: false })
   group.setAttr('graphHit', { kind: 'card', id: item.id } satisfies Hit)
   port.setAttr('graphHit', { kind: 'port', id: item.id } satisfies Hit)
-  group.add(box, title, type, port)
-  return { group, box, title, type, port }
+  group.add(box, title, icon, type, port)
+  return { group, box, title, icon, type, port }
 }
 function createEdge(id: string) {
   const group = new K.Group()
@@ -124,23 +157,53 @@ export function createRelationshipScene(host: HTMLDivElement, callbacks: Callbac
   const edgesLayer = new K.Layer()
   const cardsLayer = new K.Layer()
   const preview = new K.Arrow({ visible: false, listening: false, pointerLength: 12, pointerWidth: 10, strokeWidth: 2.5, dash: [7, 4] })
-  const targetRing = new K.Rect({ visible: false, listening: false, width: CARD_WIDTH, height: CARD_HEIGHT, cornerRadius: 8, strokeWidth: 3 })
-  let batchedCards: (Point & { id: string; faded?: boolean })[] = []
+  const targetRing = new K.Shape<CardBoxConfig>({ visible: false, listening: false, width: CARD_WIDTH, height: CARD_HEIGHT, sceneFunc: traceCardBox, strokeWidth: 3 })
+  let batchedCards: (Point & { id: string; silhouette: SilhouetteId; texture: TextureId; faded?: boolean })[] = []
   let batchedPorts = false
+  // Below PORT_SCALE cards are a few pixels tall: only silhouette and fill are drawn.
+  let texturesVisible = true
+  const pixelRatio = () => cardsLayer.getCanvas().getPixelRatio()
+  // Texture strength and high-contrast modes, from the browser setting and the system (ADR-011).
+  let display = getCardDisplay()
+  const paintTexture = (texture: TextureId, target: CanvasRenderingContext2D) => {
+    if (!texturesVisible || display.textureScale === 0) return null
+    const paint = texturePaint(palette.texture, texture, target, pixelRatio())
+    return paint && { pattern: paint.pattern, opacity: paint.opacity * display.textureScale }
+  }
+  const cardTexture = (texture: TextureId): TexturePaint | null =>
+    texture === 'none' ? null : (target) => paintTexture(texture, target)
+  // Icons load asynchronously; when one is ready the cards are synced again, once per frame.
+  let iconFrame = 0
+  const iconReady = () => { if (!iconFrame) iconFrame = requestAnimationFrame(() => { iconFrame = 0; if (state) sync(state) }) }
+  const outlineColor = () => display.strongOutline ? palette.text : palette.border
+  const outlineWidth = (active = false) => (active ? 2.5 : 1.5) + (display.strongOutline ? 1.5 : 0)
   const cardBatch = new K.Shape({ listening: false, perfectDrawEnabled: false, sceneFunc(context) {
     if (!batchedCards.length) return
     const solid = new Path2D(), faded = new Path2D(), ports = new Path2D()
+    // Textured cards are traced once more, into one path per texture: at most 17 extra fills.
+    const textured = new Map<TextureId, Path2D>()
     for (const point of batchedCards) {
       const path = point.faded ? faded : solid
-      path.roundRect(point.x, point.y, CARD_WIDTH, CARD_HEIGHT, 8)
+      traceSilhouette(path, point.silhouette, point.x, point.y, CARD_WIDTH, CARD_HEIGHT)
+      if (texturesVisible && display.textureScale > 0 && !point.faded && point.texture !== 'none') {
+        let texturePath = textured.get(point.texture)
+        if (!texturePath) textured.set(point.texture, texturePath = new Path2D())
+        traceSilhouette(texturePath, point.silhouette, point.x, point.y, CARD_WIDTH, CARD_HEIGHT)
+      }
       if (batchedPorts) { ports.moveTo(point.x + CARD_WIDTH + 6, point.y + CARD_HEIGHT / 2); ports.arc(point.x + CARD_WIDTH - 1, point.y + CARD_HEIGHT / 2, 7, 0, Math.PI * 2) }
     }
     context.save()
-    context.setAttr('lineWidth', 1.5)
-    context.setAttr('fillStyle', palette.card); context.setAttr('strokeStyle', palette.border)
-    for (const [path, alpha] of [[solid, 1], [faded, 0.22]] as const) {
-      context.setAttr('globalAlpha', alpha); context.fill(path); context.stroke(path)
+    context.setAttr('lineWidth', outlineWidth())
+    context.setAttr('fillStyle', palette.card); context.setAttr('strokeStyle', outlineColor())
+    context.setAttr('globalAlpha', 1); context.fill(solid)
+    for (const [texture, path] of textured) {
+      const paint = paintTexture(texture, context._context)
+      if (!paint) continue
+      context.setAttr('globalAlpha', paint.opacity); context.setAttr('fillStyle', paint.pattern); context.fill(path)
     }
+    context.setAttr('globalAlpha', 1); context.stroke(solid)
+    context.setAttr('fillStyle', palette.card)
+    context.setAttr('globalAlpha', 0.22); context.fill(faded); context.stroke(faded)
     if (batchedPorts) { context.setAttr('globalAlpha', 1); context.setAttr('fillStyle', palette.accent); context.fill(ports) }
     context.restore()
   } })
@@ -260,6 +323,10 @@ export function createRelationshipScene(host: HTMLDivElement, callbacks: Callbac
     return (hit?.kind === 'card' || hit?.kind === 'port') && state?.visibleIds.has(hit.id) && !state.dimmedIds.has(hit.id) ? hit.id : ''
   }
   const cardPosition = (id: string) => cards.get(id)?.group.position()
+  const showTargetRing = (id: string, point: Point) => {
+    const box = cards.get(id)?.box
+    targetRing.setAttrs({ ...point, stroke: palette.accent, silhouette: box ? silhouetteOf(box) : NEUTRAL_ENTITY_VISUAL.silhouette })
+  }
   const annotationVisible = (arrow: FreeArrow) =>
     ![arrow.startCardId, arrow.endCardId].some((id) => id && cards.has(id) && !state?.visibleIds.has(id))
   function redrawPreview(p: Point | null) {
@@ -269,7 +336,7 @@ export function createRelationshipScene(host: HTMLDivElement, callbacks: Callbac
       const destination = state.arrowEnd ?? (p && hover !== state.arrowStart?.cardId ? { point: world(p), cardId: hover || undefined } : null)
       const target = destination?.cardId ? cardPosition(destination.cardId) : undefined
       targetRing.visible(!!(state.arrowStart && target))
-      if (target) targetRing.setAttrs({ ...target, stroke: palette.accent })
+      if (target && destination?.cardId) showTargetRing(destination.cardId, target)
       preview.visible(!!(state.arrowStart && destination))
       if (state.arrowStart && destination) {
         const points = freeArrowPoints(state.arrowStart, destination, cardPosition)
@@ -286,7 +353,7 @@ export function createRelationshipScene(host: HTMLDivElement, callbacks: Callbac
     const from = start ? { x: start.x + CARD_WIDTH, y: start.y + CARD_HEIGHT / 2 } : null
     const to = end ? cardCenter(end) : (p && hover !== originId && world(p))
     targetRing.visible(!!(start && end))
-    if (end) targetRing.setAttrs({ ...end, stroke: palette.accent })
+    if (end) showTargetRing(endId, end)
     const finalized = !!(start && state.target && !(drag?.hit?.kind === 'port' && drag.moved))
     preview.visible(!!(from && to && (!finalized || end)))
     if (from && to) {
@@ -326,18 +393,20 @@ export function createRelationshipScene(host: HTMLDivElement, callbacks: Callbac
     }
     overview.visible(lowDetail)
     const batch = camera.scale < TITLE_SCALE
+    texturesVisible = camera.scale >= PORT_SCALE
     batchedCards = []
     batchedPorts = batch && camera.scale >= PORT_SCALE && state.tool === 'connect'
-    for (const [id, { group, title, type, port }] of cards) {
+    for (const [id, { group, box, title, icon, type, port }] of cards) {
       const x = group.x(), y = group.y()
       const visible = state.visibleIds.has(id) && (active === id || (x <= max.x && x + CARD_WIDTH >= min.x && y <= max.y && y + CARD_HEIGHT >= min.y))
       const selected = id === state.selectedCard || id === state.source || id === state.target || id === state.arrowStart?.cardId || id === state.arrowEnd?.cardId
       const batched = visible && batch && !selected && active !== id
-      if (batched) batchedCards.push(Object.assign({ x, y, id }, state.dimmedIds.has(id) ? { faded: true } : {}))
+      if (batched) batchedCards.push(Object.assign({ x, y, id, silhouette: silhouetteOf(box), texture: (box.getAttr('textureId') as TextureId | undefined) ?? 'none' }, state.dimmedIds.has(id) ? { faded: true } : {}))
       show(cardsLayer, group, visible && !batched)
       if (visible && !batched) {
         title.visible(camera.scale >= TITLE_SCALE || selected)
         type.visible(camera.scale >= 0.72 || selected)
+        icon.visible(type.visible() && !!icon.image())
         port.visible((camera.scale >= PORT_SCALE && state.tool === 'connect') || (camera.scale >= 0.15 && selected))
       }
     }
@@ -450,10 +519,13 @@ export function createRelationshipScene(host: HTMLDivElement, callbacks: Callbac
       if (!(drag?.moved && !drag.pan && drag.hit?.kind === 'card' && drag.hit.id === item.id)) node.group.position(point)
       const active = item.id === next.selectedCard || item.id === next.source || item.id === next.target || item.id === next.arrowStart?.cardId || item.id === next.arrowEnd?.cardId
       node.group.opacity(next.dimmedIds.has(item.id) ? 0.22 : 1)
-      node.box.setAttrs({ fill: palette.card, stroke: active ? palette.accent : palette.border, strokeWidth: active ? 2.5 : 1.5 })
+      const visual = entityVisualFor(item.type)
+      if (node.box.getAttr('textureId') !== visual.texture) node.box.setAttrs({ textureId: visual.texture, texture: cardTexture(visual.texture) })
+      node.box.setAttrs({ silhouette: visual.silhouette, fill: palette.card, stroke: active ? palette.accent : outlineColor(), strokeWidth: outlineWidth(active) })
       node.title.setAttrs({ text: item.title, fill: palette.text })
       const typeLabel = next.typeLabels[item.type] ?? item.type
       node.type.setAttrs({ text: typeLabel, fill: palette.muted })
+      node.icon.image(typeIconBitmap(next.typeIcons[item.type] ?? '', palette.muted, iconReady) ?? undefined)
       node.port.setAttrs({ fill: palette.accent, stroke: palette.card })
     }
     if (old?.relations !== next.relations) {
@@ -681,10 +753,11 @@ export function createRelationshipScene(host: HTMLDivElement, callbacks: Callbac
   observer.observe(host)
   const theme = new MutationObserver(() => { palette = readPalette(host); if (state) sync(state) })
   theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+  const unsubscribeDisplay = subscribeCardDisplay(() => { display = getCardDisplay(); if (state) sync(state) })
   return {
     sync, focus, fit, zoom: (factor: number) => setCamera(zoomGraph(camera, midpoint(), camera.scale * factor)),
     destroy() {
-      observer.disconnect(); theme.disconnect(); cancelAnimationFrame(frame)
+      observer.disconnect(); theme.disconnect(); unsubscribeDisplay(); cancelAnimationFrame(frame); cancelAnimationFrame(iconFrame)
       host.removeEventListener('pointerdown', down)
       window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true)
       window.removeEventListener('pointercancel', cancelPointer, true)

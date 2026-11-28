@@ -218,9 +218,28 @@ leitor de tela, trackpad ou tela de toque físicos. Use um mundo sintético (vej
    arrastar um cartão até uma pasta o move; o aviso de salvamento aparece e some.
 5. **Desempenho percebido.** No mundo de 500 registros, desloque, aproxime e arraste por alguns
    segundos e anote travadas visíveis, com o modelo do dispositivo e o navegador.
+6. **Tipo pela silhueta ([ADR-011](../architecture/ADR-011-entity-type-visuals.md)).** Com pelo
+   menos três pessoas, no mundo sintético com todos os tipos (`RELATIONSHIP_STRESS_TYPES=all`),
+   afaste o zoom até os títulos sumirem e peça para identificar o tipo de dez cartões sorteados.
+   Anote acertos e confusões no perfil do grafo; uma silhueta com acerto baixo deve ser trocada.
 
 Em 25/11/2026, com o Chrome emulando toque pelo CDP, o toque em um cartão abriu a ficha e a pinça
 aproximou a câmera no mundo de 500 registros. Isso não conta como validação física.
+
+Em 27/11/2026 os cartões passaram a ter a silhueta do tipo (#72). A silhueta não usa cor: todos os
+cartões mantêm o mesmo preenchimento e a mesma borda de antes, então o contraste da borda não mudou
+e o tipo continua distinguível em escala de cinza e nas simulações de daltonismo. A lista acessível
+segue anunciando o tipo em texto. O teste com pessoas do passo 6 segue pendente.
+As texturas entraram no mesmo dia: a opacidade é calculada para manter 4,5:1 nos textos do cartão
+sobre o texel mais escuro, e a textura só escurece o cartão. A borda continua com o mesmo contraste
+de antes; o critério de 3:1 para contorno e ícone (WCAG 1.4.11) fica para a fatia que reforça o
+contorno nos modos de alto contraste.
+Essa fatia entrou em seguida: com `prefers-contrast: more` ou `forced-colors: active` o contorno
+passa a 3 px na cor do texto (11,6:1 contra o cartão no tema escuro e 18,1:1 no claro, medidos
+sobre os tokens do tema) e a textura sai; o ícone do tipo
+abre o nome do tipo no cartão, e a legenda lista os tipos com cartão em miniatura e forma e textura
+por extenso. No modo padrão a borda continua com o token `--input`, abaixo de 3:1 contra o fundo do
+canvas, como já era antes do #72.
 
 ## REL-09 — Pastas no grafo
 
@@ -259,8 +278,8 @@ com leitor de tela permanece em REL-07.
 
 ## REL-08 — Etapa final: migrar os outros canvas
 
-Esta é a **última etapa**. Quadros e Cenas usam tldraw/snapshots; a Linha do Tempo usa superfície
-própria com SVG/cartões HTML. Reaproveitar base validada sem impor layout de grafo aos outros editores.
+Esta é a **última etapa**. Quadros e Cenas usavam tldraw/snapshots e já migraram para Konva
+(26/11/2026); a Linha do Tempo usa superfície própria com SVG/cartões HTML. Reaproveitar base validada sem impor layout de grafo aos outros editores.
 
 1. **Inventariar/converter:** cartões, desenhos, anotações, texto, imagens, grupos e setas vinculadas.
    Formato Canon versionado; conversor idempotente com prévia, backup, incompatibilidades e restauração.

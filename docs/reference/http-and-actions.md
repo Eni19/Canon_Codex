@@ -1,6 +1,7 @@
 # Referência HTTP e Server Actions
 
-> **Estado:** implementado · **Última verificação:** 27/11/2026, filtros em
+> **Estado:** implementado · **Última verificação:** 27/11/2026, todas as rotas de `src/app/api/` e
+> todas as actions exportadas de `src/app/actions/` têm seção aqui; filtros de busca conferidos em
 > `src/app/api/entities/search/route.ts` e `src/services/search/searchEntities.ts`.
 
 Estas são interfaces internas da aplicação. O SQLite é o driver padrão. Detalhes de caminhos e
@@ -230,6 +231,13 @@ No driver legado em arquivos, `archiveIncompleteWorldAction` recebe o nome de um
 recusa a operação se `world.json` já estiver presente, move a pasta para `trash/worlds/` e atualiza `/`.
 A seleção do mundo ativo permanece a mesma.
 
+`updateWorldPreferencesAction(worldId, preferences)` grava as preferências do mundo ativo, vindas da
+janela **Configurações** da barra lateral: tipos de conteúdo e ferramentas escondidos, ordem dos tipos
+e tipos que abrem na interface prática. Recebe argumentos simples (não `FormData`), valida com
+`WorldPreferencesSchema`, recusa se o mundo ativo mudou, grava por
+`WorldRepository.updateWorldPreferences` (que normaliza contra os tipos do mundo) e revalida o
+layout. Devolve `{ ok: true, preferences }` ou `{ ok: false, error }`, sem exceção.
+
 `updateCalendarAction` recebe o calendário serializado e o `worldId` do formulário de `/calendar`,
 valida o calendário com `CalendarSchema` e confere se o ID corresponde ao mundo ainda ativo antes de
 gravar via `WorldRepository.updateCalendar`. Em sucesso retorna
@@ -332,6 +340,20 @@ reenvios idênticos não duplicam o vínculo. Alteração e remoção comparam a
 evitar sobrescrever outra aba. A criação e a edição exigem registros ativos do mesmo mundo.
 O campo opcional `bidirectional` habilita os dois sentidos de uma relação direcional. O vínculo
 continua gravado na ficha de origem e a ficha de destino deriva a referência de entrada.
+
+### Lixeira
+
+As actions ficam em `src/app/actions/trash.ts`, exigem o SQLite (`getTrashRepository()`) e devolvem
+`{ error?: string }` em vez de lançar. Todas revalidam `/` com `layout`, porque um item restaurado
+volta aos catálogos.
+
+- `restoreTrashItemAction(worldId, kind, id)` e `discardTrashItemAction(worldId, kind, id)` conferem
+  que `worldId` é o Codex ativo; `kind` é `entity`, `board`, `scene` ou `playlist`. Item vencido
+  ou fora da lixeira volta como o erro "Este item não está mais na lixeira.";
+- `restoreWorldAction(worldId)` e `discardWorldAction(worldId)` agem sobre um Codex na lixeira da
+  biblioteca. Restaurar troca o slug por um livre se outro Codex ativo o ocupou.
+
+O prazo e a limpeza automática estão no [ADR-009](../architecture/ADR-009-trash-retention.md).
 
 ### Quadros e cenas
 

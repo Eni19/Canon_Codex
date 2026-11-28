@@ -1,7 +1,9 @@
 # Registros, tipos e relações
 
 > **Estado:** implementado · **Última verificação:** 28/11/2026, álbum na criação, leitura e edição
-> de personagens em `src/components/entities/`.
+> de personagens em `src/components/entities/`; em 27/11/2026, rótulos em negrito contra os textos
+> de `src/` e silhuetas e texturas dos cartões do grafo em `src/domain/canvas/entitySilhouettes.ts` e
+> `src/lib/canvas/entityTextures.ts`.
 
 ## Criar e editar
 
@@ -78,9 +80,9 @@ O mundo semente define 17 tipos. Casos, Pistas, Fenômenos e Documentos ficam oc
 | `character` | Personagem | retrato com enquadramento ajustável, idade, espécie, ocupação, afiliação e local atual |
 | `species` | Espécie / Povo | classificação, habitats, idiomas, características e organizações |
 | `location` | Local | blueprint/mapa, pontos de interesse e cenas associadas |
-| `organization` | Organização | dossiê, líderes, membros e grupos |
+| `organization` | Organização | caixa-arquivo, líderes, membros e grupos |
 | `case` | Caso | status, data, envolvidos e locais; apresentação genérica |
-| `event` | Evento | jornal, estado, data, local e participantes |
+| `event` | Evento | página padrão, estado, data, local e participantes |
 | `tale` | Conto | leitura editorial, capa e até 50 capítulos/páginas |
 | `document` | Documento | tipo, autor, data; apresentação genérica |
 | `evidence` | Evidência | quadro de evidência, formato, tipo, contexto e descobertas |
@@ -100,13 +102,18 @@ genérico atual não os grava; nenhum tipo semeado depende deles.
 
 ## Apresentações específicas
 
-O tipo controla propriedades e blocos, mas algumas páginas têm componentes dedicados. Em resumo:
+O tipo controla propriedades e blocos, mas algumas páginas têm componentes dedicados, por decisão
+do [ADR-010](../architecture/ADR-010-hybrid-entity-pages.md). Caso, evento, documento, pista e
+fenômeno usam o compositor genérico. Em resumo:
 
 - locais usam pontos em coordenadas percentuais de 0 a 100; cada ponto pode ser texto, evidência
   ou documento e pode ter até 20 descobertas;
+- personagens e criaturas abrem com uma formação holográfica: a página começa como um fluido
+  escuro e marmorizado, a figura da imagem se forma primeiro e o resto da página aparece a partir dela; um
+  clique ou **Esc** pula, e com movimento reduzido no sistema a página abre direto;
 - evidências aceitam até 24 descobertas e abrem numa parede 3D (veja abaixo);
 - organizações aceitam até 20 grupos e cada grupo até 30 membros;
-- artefatos aceitam até 24 detalhes com posição, rótulo e descrição;
+- objetos aceitam até 24 detalhes com posição, rótulo e descrição;
 - conceitos aceitam até 40 blocos entre visão geral, operação, estrutura, regras, exemplos,
   limitações, terminologia, diagrama e notas;
 - contos podem ter no máximo 50 páginas, chamadas de capítulos no editor;
@@ -128,7 +135,42 @@ apresentação, cada descoberta, notas contextuais, relações e referências.
   parede fecha.
 - **Arraste a parede** para movê-la e use a **roda do mouse** para aproximar, dentro de limites.
 - A luz da lanterna segue o ponteiro. Com movimento reduzido no sistema, a câmera não balança.
-- Sem WebGL, a página mostra o quadro em HTML.
+- Sem WebGL, ou com a interface **Prática** escolhida em **Configurações**, a página mostra o
+  quadro em HTML.
+
+### Caixa-arquivo da Organização
+
+A página de uma Organização é uma caixa-arquivo de papelão sobre uma mesa de arquivo de aço pintado. A caixa
+começa fechada, com a etiqueta da tampa preenchida à mão (nome, tipo, fundação e sede). Por dentro
+da tampa fica o índice do conteúdo. Cada tipo de informação é um objeto só, qualquer que seja o
+tamanho da organização (só a liderança, que costuma ser pequena, tem uma peça por pessoa):
+
+- **Dossiê:** insígnia ou capa e os dados da organização.
+- **Polaroides da liderança:** uma para cada líder, com o retrato do personagem; na leitura, os
+  subgrupos do líder e o link para a ficha.
+- **Folhas do relatório:** o conteúdo, datilografado; texto que não cabe vira folha nova.
+- **Livro de registro:** todos os membros, numerados, com a liderança primeiro (★) e os subgrupos
+  de cada um. Na leitura, **‹ ›** ou as setas viram as páginas do livro na mesa; a busca filtra por
+  nome ou subgrupo e o botão do livro abre na página daquele membro.
+- **Pasta sanfonada:** uma aba por subgrupo (as que não cabem viram "+N"). Na leitura, cada
+  subgrupo é uma divisória que abre com a descrição e os integrantes.
+- **Estatuto:** objetivos e ideais como artigos, com lacre de cera. Só aparece quando há objetivos
+  ou ideais.
+- **Correspondência:** um maço de envelopes amarrado, endereçado aos registros relacionados. Na
+  leitura ficam as relações institucionais (editáveis) e as citações em outros registros.
+
+- **Clique na tampa** (ou em **Abrir a caixa**) para abrir; clique de novo para fechar.
+- **Clique** num documento dentro da caixa para tirá-lo: ele sobe acima da borda e vai para a mesa.
+  Na mesa, **clique** para chegar perto e abrir a leitura ao lado; **Esc** ou um clique na mesa fecha.
+- **Arraste** documentos pela mesa ou de volta para dentro da caixa. **Tirar tudo** espalha o que
+  está na caixa pelo espaço livre da mesa; **Guardar tudo** devolve tudo para a pilha.
+- **Arraste a caixa** (pelas paredes, pelo fundo ou pela tampa) para mudá-la de lugar: o que está
+  dentro vai junto, e os documentos da mesa que ficarem embaixo dela são empurrados para o lado.
+  Clicar na tampa sem arrastar continua abrindo e fechando.
+- A arrumação e a posição da caixa ficam salvas neste navegador.
+- Arraste a mesa para movê-la e use a roda do mouse para aproximar.
+- Sem WebGL, ou com a interface **Prática** escolhida em **Configurações**, a página mostra o
+  dossiê em HTML.
 
 ### Bancada do Objeto
 
@@ -147,7 +189,8 @@ referências), etiquetas (tipo e marcadores) e o conteúdo como folhas do relat�
   neste navegador; **Reorganizar** volta à inicial. Arraste a bancada para movê-la e use a roda do
   mouse para aproximar.
 - O texto guia na barra de baixo tem um **×** para fechá-lo; fechado, não volta neste navegador.
-- Sem WebGL, a página mostra a ficha de catalogação em HTML.
+- Sem WebGL, ou com a interface **Prática** escolhida em **Configurações**, a página mostra a
+  ficha de catalogação em HTML.
 
 ## Referências e relações
 
@@ -164,6 +207,20 @@ Na vista do mundo inteiro, aparecem registros ativos de todos os tipos, inclusiv
 e registros que ainda não têm vínculos.
 Em um grafo denso, aproxime para ver rótulos e pontas das conexões ou selecione um vínculo para
 realçá-lo.
+
+Cada tipo do mundo semente tem um contorno de cartão próprio, para reconhecer o tipo mesmo com o
+zoom afastado, quando o nome do tipo some: Personagem é um crachá de cantos bem arredondados,
+Evento uma bandeira com ponta à direita, Pista uma etiqueta com furo à esquerda, Documento uma
+folha com o canto dobrado, e assim por diante. Tipos criados no mundo mantêm o cartão retangular.
+O contorno não muda o lugar das conexões nem a área de clique, que continua sendo o retângulo
+inteiro do cartão. Cada tipo também tem uma textura discreta no fundo do cartão, como pautas no
+Documento, tijolos na Organização e curvas de nível no Local. Ela some quando o zoom fica tão
+afastado que os cartões viram poucos pixels, e nunca deixa o texto do cartão com contraste abaixo
+de 4,5:1. O ícone do tipo abre a linha com o nome do tipo. **Mais → Legenda e estilos** começa
+pela seção **Tipos de registro**, com o cartão em miniatura, o ícone, o nome e a forma e a textura
+por extenso de cada tipo presente no grafo. A intensidade da textura se escolhe em
+**Configurações → Aparência**; com o alto contraste do sistema, a textura some e o contorno fica
+mais grosso e na cor do texto.
 
 Abra **Busca e filtros** direto na barra do grafo. Ao buscar por nome, os cartões sem correspondência
 ficam esmaecidos enquanto você digita. Eles saem do recorte com **Enter** ou uma pausa na digitação.
@@ -279,12 +336,22 @@ pela própria imagem, desfocada. Os demais tipos recortam a capa para preencher 
 
 ## Excluir e limitações
 
-**Excluir** um registro move sua pasta inteira, inclusive `content.json`, para `trash/`; ele some
-dos catálogos e não há botão de restaurar. Referências ou cartões de quadro que ainda guardem o ID
-podem mostrar **Entidade indisponível**. Não existe exclusão permanente exposta pela aplicação.
+**Excluir** um registro o leva para a **Lixeira** (barra lateral, em Ferramentas, ou `/trash`); ele
+some dos catálogos, e referências ou cartões de quadro que ainda guardem o ID mostram **Entidade
+indisponível**. A lixeira lista registros, quadros, cenas e playlists excluídos, com a data da
+exclusão e o tempo que falta para o descarte, como "Será apagado em 6 dias". Cada item tem:
+
+- **Restaurar**: devolve o item ao lugar, com relações, conteúdo e aparições;
+- **Apagar agora**: pede confirmação e apaga de vez, sem volta.
+
+Sete dias depois da exclusão o item é apagado de vez automaticamente, ao abrir o app ou, com ele
+aberto, na checagem de hora em hora. Depois disso só um [backup](../data/sqlite.md#backup-e-restauração)
+recupera o item. No driver filesystem legado não há prazo nem restauração: o registro vai para
+`trash/` e a tela da lixeira pede a conversão para SQLite.
 
 Nas linhas do tempo, registros na lixeira mantêm cartões, título próprio, nota e data, com aviso
-**Registro indisponível** e sem link para abrir o registro. Ausência definitiva também da lixeira
+**Registro indisponível** e sem link para abrir o registro. Apagar o registro de vez, pela lixeira ou
+pelo fim do prazo, remove suas aparições e relações; no filesystem legado, a ausência definitiva
 provoca a remoção das aparições na próxima consulta de linha ou origem, ou ao criar uma origem. Se o registro era o
 Evento de origem, o vínculo é limpo e o calendário preservado. Veja [linhas do tempo](timelines.md).
 

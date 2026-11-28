@@ -1,6 +1,7 @@
 // Perfil de pan, zoom e arraste do grafo via CDP (DrawFrame). Use só com mundos sintéticos.
 // Uso: node scripts/relationship-graph-profile.mjs http://localhost:3211/relationships <rótulo> [segundos]
-// CHROME_PATH aponta para o Chrome; PROFILE=1 imprime as funções mais amostradas no zoom.
+// CHROME_PATH aponta para o Chrome; PROFILE=1 imprime as funções mais amostradas no zoom;
+// PROFILE_ZOOM=n aproxima n passos antes dos gestos.
 import { spawn } from 'node:child_process'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -36,6 +37,13 @@ for (let i = 0; i < 100; i++) { if (await evalJs('!!document.querySelector("canv
 await sleep(1500)
 const rect = await evalJs('(() => { const c = [...document.querySelectorAll("canvas")].pop(); const r = c.parentElement.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height } })()')
 const cx = rect.x + rect.w / 2, cy = rect.y + rect.h / 2
+// PROFILE_ZOOM=n starts every gesture n zoom steps closer than the framed graph (about ×1.42 each),
+// to measure the levels of detail between the batched overview and full cards.
+for (let i = 0; i < Number(process.env.PROFILE_ZOOM ?? 0); i++) {
+  await send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: cx, y: cy, deltaX: 0, deltaY: -27, modifiers: 2 })
+  await sleep(50)
+}
+if (process.env.PROFILE_ZOOM) await sleep(800)
 
 async function trace(gesture) {
   const events = []
@@ -60,7 +68,9 @@ const empty = await evalJs(`(() => {
   const canvases = [...document.querySelectorAll('canvas')]
   const data = canvases.map((c) => c.getContext('2d').getImageData(0, 0, c.width, c.height).data)
   const r = canvases[0].getBoundingClientRect(); const w = canvases[0].width; const sx = w / r.width
-  for (let y = r.height * 0.3; y < r.height * 0.7; y += 7) for (let x = r.width * 0.3; x < r.width * 0.7; x += 7) {
+  // Prefer the middle of the canvas; a dense layout may fill it, so fall back to the margins. The pan
+  // gesture moves up to 200 px above the spot, so the fallback starts low enough to stay inside.
+  for (const [x0, x1, y0, y1] of [[0.3, 0.7, 0.3, 0.7], [0.15, 0.85, 0.35, 0.95]]) for (let y = r.height * y0; y < r.height * y1; y += 7) for (let x = r.width * x0; x < r.width * x1; x += 7) {
     const px = Math.round(x * sx), py = Math.round(y * sx)
     let clear = true
     for (let oy = -12; oy <= 12 && clear; oy += 4) for (let ox = -12; ox <= 12 && clear; ox += 4)

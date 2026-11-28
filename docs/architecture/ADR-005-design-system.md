@@ -5,7 +5,7 @@
 ## Estado atual em 23/09/2026
 
 Os tokens e a direção visual continuam implementados em `src/app/globals.css`. A arquitetura de
-quadros e cenas também usa componentes próprios e tldraw, mas isso não altera a decisão de tokens:
+quadros e cenas também usa componentes próprios e canvas em Konva, mas isso não altera a decisão de tokens:
 novos estilos devem continuar referenciando o sistema semântico. A visão e as limitações de
 segurança/operação da aplicação estão em [`docs/reference/operations-and-privacy.md`](../reference/operations-and-privacy.md).
 
@@ -49,7 +49,7 @@ visual futura force uma reescrita de componente por componente.
 ### Atualização: caderno do Codex (25/11/2026, experimental)
 
 O caderno do início do mundo usa os tokens `--nb-*`, definidos em `:root` porque a mesa e o papel
-são os mesmos nos dois temas. Veja o [ADR-007](ADR-007-codex-notebook-home.md).
+são os mesmos nos dois temas. Veja o [ADR-008](ADR-008-codex-notebook-home.md).
 
 ### Atualização: canvas de relacionamentos (16/11/2026)
 

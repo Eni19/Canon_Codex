@@ -1,6 +1,6 @@
 # Mundos e biblioteca
 
-> **Estado:** implementado · **Última verificação:** 26/11/2026, rótulos em negrito contra os textos
+> **Estado:** implementado · **Última verificação:** 27/11/2026, rótulos em negrito contra os textos
 > de `src/`.
 
 ## Selecionar um mundo
@@ -21,6 +21,29 @@ correspondente de um backup para abrir esse mundo novamente. Para retirar a past
 **Arquivar pasta** e confirme: a biblioteca move a pasta inteira para `trash/worlds/` dentro de
 `WIKI_WORKSPACE_DIR`, preservando seus arquivos. Sem mundos disponíveis, uma rota
 interna volta para a biblioteca.
+
+## Configurar o que aparece
+
+Em **Configurações**, no fim da barra lateral, escolha o que este mundo mostra. As mudanças são
+salvas na hora, valem em qualquer navegador e entram no backup do mundo.
+
+- **Conteúdos**: cada tipo com um resumo e os campos da ficha. Desativado, o tipo some da barra
+  lateral e do caderno de `/codex`; os registros continuam no mundo, na busca e nos links. Arraste
+  um tipo pela alça, ou use as setas, para mudar a ordem; ela vale para a barra lateral, o menu
+  móvel e o caderno. **Voltar à ordem padrão** desfaz a ordem escolhida.
+- **Ferramentas**: Calendário, Relacionamentos, Quadros, Cenas e Trilha sonora, cada uma com um
+  resumo do que tem. Desativada, some da barra lateral e da página Ferramentas do caderno; nada do
+  que foi criado nela é apagado. Desativar a Trilha sonora também tira o tocador da barra.
+- **Interfaces**: Organizações, Evidências e Objetos têm duas versões de página. **Interativa** é a
+  caixa-arquivo, a parede ou a bancada em 3D; **Prática** mostra a mesma informação numa página
+  única, mais direta.
+- **Aparência**: textura dos cartões de registro em Relacionamentos e Quadros, **Normal**, **Sutil**
+  (metade da intensidade) ou **Desligada**. Diferente das outras abas, esta escolha fica neste
+  navegador e vale para todos os mundos; não entra no backup. Com o alto contraste do sistema
+  ativo, a textura fica desligada e o contorno dos cartões reforçado, qualquer que seja a escolha.
+
+A antiga opção **Personalizar guias** foi substituída por estas configurações. Os tipos que ela
+escondia neste navegador passam para o mundo na primeira vez que a barra abre.
 
 ## Criar um mundo
 
@@ -161,8 +184,11 @@ o `World.id`.
 2. Edite o nome e salve para renomear.
 3. Para remover, confirme **Excluir**.
 
-A remoção tira o mundo da biblioteca e mantém seus dados na lixeira do SQLite. A restauração
-integral está documentada em [backup e restauração](../data/sqlite.md#backup-e-restauração).
+A remoção tira o mundo da biblioteca e o leva para a seção **Lixeira** da biblioteca (`/`), com o
+tempo que falta para o descarte. Por 7 dias, **Restaurar** devolve o Codex inteiro; se outro Codex
+ativo usar o mesmo nome de pasta, o restaurado recebe um sufixo. **Apagar agora** apaga o Codex e
+tudo o que é dele, sem volta. Ao fim do prazo, ele é apagado de vez automaticamente. Depois disso,
+só o [backup](../data/sqlite.md#backup-e-restauração) recupera.
 
 ## Limites atuais
 

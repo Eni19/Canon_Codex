@@ -21,6 +21,19 @@ _Evitar_: Codex como sinônimo de mundo ou de biblioteca.
 Conjunto de mundos disponíveis nesta instalação, apresentado na página inicial.
 _Evitar_: biblioteca de Codex, workspace.
 
+**Preferências do mundo**:
+Escolhas de um mundo sobre a própria interface: tipos de conteúdo e ferramentas que aparecem na
+barra lateral, a ordem dos tipos e, para cada tipo com interface interativa, se a página usa a interativa ou a prática.
+Ficam no próprio mundo, não no navegador.
+_Evitar_: configurações do navegador, guias ocultas.
+_No código_: `WorldPreferences` (`world.preferences`).
+
+**Interface prática**:
+Versão de página única de um tipo que também tem interface interativa (caixa-arquivo, parede de
+investigação, bancada de estudo), com a mesma informação organizada para achar rápido.
+_Evitar_: modo simples, versão antiga, modo sem 3D.
+_No código_: `plainInterfaces`.
+
 **Mundo ativo**:
 Mundo aberto no momento, em que todas as leituras e gravações acontecem.
 _Evitar_: mundo atual da sessão, mundo selecionado no servidor.
@@ -38,6 +51,12 @@ mundo tem seus próprios tipos e pode criar novos.
 _Evitar_: classe, modelo, tabela.
 _No código_: `EntityTypeDefinition`.
 
+**Identidade visual do tipo**:
+Silhueta (contorno do cartão) e textura (padrão sutil do fundo) que distinguem um tipo de registro
+no grafo e nos Quadros sem depender de cor. Tipos fora do catálogo usam o cartão neutro.
+_Evitar_: skin, estilo do tipo, cor do tipo como sinônimo.
+_No código_: `EntityVisual` (`entityVisualFor`).
+
 **Propriedade**:
 Campo curto de um registro, declarado pelo seu tipo, como data, local atual ou status.
 _Evitar_: atributo, metadado.
@@ -54,14 +73,16 @@ _Evitar_: documento, nota, aba.
 _No código_: item de `ContentDocument.pages`.
 
 **Lixeira**:
-Estado de um registro, quadro, cena ou playlist excluído pela interface. Ele some dos catálogos,
-mas continua existindo e suas referências mostram que está indisponível.
+Estado de um registro, quadro, cena, playlist ou Codex excluído pela interface. Ele some dos
+catálogos, mas continua existindo por 7 dias e suas referências mostram que está indisponível.
+Nesse prazo pode ser restaurado ou apagado agora; depois é apagado de vez.
 _Evitar_: exclusão permanente, apagado.
 _No código_: `trash/` no driver legado e `deleted_at` no SQLite.
 
 **Ausência definitiva**:
-Situação em que um registro não existe nem na lixeira. Só acontece fora da interface e faz o app
-limpar as aparições e referências que apontavam para ele.
+Situação em que um registro não existe nem na lixeira: venceu o prazo da lixeira, foi apagado
+agora na lixeira ou sumiu fora da interface. Faz o app limpar as aparições e referências que
+apontavam para ele.
 _Evitar_: lixeira, registro indisponível.
 
 ## Relações
@@ -114,7 +135,7 @@ _Evitar_: mapa, quadro.
 _No código_: `Scene`.
 
 **Token**:
-Peça de um registro (personagem, criatura, organização, evidência ou artefato) posicionada na cena.
+Peça de um registro (personagem, criatura, organização, evidência ou objeto) posicionada na cena.
 _Evitar_: cartão, peão.
 
 **Ponto de interesse**:

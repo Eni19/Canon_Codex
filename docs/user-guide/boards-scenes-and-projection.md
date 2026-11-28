@@ -1,7 +1,7 @@
 # Quadros, cenas e projeção
 
-> **Estado:** implementado · **Última verificação:** 26/11/2026, rótulos em negrito e rotas contra
-> `src/`.
+> **Estado:** implementado · **Última verificação:** 27/11/2026, rótulos em negrito e rotas contra
+> `src/`, cartões de registro em `src/components/boards/board-render.ts`.
 
 ## Quadro de investigação
 
@@ -9,7 +9,11 @@
 2. Preencha título, descrição e tags e escolha **Criar quadro**.
 3. No canvas, adicione registros pela busca, pelo botão ou arrastando-os para a mesa.
 4. Selecione um cartão para escolher visualização mínima, cartão, retrato, dossiê ou, para locais,
-   local amplo; altere imagem, tipo, status, tags e rótulo personalizado.
+   local amplo; altere imagem, tipo, status, tags e rótulo personalizado. O cartão tem o contorno e
+   a textura do tipo do registro, os mesmos do grafo de **Relacionamentos**, e o ícone do tipo
+   abre o rótulo do tipo. Tipos criados no mundo mantêm o cartão retangular. A textura segue o
+   ajuste de **Configurações → Aparência** e some com o alto contraste do sistema, quando o
+   contorno fica mais grosso e na cor do texto.
 5. O estado do canvas é salvo automaticamente por `PUT /api/boards/<boardId>` após uma pequena
    espera; o indicador mostra salvo, salvando ou erro.
 
@@ -74,7 +78,7 @@ grade quadrada desativada, célula 70, opacidade 0,25 e encaixe desligado.
 ## Preparar e mestrar
 
 Na cena, use **Preparar** para adicionar tokens de personagem, criatura, organização, evidência e
-artefato. Você pode mover, redimensionar, alternar entre recorte e círculo, inverter, travar,
+objeto. Você pode mover, redimensionar, alternar entre recorte e círculo, inverter, travar,
 ocultar/revelar, ordenar camadas e configurar a grade. Pontos de interesse vêm dos pontos do local;
 no modo **Mestrar**, revele-os individualmente ou todos e revele descobertas progressivamente.
 

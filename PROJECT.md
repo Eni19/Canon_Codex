@@ -1,6 +1,6 @@
 # PROJECT.md: memória arquitetural do Canon Codex
 
-> **Estado:** implementado · **Última verificação:** 26/11/2026, `package.json`,
+> **Estado:** implementado · **Última verificação:** 27/11/2026, `package.json`,
 > `src/repositories/index.ts` e `src/components/entities/entity-page.tsx`.
 
 Este arquivo guarda as regras e decisões que orientam qualquer mudança no código. Ele não descreve
@@ -64,7 +64,8 @@ src/lib/            caminhos, escrita atômica e registry de migrações
 **[fixa]** Telas, componentes e Server Actions dependem só dos contratos de repositório. A factory
 em `src/repositories/index.ts` escolhe o driver e entrega cinco contratos: `WorldRepository`,
 `AssetStore`, `BoardRepository`, `SceneRepository` e `PlaylistRepository`
-([ADR-001](docs/architecture/ADR-001-local-first-storage.md)).
+([ADR-001](docs/architecture/ADR-001-local-first-storage.md)). No SQLite entrega também o
+`TrashRepository`; no filesystem, `getTrashRepository()` devolve `null`.
 
 - SQLite é o driver padrão ([ADR-006](docs/architecture/ADR-006-sqlite-storage.md)); o filesystem
   JSON continua para bibliotecas antigas com `PERSISTENCE_DRIVER=filesystem`.
@@ -75,8 +76,10 @@ em `src/repositories/index.ts` escolhe o driver e entrega cinco contratos: `Worl
   [migrações](docs/data/migrations.md#versões-atuais).
 - Escritas que afetam vários registros usam uma transação SQLite. No filesystem, cada arquivo é
   gravado por substituição atômica, sem transação entre arquivos.
-- Excluir é exclusão lógica: `deleted_at` no SQLite, `trash/` no filesystem. Não há restauração nem
-  descarte definitivo pela interface (#50).
+- Excluir é exclusão lógica: `deleted_at` no SQLite, `trash/` no filesystem. No SQLite o item fica
+  7 dias na lixeira, pode ser restaurado ou apagado de vez em `/trash` e, vencido o prazo, é apagado
+  de forma definitiva na abertura do app ou na checagem de hora em hora
+  ([ADR-009](docs/architecture/ADR-009-trash-retention.md)). O filesystem não tem prazo nem restauração.
 
 Detalhes em [SQLite](docs/data/sqlite.md) e [armazenamento legado](docs/data/storage.md).
 
@@ -85,9 +88,12 @@ Detalhes em [SQLite](docs/data/sqlite.md) e [armazenamento legado](docs/data/sto
 - Um registro é uma entidade genérica (`src/domain/entities/entity.ts`) com `properties` livres,
   relações e conteúdo separado. O tipo (`EntityTypeDefinition`, no documento do mundo) declara
   propriedades, ícone, visibilidade e blocos de layout ([ADR-002](docs/architecture/ADR-002-entity-model.md)).
-- A apresentação é **híbrida**: `src/components/entities/entity-page.tsx` usa páginas próprias para
-  vários tipos (local, evento, organização, personagem e outros) e o compositor genérico para o
-  resto. A decisão entre manter assim ou voltar ao genérico está em aberto (#49).
+- A apresentação é **híbrida** por decisão ([ADR-010](docs/architecture/ADR-010-hybrid-entity-pages.md)):
+  `src/components/entities/entity-page.tsx` usa páginas próprias para vários tipos (local,
+  organização, personagem e outros) e o compositor genérico para o resto. Uma página própria é um
+  tema opcional sobre o registro genérico: não muda a forma persistida, declara as propriedades que
+  usa e deve cair no compositor genérico quando elas faltam. Todo tipo precisa renderizar no
+  compositor.
 - Relações ficam no array da entidade de origem; backlinks são derivados por varredura.
 - Conteúdo é `ContentDocument.pages[]`, com o corpo Tiptap tratado como opaco pelo domínio.
 - Cada mundo tem um calendário próprio, usado por todas as suas linhas do tempo. Os termos estão no

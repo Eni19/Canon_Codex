@@ -50,6 +50,10 @@ O ponto de partida para quem chega é o [CONTRIBUTING](../CONTRIBUTING.md) na ra
 - [ADR-005](architecture/ADR-005-design-system.md): tokens semânticos e tema editorial.
 - [ADR-006](architecture/ADR-006-sqlite-storage.md): persistência em SQLite.
 - [ADR-007](architecture/ADR-007-konva-canvas.md): canvas próprio em Konva no lugar do tldraw.
+- [ADR-008](architecture/ADR-008-codex-notebook-home.md): o início do mundo como caderno do Codex.
+- [ADR-009](architecture/ADR-009-trash-retention.md): lixeira com prazo de 7 dias até a exclusão definitiva.
+- [ADR-010](architecture/ADR-010-hybrid-entity-pages.md): páginas próprias por tipo sobre o compositor genérico.
+- [ADR-011](architecture/ADR-011-entity-type-visuals.md): forma e textura próprias por tipo de registro no grafo e nos Quadros.
 
 ## Planos: `plans/`
 
@@ -71,6 +75,7 @@ evidências brutas citadas por eles.
 
 - [Grafo de relacionamentos](performance/relationship-graph.md).
 - [Quadro de investigação](performance/board.md).
+- [Busca geral](performance/search-latency.md): tempo de resposta da paleta (Ctrl+K).
 - [Calendário em produção](performance/calendar-production.md) e
   [referência inicial de metadados](performance/calendar-metadata-baseline.md).
 - [Linha do Tempo: mapa espacial](performance/timeline-cosmic-canvas.md).

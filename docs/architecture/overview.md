@@ -1,6 +1,6 @@
 # Visão de arquitetura
 
-> **Estado:** implementado · **Última verificação:** 26/11/2026, mapa do código contra a árvore de
+> **Estado:** implementado · **Última verificação:** 27/11/2026, mapa do código contra a árvore de
 > `src/` e contratos em `src/repositories/index.ts`.
 
 A arquitetura mantém a aplicação e os dados locais. As decisões de produto estão nos [ADRs](.).
@@ -31,7 +31,8 @@ fica em [PROJECT.md](../../PROJECT.md#stack).
 `domain/` não faz I/O. Componentes não devem conhecer nomes de arquivos. A factory em
 `src/repositories/index.ts` mantém a escolha do driver em um único lugar. No estado atual existem
 cinco contratos: `WorldRepository`, `AssetStore`, `BoardRepository`, `SceneRepository` e
-`PlaylistRepository`. O SQLite usa `node:sqlite` com Node.js `>=24.15.0`, preferencialmente a versão
+`PlaylistRepository`. No SQLite há ainda o `TrashRepository`, que lista, restaura e apaga de vez
+itens da lixeira com prazo de 7 dias ([ADR-009](ADR-009-trash-retention.md)). O SQLite usa `node:sqlite` com Node.js `>=24.15.0`, preferencialmente a versão
 24 LTS. O banco padrão é `canon-codex.sqlite` dentro de `WIKI_WORKSPACE_DIR` ou, por padrão, de
 `workspace/`. `SQLITE_DATABASE_PATH` seleciona o arquivo diretamente.
 `PERSISTENCE_DRIVER=filesystem` seleciona o driver legado. Veja [SQLite local](../data/sqlite.md).
@@ -43,7 +44,29 @@ cinco contratos: `WorldRepository`, `AssetStore`, `BoardRepository`, `SceneRepos
 só no navegador; as páginas são HTML fotografado em textura para as páginas 3D, com uma cópia
 invisível do HTML por cima para os cliques. Abrir um registro a partir do caderno usa a transição de
 máscara de texto de `src/components/record-reveal/`, montada no `WikiShell`. A lista de páginas duplas, a geometria, as texturas e as peças de colagem
-ficam em módulos separados. Veja o [ADR-007](ADR-007-codex-notebook-home.md).
+ficam em módulos separados. Veja o [ADR-008](ADR-008-codex-notebook-home.md).
+
+## Formação holográfica
+
+`HoloFormation` (`src/components/holo-formation/`) é uma entrada de página em WebGL puro, sem
+three.js: um canvas fixo cobre a raiz da página e um shader de fragmento desenha um fluido com
+deformação de domínio que se desfaz por profundidade. A profundidade vem da imagem principal (a
+parte opaca da figura fica perto) e da distância até ela; a frente da formação ganha cor de
+película. O shader redesenha a imagem no mesmo lugar em que a página a mostra (caixa já com o
+enquadramento, encaixe lido de `object-fit` e `object-position` e os cortes reais dos contêineres, por
+`overflow` ou `clip-path: inset()`),
+deformada até assentar; a imagem real continua na página por baixo, com a silhueta sempre coberta
+pelo canvas até ele sair.
+Canvas e imagem são medidos de novo a cada quadro, porque a página ainda se mexe depois que a
+animação começa (no Edge, a barra de rolagem some quando a rolagem é travada e o conteúdo anda
+alguns pixels). O shader entrega a cor já multiplicada pela opacidade, o formato que todos os
+navegadores compõem igual. O brilho em volta da figura (o `drop-shadow` de um ancestral da imagem)
+começa apagado na cor de destaque e acende enquanto a figura se forma, aparecendo pelo fluido
+conforme a área em volta se revela; chega ao valor cheio pouco antes da troca.
+As páginas de Personagem (`portrait-entity-page.tsx`) e de Criatura (`creature-entity-page.tsx`)
+usam a entrada. A raiz dessas páginas vem do servidor com `data-holo-pending`, que a esconde por
+CSS (`globals.css`) até o canvas cobri-la; assim nenhum navegador pinta a página pronta antes do
+fluido. Sem script, ela aparece sozinha depois de 2,5 s; com movimento reduzido, nunca se esconde.
 
 ## Parede de evidências
 
@@ -67,6 +90,41 @@ próprios. A bancada desenha as ferramentas em geometria (paquímetro e lupa) e 
 foto do objeto: a lente mostra uma cópia ampliada da textura da foto e os detalhes que caem dentro dela. Arrumação inicial, limites e a leitura do paquímetro a partir do texto de
 "Dimensões" são regras puras em `src/domain/objects/objectBench.ts`; leitura e gravação da arrumação
 ficam em `src/domain/canvas/surfaceLayout.ts`. A parede de evidências ainda tem a própria cena.
+
+## Caixa-arquivo de Organizações
+
+A página de Organização (`src/components/entities/organization-archive-page.tsx`) monta no servidor
+os dados e os painéis de leitura e os entrega a `OrgArchive` (`src/components/org-archive/`),
+carregado só no navegador; sem WebGL, mostra o dossiê em HTML (`organization-dossier-page.tsx`). A
+cena usa a mesma base das superfícies 3D, com opções que a caixa pede: `restZ` (a altura de
+repouso depende de onde a peça está: empilhada no fundo da caixa ou rente à mesa, subindo só a
+espessura do documento de baixo), `liftZ` (a peça erguida passa por cima da borda), `raisedIds` (a
+página ergue um documento antes de movê-lo, para ele sair da caixa sem atravessar a parede),
+`instantIds` (os documentos acompanham a caixa arrastada sem atraso) e `fitScale` (a vista começa
+mais afastada). A área de trabalho é invisível e só recebe os cliques; o tampo visível é uma textura
+só, maior que ela, para a vista afastada não mostrar emenda nem vazio. A caixa pode ser arrastada e
+a posição dela fica salva à parte da arrumação. A tampa é uma dobradiça com mola amortecida. Membros e
+subgrupos não viram uma peça cada: ficam num livro de registro e numa pasta sanfonada, para a mesa
+aguentar organizações grandes. As páginas do livro são pintadas só quando aparecem e a folha que
+vira é um plano de duas faces girando pela lombada. Medidas, espessuras, alturas de repouso, limites da
+caixa e dos documentos (para qualquer posição da caixa), arrumação inicial, a busca de espaço livre
+para onde cada documento vai ao sair e a paginação do livro são regras puras em
+`src/domain/organizations/archiveBox.ts`.
+
+## Preferências do mundo
+
+`world.preferences` (`WorldPreferences`, `src/domain/worlds/worldPreferences.ts`, mundo v27) guarda
+o que aparece na barra lateral, a ordem dos tipos e quais tipos usam a interface prática. A aba
+**Aparência** é a exceção: a intensidade da textura dos cartões fica no `localStorage`
+(`src/lib/canvas/cardDisplay.ts`, [ADR-011](ADR-011-entity-type-visuals.md)). A janela **Configurações**
+(`src/components/wiki/codex-settings-dialog.tsx`), montada uma vez pelo `WikiShell` em
+`CodexSettingsProvider`, grava cada mudança na hora por `updateWorldPreferencesAction`, que normaliza
+contra os tipos do mundo e revalida o layout. A barra lateral, o menu móvel e o caderno de `/codex`
+leem as preferências do mundo ativo; a ordem escolhida (`orderByPreference`) substitui a ordem padrão
+de cada um. `EntityReadScreen` passa `plainInterface` às páginas que têm
+interface interativa (Organização, Evidência e Objeto), que então mostram direto a versão HTML que
+já usavam sem WebGL. Os resumos de cada tipo e ferramenta também ficam no domínio; os campos de
+cada tipo vêm da própria definição, então tipos personalizados aparecem sem código novo.
 
 ## Canvas de relacionamentos
 
