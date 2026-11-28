@@ -60,7 +60,8 @@ O next.config.ts configura:
 
 - sem o indicador do Next.js no canto da tela em desenvolvimento (`devIndicators: false`); erros de
   compilação e de execução continuam aparecendo;
-- exclusão do workspace e arquivos SQLite do rastreamento de dependências do build;
+- exclusão do workspace, do ambiente virtual Python e dos arquivos SQLite do rastreamento do build.
+  O build inclui o script do processo semântico;
 - limite de corpo de 2mb para Server Actions;
 - imagens Next sem otimização (unoptimized: true) porque o optimizer não encaminha o cookie do
   mundo ativo aos assets locais;

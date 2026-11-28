@@ -79,7 +79,7 @@ class SemanticWorker {
 
     const python = process.env.CANON_SEMANTIC_PYTHON || (process.platform === 'win32' ? 'python' : 'python3')
     const script = resolve(process.cwd(), 'scripts/semantic-search/worker.py')
-    const child = spawn(python, ['-u', script], {
+    const child = spawn(/* turbopackIgnore: true */ python, ['-u', script], {
       stdio: ['pipe', 'pipe', 'ignore'],
       windowsHide: true,
     })
