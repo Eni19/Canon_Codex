@@ -57,4 +57,22 @@ describe('migrações SQLite da ficha de Objetos', () => {
     expect((await after.getWorld(standard.id)).schemaVersion).toBe(WORLD_SCHEMA_VERSION)
     reopened.close()
   })
+
+  it('recupera as propriedades de Objeto já gravadas como string', async () => {
+    const world = createDefaultWorldSeed()
+    const raw = new DatabaseSync(file)
+    raw.exec(migrations.slice(0, 5).join('\n'))
+    const entityTypes = world.entityTypes.map((type) => type.id === 'artifact'
+      ? { ...type, properties: JSON.stringify(type.properties) }
+      : type)
+    raw.prepare('INSERT INTO worlds (id, slug, document) VALUES (?, ?, ?)')
+      .run(world.id, world.slug, JSON.stringify({ ...world, entityTypes }))
+    raw.exec('PRAGMA user_version = 5')
+    raw.close()
+
+    const reopened = new SqliteDatabase(file)
+    const migrated = await new SqliteWorldRepository(reopened).getWorld(world.id)
+    expect(migrated.entityTypes).toEqual(world.entityTypes)
+    reopened.close()
+  })
 })

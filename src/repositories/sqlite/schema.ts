@@ -162,6 +162,19 @@ export const migrations = [
   UPDATE worlds SET document = json_set(document, '$.schemaVersion', 27) WHERE json_extract(document, '$.schemaVersion') = 26;
   `,
   `
+  -- Algumas versões do SQLite serializam o array da migração 4 como string.
+  WITH properties_to_repair AS (
+    SELECT worlds.id, '$.entityTypes[' || item.key || '].properties' AS field_path,
+      json_extract(item.value, '$.properties') AS fields
+    FROM worlds, json_each(worlds.document, '$.entityTypes') AS item
+    WHERE json_extract(item.value, '$.id') = 'artifact'
+      AND json_type(item.value, '$.properties') = 'text'
+      AND CASE WHEN json_valid(json_extract(item.value, '$.properties'))
+        THEN json_type(json_extract(item.value, '$.properties')) END = 'array'
+  )
+  UPDATE worlds SET document = json_set(worlds.document, repair.field_path, json(repair.fields))
+  FROM properties_to_repair AS repair WHERE worlds.id = repair.id;
+
   CREATE TABLE semantic_indexes (
     world_id TEXT PRIMARY KEY REFERENCES worlds(id) ON DELETE CASCADE,
     profile TEXT NOT NULL
