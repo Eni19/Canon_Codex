@@ -72,6 +72,11 @@ várias, como os capítulos de um conto.
 _Evitar_: documento, nota, aba.
 _No código_: item de `ContentDocument.pages`.
 
+**Origem do trecho**:
+Parte de um registro pesquisada pelo índice semântico. Pode ser página de conteúdo, ficha ou
+identidade, que reúne título e aliases.
+_No código_: `SemanticSource` (`content`, `sheet`, `identity`).
+
 **Lixeira**:
 Estado de um registro, quadro, cena, playlist ou Codex excluído pela interface. Ele some dos
 catálogos, mas continua existindo por 7 dias e suas referências mostram que está indisponível.

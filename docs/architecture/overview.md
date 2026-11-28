@@ -1,7 +1,7 @@
 # Visão de arquitetura
 
-> **Estado:** implementado · **Última verificação:** 27/11/2026, mapa do código contra a árvore de
-> `src/` e contratos em `src/repositories/index.ts`.
+> **Estado:** implementado · **Última verificação:** 28/11/2026, pesquisa em `src/services/search/`
+> e contratos em `src/repositories/index.ts`.
 
 A arquitetura mantém a aplicação e os dados locais. As decisões de produto estão nos [ADRs](.).
 
@@ -36,6 +36,13 @@ itens da lixeira com prazo de 7 dias ([ADR-009](ADR-009-trash-retention.md)). O 
 24 LTS. O banco padrão é `canon-codex.sqlite` dentro de `WIKI_WORKSPACE_DIR` ou, por padrão, de
 `workspace/`. `SQLITE_DATABASE_PATH` seleciona o arquivo diretamente.
 `PERSISTENCE_DRIVER=filesystem` seleciona o driver legado. Veja [SQLite local](../data/sqlite.md).
+
+## Pesquisa semântica
+
+O serviço em `src/services/search/` extrai trechos dos registros do mundo. A inferência usa um
+subprocesso Python local e o repositório SQLite mantém o índice derivado por revisão.
+A rota dedicada permite filtrar origem do trecho e tipo de registro. Veja a
+[decisão de arquitetura](ADR-012-pesquisa-semantica-local.md).
 
 ## Caderno do Codex
 
