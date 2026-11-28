@@ -4,14 +4,11 @@ import { ContentDocumentSchema, emptyContentDocument, type ContentDocument } fro
 import { EntitySchema, type Entity, type NewEntityInput } from '@/domain/entities/entity'
 import { RelationSchema } from '@/domain/relations/relation'
 import type { Backlink, EntityListFilter } from '@/repositories/contracts/worldRepository'
+import type { SemanticArticle } from '@/repositories/contracts/semanticSearchRepository'
 import { buildNewEntity } from '@/repositories/filesystem/entityCreation'
 import type { SqliteDatabase } from './database'
 
-export interface ArticleSource {
-  entity: Entity
-  content: ContentDocument
-  revision: number
-}
+export type ArticleSource = SemanticArticle
 
 const metadataSchema = EntitySchema.omit({ relations: true })
 
@@ -96,12 +93,24 @@ export class SqliteRecords {
       return this.db.connection.prepare(`
         SELECT id, document, content, revision FROM entities
         WHERE world_id = ? AND deleted_at IS NULL AND id > ? ORDER BY id LIMIT ?
-      `).all(worldId, after, count).map((row) => ({
-        entity: this.decode(worldId, String(row.id), row.document),
-        content: this.decodeContent(row.content),
-        revision: Number(row.revision),
-      }))
+      `).all(worldId, after, count).map((row) => this.decodeArticle(worldId, row))
     })
+  }
+
+  listPendingArticles(worldId: string, limit: number): SemanticArticle[] {
+    return this.db.connection.prepare(`
+      SELECT e.id, e.document, e.content, e.revision FROM entities e
+      LEFT JOIN semantic_records s ON s.world_id = e.world_id AND s.entity_id = e.id AND s.revision = e.revision
+      WHERE e.world_id = ? AND e.deleted_at IS NULL AND s.entity_id IS NULL ORDER BY e.id LIMIT ?
+    `).all(worldId, limit).map((row) => this.decodeArticle(worldId, row))
+  }
+
+  private decodeArticle(worldId: string, row: Record<string, unknown>): SemanticArticle {
+    return {
+      entity: this.decode(worldId, String(row.id), row.document),
+      content: this.decodeContent(row.content),
+      revision: Number(row.revision),
+    }
   }
 
   getBacklinks(worldId: string, targetId: string): Backlink[] {
