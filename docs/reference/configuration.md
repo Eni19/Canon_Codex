@@ -1,6 +1,6 @@
 # Configuração e ambientes
 
-> **Estado:** implementado · **Última verificação:** 27/11/2026, `.env.example` e `next.config.ts`.
+> **Estado:** implementado · **Última verificação:** 28/11/2026, `.env.example`, `next.config.ts` e o processo Python da pesquisa.
 
 ## Variáveis suportadas
 
@@ -11,6 +11,8 @@ As variáveis documentadas em .env.example são lidas no servidor:
 | WIKI_WORKSPACE_DIR | <raiz do projeto>/workspace | caminho absoluto recomendado para os dados locais; o código também aceita o valor informado pelo ambiente |
 | PERSISTENCE_DRIVER | sqlite | use filesystem para uma biblioteca legada em arquivos |
 | SQLITE_DATABASE_PATH | canon-codex.sqlite dentro de WIKI_WORKSPACE_DIR | caminho de um banco específico, inclusive após importação ou restauração |
+| CANON_SEMANTIC_PYTHON | python3 em Unix, python no Windows | interpretador com as dependências da pesquisa semântica instaladas |
+| CANON_SEMANTIC_MODEL_PATH | cache local da revisão fixada | diretório opcional de um SentenceTransformer compatível |
 
 Exemplo seguro:
 
@@ -19,6 +21,29 @@ Exemplo seguro:
 
 Use .env.local, que é ignorado pelo Git. Não coloque conteúdo de usuário, tokens ou chaves reais
 em .env.example, README, testes ou commits.
+
+## Configuração da pesquisa semântica
+
+Para o driver SQLite, prepare um Python 3.11 ou superior com as dependências da pesquisa
+semântica. O exemplo usa um ambiente virtual em Linux ou macOS.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r scripts/semantic-search/requirements.txt
+.venv/bin/python scripts/semantic-search/worker.py --download
+```
+
+No Windows, use `python -m venv .venv` e execute os dois últimos passos com
+`.venv\Scripts\python.exe`. Defina `CANON_SEMANTIC_PYTHON` em `.env.local`
+com o caminho desse interpretador e reinicie o servidor. O passo `--download` baixa os pesos para
+o cache local. Use o mesmo usuário e cache (`HF_HOME`, se personalizado) ao baixar e executar.
+A indexação e as consultas usam o modelo local. O restante do Canon Codex pode ser usado sem
+configurar Python.
+
+Em instalações com uma cópia preparada, aponte `CANON_SEMANTIC_MODEL_PATH` para o diretório
+do modelo. O processo aceita módulos Transformer, Pooling e Normalize, com tokenizer rápido.
+Os pesos locais podem estar em Safetensors ou corresponder aos pesos verificados da revisão padrão.
+Escolha um diretório que contenha apenas os arquivos do modelo.
 
 ## Variáveis que não são mais lidas
 
