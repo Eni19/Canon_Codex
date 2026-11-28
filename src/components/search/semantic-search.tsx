@@ -43,7 +43,8 @@ function postJson(body: object): RequestInit {
 
 function indexMessage(status: SemanticIndexStatus) {
   if (!status.available) return 'O índice semântico está indisponível nesta instalação.'
-  if (!status.enabled) return 'A pesquisa semântica ainda não foi ativada neste mundo.'
+  if (!status.enabled) return 'Iniciando a pesquisa semântica…'
+  if (status.preparing) return 'Preparando o modelo local. Na primeira vez, o aplicativo pode baixar as dependências e o modelo.'
   if (status.active === 0 && !status.running) return 'Este mundo ainda não tem registros para indexar.'
   return `${status.indexed} de ${status.active} registros indexados${status.running ? ' · indexação em andamento' : ''}.`
 }
@@ -68,11 +69,16 @@ export function SemanticSearch({ worldId, types }: { worldId: string; types: Typ
     async function checkIndex() {
       let delay = IDLE_REFRESH_MS
       try {
-        const { status: current } = await readResponse<IndexResponse>(
+        let { status: current } = await readResponse<IndexResponse>(
           `${INDEX_URL}?${new URLSearchParams({ worldId })}`,
           'Falha ao consultar o índice.',
           { cache: 'no-store', signal: controller.signal },
         )
+        if (current.available && !current.enabled && !controller.signal.aborted) {
+          ({ status: current } = await readResponse<IndexResponse>(
+            INDEX_URL, 'Falha ao iniciar a indexação.', { ...postJson({ worldId }), signal: controller.signal },
+          ))
+        }
         if (!controller.signal.aborted) {
           setStatus(current)
           setIndexError('')
@@ -110,7 +116,7 @@ export function SemanticSearch({ worldId, types }: { worldId: string; types: Typ
   }
 
   const canSearch = Boolean(status?.available && status.enabled && status.indexed > 0)
-  const canIndex = status?.available && !status.running && (!status.enabled || status.error || status.indexed < status.active)
+  const canIndex = status?.available && status.enabled && !status.running && Boolean(status.error)
 
   async function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -147,7 +153,7 @@ export function SemanticSearch({ worldId, types }: { worldId: string; types: Typ
           <p role="status" className="text-muted-foreground">
             {status ? indexMessage(status) : indexError ? 'Índice indisponível.' : 'Consultando o índice…'}
           </p>
-          {status?.running && status.active > 0 && (
+          {status?.running && !status.preparing && status.active > 0 && (
             <progress
               aria-label="Progresso da indexação"
               max={status.active}
@@ -160,7 +166,7 @@ export function SemanticSearch({ worldId, types }: { worldId: string; types: Typ
         {canIndex && (
           <Button type="button" variant="outline" disabled={starting} onClick={startIndex}>
             <ScanSearch />
-            {starting ? 'Iniciando…' : status.error ? 'Tentar indexar novamente' : status.enabled ? 'Indexar registros' : 'Ativar e indexar'}
+            {starting ? 'Iniciando…' : 'Tentar indexar novamente'}
           </Button>
         )}
         {indexError && !canIndex && (

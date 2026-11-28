@@ -9,16 +9,14 @@ registros do mundo ativo.
 
 ## Preparar o índice
 
-A pesquisa semântica está disponível com SQLite. Siga a
-[configuração da pesquisa semântica](../reference/configuration.md) para instalar as dependências
-e baixar o modelo. Depois de preparar o cache do modelo, a indexação e a pesquisa funcionam
-offline. As consultas e os registros são processados localmente.
+Abra um mundo e escolha **Pesquisa semântica** na barra lateral. Com o SQLite e o Python
+instalados, o aplicativo prepara o modelo e começa a indexar automaticamente. A tela mostra a
+preparação do modelo primeiro e depois quantos registros já foram indexados. A primeira
+preparação pode baixar dependências e pesos. Depois, a indexação e as consultas usam o cache
+local e podem rodar offline. [Configuração](../reference/configuration.md#configuração-da-pesquisa-semântica)
 
-1. Abra um mundo e escolha **Pesquisa semântica** na barra lateral.
-2. Clique em **Ativar e indexar**. A página mostra quantos registros já foram indexados.
-3. Se houver uma falha, use **Tentar indexar novamente**. Se houver trechos no índice, você já
-   pode pesquisá-los durante a indexação ou enquanto corrige a falha. A página avisa quando a
-   pesquisa abrange só os registros indexados até aquele momento.
+Se houver uma falha, use **Tentar indexar novamente**. Você já pode pesquisar os trechos prontos
+durante a indexação. A página avisa quando a consulta abrange só parte dos registros.
 
 Depois de ativado, o índice acompanha novos registros e edições em segundo plano.
 

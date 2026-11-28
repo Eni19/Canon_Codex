@@ -41,13 +41,20 @@ def fingerprint(path):
     return identity.hexdigest()
 
 
-def snapshot(download):
+def snapshot(download, force_download=False):
     from huggingface_hub import snapshot_download
 
     return Path(snapshot_download(
         MODEL, revision=REVISION, allow_patterns=list(MODEL_FILES),
-        local_files_only=not download, token=False,
+        local_files_only=not download, force_download=force_download, token=False,
     ))
+
+
+def check_cached_model():
+    path = snapshot(False)
+    if any(not (path / name).is_file() for name in MODEL_FILES):
+        raise ValueError("Incomplete model snapshot")
+    return checksum(path / "pytorch_model.bin") == WEIGHTS_SHA256
 
 
 def load_model(path, use_safetensors):
@@ -81,9 +88,9 @@ def load_model(path, use_safetensors):
     return model
 
 
-def prepare_model(download):
+def prepare_model(download, force_download=False):
     local = None if download else os.environ.get("CANON_SEMANTIC_MODEL_PATH")
-    path = (Path(local) if local else snapshot(download)).resolve(strict=True)
+    path = (Path(local) if local else snapshot(download, force_download)).resolve(strict=True)
     use_safetensors = bool(local) and (
         (path / "model.safetensors").is_file() or (path / "model.safetensors.index.json").is_file()
     )
@@ -212,8 +219,13 @@ def run(model, key, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--download", action="store_true", help="Baixa e valida a revisão padrão do modelo.")
+    setup = parser.add_mutually_exclusive_group()
+    setup.add_argument("--download", action="store_true", help="Baixa e valida a revisão padrão do modelo.")
+    setup.add_argument("--check-cache", action="store_true", help="Verifica o cache da revisão padrão.")
+    parser.add_argument("--force-download", action="store_true", help="Substitui um cache danificado.")
     args = parser.parse_args()
+    if args.force_download and not args.download:
+        parser.error("--force-download requer --download")
     offline = "0" if args.download else "1"
     os.environ.update(
         HF_HUB_OFFLINE=offline, TRANSFORMERS_OFFLINE=offline, HF_DATASETS_OFFLINE=offline,
@@ -225,7 +237,9 @@ def main():
     output = sys.stdout
     try:
         with redirect_stdout(sys.stderr):
-            model, key = prepare_model(args.download)
+            if args.check_cache:
+                return 0 if check_cached_model() else 2
+            model, key = prepare_model(args.download, args.force_download)
             if args.download:
                 print(f"Modelo verificado: {key}", file=output)
             else:

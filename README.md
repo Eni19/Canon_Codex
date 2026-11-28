@@ -27,9 +27,9 @@ No Windows, `Iniciar Canon Codex.cmd` faz o mesmo com um duplo clique: instala a
 responde. Se o servidor já estiver rodando, apenas abre o navegador. Fechar a janela encerra o
 servidor.
 
-A [pesquisa semântica](docs/user-guide/semantic-search.md) tem uma
-[configuração local opcional](docs/reference/configuration.md#configuração-da-pesquisa-semântica)
-de Python e do modelo.
+A [pesquisa semântica](docs/user-guide/semantic-search.md) prepara o modelo e o índice na primeira
+visita à tela. Para os requisitos do Python ou para antecipar a preparação, veja a
+[configuração da pesquisa semântica](docs/reference/configuration.md#configuração-da-pesquisa-semântica).
 
 ## Onde ficam os dados
 
