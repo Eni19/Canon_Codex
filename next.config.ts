@@ -4,7 +4,10 @@ const nextConfig: NextConfig = {
   // Sem o indicador redondo do Next no canto da tela em desenvolvimento; erros continuam aparecendo.
   devIndicators: false,
   outputFileTracingExcludes: {
-    '/*': ['./workspace/**/*', './**/*.sqlite', './**/*.sqlite-*'],
+    '/*': ['./workspace/**/*', './.venv/**/*', './**/*.sqlite', './**/*.sqlite-*'],
+  },
+  outputFileTracingIncludes: {
+    '/*': ['./scripts/semantic-search/worker.py'],
   },
   experimental: {
     serverActions: {
