@@ -40,3 +40,35 @@ export function contentTextBlocks(body: unknown): ContentTextBlock[] {
   if (body && typeof body === 'object') walk(body as Node)
   return blocks
 }
+
+const textContainers = new Set(['doc', 'blockquote', 'callout', 'bulletList', 'orderedList', 'listItem'])
+const textBlocks = new Set(['heading', 'paragraph', 'codeBlock'])
+
+/** Authored prose for search, with block boundaries and without inline atom attributes. */
+export function authoredContentText(body: unknown): string {
+  const blocks: string[] = []
+
+  function walk(value: unknown) {
+    if (!value || typeof value !== 'object') return
+    const node = value as { type?: string; content?: unknown }
+    if (!node.type || !Array.isArray(node.content)) return
+
+    if (textContainers.has(node.type)) {
+      node.content.forEach(walk)
+      return
+    }
+
+    if (textBlocks.has(node.type)) {
+      const text = node.content.map((value: unknown) => {
+        if (!value || typeof value !== 'object') return ''
+        const child = value as { type?: string; text?: unknown }
+        if (child.type === 'hardBreak') return '\n'
+        return child.type === 'text' && typeof child.text === 'string' ? child.text : ''
+      }).join('').trim()
+      if (text) blocks.push(text)
+    }
+  }
+
+  walk(body)
+  return blocks.join('\n\n')
+}

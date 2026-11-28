@@ -11,6 +11,7 @@ import type { AssetStore } from '@/repositories/contracts/assetStore'
 import type { BoardRepository } from '@/repositories/contracts/boardRepository'
 import type { PlaylistRepository } from '@/repositories/contracts/playlistRepository'
 import type { SceneRepository } from '@/repositories/contracts/sceneRepository'
+import type { SemanticSearchRepository } from '@/repositories/contracts/semanticSearchRepository'
 import type { TrashRepository } from '@/repositories/contracts/trashRepository'
 import type { WorldRepository } from '@/repositories/contracts/worldRepository'
 import { SqliteDatabase } from '@/repositories/sqlite/database'
@@ -18,6 +19,7 @@ import { SqliteAssetStore } from '@/repositories/sqlite/sqliteAssetStore'
 import { SqliteBoardRepository } from '@/repositories/sqlite/sqliteBoardRepository'
 import { SqlitePlaylistRepository } from '@/repositories/sqlite/sqlitePlaylistRepository'
 import { SqliteSceneRepository } from '@/repositories/sqlite/sqliteSceneRepository'
+import { SqliteSemanticSearch } from '@/repositories/sqlite/sqliteSemanticSearch'
 import { SqliteTrashRepository } from '@/repositories/sqlite/sqliteTrash'
 import { SqliteWorldRepository } from '@/repositories/sqlite/sqliteWorldRepository'
 
@@ -30,6 +32,7 @@ type SqliteRepositories = {
   scenes: SceneRepository
   playlists: PlaylistRepository
   trash: TrashRepository
+  semanticSearch: SemanticSearchRepository
   purgedAt: number
 }
 
@@ -68,6 +71,7 @@ function sqliteRepositories() {
     scenes: new SqliteSceneRepository(database),
     playlists: new SqlitePlaylistRepository(database),
     trash: new SqliteTrashRepository(database, world),
+    semanticSearch: new SqliteSemanticSearch(database),
     purgedAt: 0,
   }
   return purgeExpiredTrash(sqlite)
@@ -123,4 +127,8 @@ export function getTrashRepository(): TrashRepository | null {
 
 export function getPlaylistRepository(): PlaylistRepository {
   return sqliteRepositories()?.playlists ?? legacy.playlists
+}
+
+export function getSemanticSearchRepository(): SemanticSearchRepository | null {
+  return sqliteRepositories()?.semanticSearch ?? null
 }
