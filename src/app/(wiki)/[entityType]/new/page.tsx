@@ -24,8 +24,9 @@ export default async function NewEntityPage(props: PageProps<'/[entityType]/new'
   }
 
   const data = await getEntityEditorData(world, entityType, null)
-  return (
+  const editor = (
     <EntityEditor
+      embedded={entityTypeId === 'species'}
       mode="create"
       entityType={entityType}
       worldName={world.name}
@@ -39,4 +40,7 @@ export default async function NewEntityPage(props: PageProps<'/[entityType]/new'
       action={createEntityAction}
     />
   )
+  if (entityTypeId !== 'species') return editor
+  const { SpeciesDesk } = await import('@/components/entities/species-desk')
+  return <SpeciesDesk>{editor}</SpeciesDesk>
 }

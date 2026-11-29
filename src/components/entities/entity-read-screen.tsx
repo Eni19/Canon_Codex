@@ -1,11 +1,13 @@
 import { notFound } from 'next/navigation'
+import { SpeciesDesk } from './species-desk'
+import { PageProjectionButton } from '@/components/projection/page-projection-button'
 import { SpeciesGuidePage } from './species-guide-page'
 import { EntityPage } from '@/components/entities/entity-page'
 import { hasInteractiveInterface, usesInteractiveInterface } from '@/domain/worlds/worldPreferences'
 import { getSceneRepository, getWorldRepository } from '@/repositories'
 import { getCurrentWorld } from '@/services/worlds/getCurrentWorld'
 
-export async function EntityReadScreen({ entityId, speciesSheet }: { entityId: string; speciesSheet?: boolean }) {
+export async function EntityReadScreen({ entityId, speciesSheet, desk }: { entityId: string; speciesSheet?: boolean; desk?: boolean }) {
   const world = await getCurrentWorld()
   const repo = getWorldRepository()
   const entity = await repo.getEntity(world.id, entityId)
@@ -52,10 +54,12 @@ export async function EntityReadScreen({ entityId, speciesSheet }: { entityId: s
     ? (await getSceneRepository().listScenes(world.id)).filter((scene) => scene.background.locationId === entity.id)
     : []
 
-  const Page = speciesSheet ? SpeciesGuidePage : EntityPage
-  return (
+  const inSpeciesDesk = desk && entity.type === 'species'
+  const Page = speciesSheet || inSpeciesDesk ? SpeciesGuidePage : EntityPage
+  const contentView = (
     <Page
-      embedded={speciesSheet}
+      embedded={speciesSheet || inSpeciesDesk}
+      speciesEditHref={speciesSheet ? `/species?record=${encodeURIComponent(entity.id)}&mode=edit` : undefined}
       entity={entity}
       entityType={entityType}
       worldName={world.name}
@@ -75,4 +79,6 @@ export async function EntityReadScreen({ entityId, speciesSheet }: { entityId: s
       timeline={timeline}
     />
   )
+  if (inSpeciesDesk) return <SpeciesDesk recordId={entity.id}>{contentView}</SpeciesDesk>
+  return desk ? <>{contentView}<PageProjectionButton entityId={entity.id} /></> : contentView
 }

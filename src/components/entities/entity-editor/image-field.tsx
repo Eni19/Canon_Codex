@@ -6,6 +6,7 @@ import { ImagePlus, Loader2, RefreshCw, X } from 'lucide-react'
 import { assetVariantUrl } from '@/lib/assetUrl'
 import { cn } from '@/lib/utils'
 import styles from '../entity-card.module.css'
+import paperStyles from '../species-guide-page.module.css'
 
 const ACCEPT = 'image/png,image/jpeg,image/webp,image/gif'
 
@@ -25,6 +26,7 @@ export function ImageField({
   contain = false,
   aspect = 'aspect-4/3',
   albumCaption,
+  paperStamp,
 }: {
   name: string
   label: string
@@ -36,6 +38,7 @@ export function ImageField({
   contain?: boolean
   aspect?: string
   albumCaption?: ReactNode
+  paperStamp?: boolean
 }) {
   const uploadInProgress = useRef(false)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -138,7 +141,7 @@ export function ImageField({
             />
           ) : (
             <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-muted-foreground transition-colors group-hover/image:text-foreground">
-              {placeholderIcon ?? <ImagePlus className="size-6 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out motion-safe:group-hover/image:-translate-y-0.5" aria-hidden/>}
+              {paperStamp ? <span className={paperStyles.stamp}>Sem ilustração</span> : placeholderIcon ?? <ImagePlus className="size-6 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out motion-safe:group-hover/image:-translate-y-0.5" aria-hidden/>}
               <span className="text-xs">{dragging ? 'Solte para enviar' : 'Clique ou arraste uma imagem'}</span>
             </span>
           )}

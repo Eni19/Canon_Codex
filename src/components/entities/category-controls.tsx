@@ -8,9 +8,10 @@ import styles from './category-controls.module.css'
 
 const subscribe = () => () => {}
 
-export function CategoryControls({ category, query, onQuery }: {
+export function CategoryControls({ category, query, onQuery, onCreate }: {
   category: { id: string; pluralLabel: string }
   query: string
+  onCreate?: () => void
   onQuery: (value: string) => void
 }) {
   const mounted = useSyncExternalStore(subscribe, () => true, () => false)
@@ -25,7 +26,7 @@ export function CategoryControls({ category, query, onQuery }: {
           onChange={event => onQuery(event.target.value)} />
         {query && <button type="button" aria-label="Limpar busca" onClick={() => onQuery('')}><X aria-hidden="true" /></button>}
       </label>
-      <Link className={styles.create} href={`/${category.id}/new`} aria-label="Nova entidade">
+      <Link className={styles.create} href={`/${category.id}/new`} aria-label="Nova entidade" onNavigate={onCreate}>
         <Plus aria-hidden="true" /><span>Nova entidade</span>
       </Link>
     </div>,

@@ -92,7 +92,7 @@ export function EntityCatalog({
   relatedEntities,
   entityType,
   breadcrumbs,
-  activeId, sheet, editing,
+  activeId, sheet, editing, creating, standalone,
 }: {
   entities: Entity[]
   relatedEntities: Entity[]
@@ -101,6 +101,8 @@ export function EntityCatalog({
   activeId?: string
   sheet?: ReactNode
   editing?: boolean
+  creating?: boolean
+  standalone?: boolean
 }) {
   const modes = modesFor(entityType.id)
   const [mode, setMode] = useState<CatalogMode>(() => initialMode(entityType.id))
@@ -116,13 +118,17 @@ export function EntityCatalog({
         const { query, mode, position } = JSON.parse(saved)
         if (typeof query === 'string') setQuery(query)
         if (mode === 'recordKind' || mode === 'name') setMode(mode)
+        if (!creating && !activeId && sessionStorage.getItem('species-new-origin')) {
+          sessionStorage.removeItem('species-new-origin')
+          document.querySelector<HTMLElement>('a[href="/species/new"]')?.focus({ preventScroll: true })
+        }
         if (typeof position?.selectedId === 'string' && Number.isFinite(position.scrollLeft)) setDrawerPosition(position)
       } catch {
         // The catalog remains usable when session storage is unavailable.
       }
     })
     return () => cancelAnimationFrame(frame)
-  }, [entityType.id])
+  }, [entityType.id, creating, activeId])
   const titleById = useMemo(() => new Map(relatedEntities.map((entity) => [entity.id, entity.title])), [relatedEntities])
   const normalizedQuery = tagKey(query)
   const filtered = useMemo(
@@ -171,7 +177,17 @@ export function EntityCatalog({
   }
 
   const toolbar = <>
-    <CategoryControls category={entityType} query={query} onQuery={search} />
+    {!activeId && !creating && <CategoryControls category={entityType} query={query} onQuery={search} onCreate={entityType.id === 'species' ? () => {
+      try {
+        const scrollLeft = document.querySelector('[data-species-drawer]')?.scrollLeft ?? 0
+        sessionStorage.setItem('species-mapoteca-return', JSON.stringify({
+          query, mode, position: { selectedId: drawerPosition?.selectedId ?? '', scrollLeft },
+        }))
+        sessionStorage.setItem('species-new-origin', '1')
+      } catch {
+        // Creation can continue without browser storage.
+      }
+    } : undefined} />}
       {modes.length > 1 && <div className={styles.modes} aria-label="Organizar catálogo">
         <span><SlidersHorizontal />{entityType.id === 'species' ? 'Ordem das abas' : 'Organizar'}</span>
         {modes.map((option) => <button key={option.id} type="button" onClick={() => {
@@ -182,7 +198,7 @@ export function EntityCatalog({
     </>
 
   if (entityType.id === 'species') return <SpeciesCatalog groups={groups} title={entityType.pluralLabel}
-    toolbar={toolbar} breadcrumbs={breadcrumbs} position={drawerPosition} activeId={activeId} sheet={sheet} editing={editing}
+    toolbar={toolbar} breadcrumbs={breadcrumbs} position={drawerPosition} activeId={activeId} sheet={sheet} editing={editing} creating={creating} standalone={standalone}
     matchIds={normalizedQuery ? new Set(filtered.map(entity => entity.id)) : undefined}
     onOpen={(position) => {
       setDrawerPosition(position)

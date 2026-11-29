@@ -44,6 +44,12 @@ busca, a rolagem e o foco voltam à posição de origem. Em janela estreita, a i
 acima das notas. Com movimento reduzido, a abertura e o retorno acontecem imediatamente.
 Abra o endereço da ficha com `?record=` em outra aba para entrar diretamente na leitura.
 
+Na mapoteca, **Nova entidade** abre uma ficha em branco sobre a mesa. A aba acompanha o nome
+enquanto ele é digitado. Na metade de identificação ficam imagem, apelidos, etiquetas, status,
+tipo, classificação, origem e associações. Na outra metade ficam as anotações de campo,
+estrutura social, costumes, relações e referências cruzadas. **Cancelar** ou Esc fecha a ficha
+e pede confirmação se houver alterações. **Ctrl+S** envia o formulário.
+
 ## Criar e editar
 
 1. Em `/codex`, abra a página do tipo no caderno e clique em **ver todos**, ou abra `/<entityType>`.
