@@ -186,8 +186,9 @@ fenômeno usam o compositor genérico. Em resumo:
   escuro e marmorizado, a figura da imagem se forma primeiro e o resto da página aparece a partir dela; um
   clique ou **Esc** pula, e com movimento reduzido no sistema a página abre direto;
 - na página padrão do personagem, o status tem seção própria, logo acima de **Personalidade**. O conteúdo rola dentro
-  da própria caixa, que começa logo abaixo de um cabeçalho compacto, e o retrato fica parado. Sem
-  imagem, a coluna do retrato some e o conteúdo ocupa o espaço dela;
+  da própria caixa, que começa logo abaixo de um cabeçalho compacto, e o retrato fica parado. Em
+  telas largas, a coluna da direita (atributos, relações, status, personalidade e backlinks) também
+  rola sozinha e termina na mesma altura que a caixa de texto. Sem imagem, a coluna do retrato some e o conteúdo ocupa o espaço dela;
 - evidências aceitam até 24 descobertas e abrem numa parede 3D (veja abaixo);
 - organizações aceitam até 20 grupos e cada grupo até 30 membros;
 - objetos aceitam até 24 detalhes com posição, rótulo e descrição;

@@ -372,8 +372,23 @@ a.attributeValue:focus-visible { outline: none; text-decoration: underline; box-
     justify-content: end;
   }
 
+  /*
+   * A coluna da direita rola sozinha, como a caixa de texto, e termina na mesma altura que ela:
+   * começa uma linha acima (sem o título "Conteúdo"), por isso soma 3rem à altura do texto.
+   */
   .content {
-    padding-top: 1rem;
+    height: calc(var(--story-height) + 3rem);
+    padding: 1rem 0.65rem 1.5rem 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-color: transparent transparent;
+    scrollbar-width: thin;
+  }
+
+  .content:hover,
+  .content:focus-within {
+    scrollbar-color: color-mix(in oklch, var(--primary) 38%, transparent) transparent;
   }
 
   .rule {
@@ -405,10 +420,11 @@ a.attributeValue:focus-visible { outline: none; text-decoration: underline; box-
   .composition {
     --header-trim: clamp(1.5rem, calc(13cqw - 5rem), 4rem);
     grid-template-rows: minmax(calc(clamp(7rem, 13cqw, 13rem) - var(--header-trim)), auto) auto 1fr;
+    --story-height: clamp(20rem, calc(100dvh - 17.5rem + var(--header-trim)), calc(42rem + var(--header-trim)));
   }
 
   .storyScroll {
-    height: clamp(20rem, calc(100dvh - 17.5rem + var(--header-trim)), calc(42rem + var(--header-trim)));
+    height: var(--story-height);
   }
 }
 
