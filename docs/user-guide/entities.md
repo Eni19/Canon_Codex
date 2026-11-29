@@ -60,6 +60,11 @@ relatório e a nota de propriedades. A polaroide acompanha o **Nome** e a imagem
 A parede fica ao lado do formulário ou acima dele em telas estreitas. Só os campos rolam,
 com os alfinetes e os botões de ação sempre à vista.
 
+Na criação e na edição de objetos, a bancada mostra a prancha com a imagem, o paquímetro,
+a lupa, a nota de identificação e a folha de relatório. O nome, a imagem, o tipo e as dimensões
+acompanham o formulário. Arraste o paquímetro sobre a prancha para conferir a leitura.
+Só os campos rolam, com a bancada e os botões de ação à vista.
+
 No celular, os campos da **Ficha** aparecem um abaixo do outro. Em telas maiores, os campos
 curtos ocupam duas colunas e as datas e listas de referências ocupam a linha inteira.
 Na criação e na edição, as seções seguem a mesma ordem, com o título logo acima dos campos.
