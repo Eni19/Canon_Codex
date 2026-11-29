@@ -9,6 +9,7 @@ import { RelationsPanel } from '@/components/entities/relations-panel'
 import type { EvidencePanelKey, EvidenceWallData } from '@/components/evidence-wall/evidence-wall'
 import { EvidenceWallLoader } from '@/components/evidence-wall/evidence-wall-loader'
 import wallStyles from '@/components/evidence-wall/evidence-wall.module.css'
+import { ZoomablePhoto } from '@/components/evidence-wall/zoomable-photo'
 import { Button } from '@/components/ui/button'
 import { Breadcrumbs } from '@/components/wiki/breadcrumbs'
 import { EvidenceFindingsSchema } from '@/domain/entities/evidenceFinding'
@@ -58,7 +59,7 @@ export function EvidenceBoardPage(props: EntityPageProps) {
 
   const panels: Partial<Record<EvidencePanelKey, ReactNode>> = {
     cover: <>
-      {entity.coverAssetId && <div className={wallStyles.panelPhoto}><Image src={assetVariantUrl(entity.coverAssetId, 'original')} alt="" fill sizes="480px" className="object-cover"/></div>}
+      {entity.coverAssetId && <ZoomablePhoto src={assetVariantUrl(entity.coverAssetId, 'original')} label={entity.title}/>}
       <h2>{entity.title}</h2>
       <p>{format}</p>
       {presentation && <><h3>Apresentação</h3><p className="whitespace-pre-wrap">{presentation}</p></>}
@@ -79,7 +80,7 @@ export function EvidenceBoardPage(props: EntityPageProps) {
   }
   for (const character of characters) {
     panels[`character:${character.id}`] = <>
-      {character.coverAssetId && <div className={`${wallStyles.panelPhoto} ${wallStyles.panelPortrait}`}><Image src={assetVariantUrl(character.coverAssetId, 'original')} alt="" fill sizes="480px" className="object-cover object-top"/></div>}
+      {character.coverAssetId && <ZoomablePhoto src={assetVariantUrl(character.coverAssetId, 'original')} label={character.title} portrait/>}
       <h2>{character.title}</h2>
       <p><Link href={`/entity/${character.id}`}>Abrir a ficha do personagem</Link></p>
     </>

@@ -210,6 +210,9 @@ apresentação, cada descoberta, notas contextuais, relações e referências.
   navegador; **Reorganizar** volta à arrumação inicial.
 - **Clique** numa peça para chegar perto e abrir a leitura completa ao lado; **Esc** ou um clique na
   parede fecha.
+- Na leitura de uma polaroide (da evidência ou de um personagem), passe o mouse sobre a foto e
+  clique na **lupa** para ver a imagem inteira, sem recorte. **Esc** ou um clique fora fecha só a
+  imagem; a leitura continua aberta.
 - **Arraste a parede** para movê-la e use a **roda do mouse** para aproximar, dentro de limites.
 - A luz da lanterna segue o ponteiro. Com movimento reduzido no sistema, a câmera não balança.
 - Sem WebGL, ou com a interface **Prática** escolhida em **Configurações**, a página mostra o
