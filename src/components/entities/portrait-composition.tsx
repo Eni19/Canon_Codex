@@ -29,8 +29,11 @@ export function PortraitComposition({
   reveal = true,
   album = false,
   albumActions,
+  hasPortrait = true,
 }: {
   reveal?: boolean
+  /** Sem imagem, a coluna do retrato some e o conteúdo ocupa o espaço dela (fora do álbum). */
+  hasPortrait?: boolean
   album?: boolean
   albumActions?: ReactNode
   title: string
@@ -56,6 +59,13 @@ export function PortraitComposition({
     </div>
   ))
 
+  // Fora do álbum, o status aparece em Personalidade (PortraitPersonality), não no cabeçalho.
+  const tagBadges = tags.length > 0 && (
+    <div data-reveal-item={1} className={styles.badges}>
+      {tags.map((tag) => <Badge key={tag} variant="secondary">{tag}</Badge>)}
+    </div>
+  )
+
   if (album) return (
     <StaggerReveal className={cn(albumStyles.albumPaper, albumActions ? albumStyles.albumEditor : albumStyles.albumRead, hand.variable)} enabled={reveal}>
       <div className={albumActions ? albumStyles.albumEditorPages : albumStyles.albumReadPages}>
@@ -79,18 +89,18 @@ export function PortraitComposition({
   )
 
   return (
-    <StaggerReveal className={styles.composition} enabled={reveal}>
+    <StaggerReveal className={cn(styles.composition, !hasPortrait && styles.withoutPortrait)} enabled={reveal}>
       <div aria-hidden="true" className={styles.rule} />
       {/* The two header groups share a baseline; the portrait paints over the rule. */}
       <div className={styles.identity}>
         <h1 data-reveal-item={0} className={`font-serif font-medium text-primary uppercase ${styles.name}`}>{title}</h1>
       </div>
       <div className={styles.metadata}>
-        {badges}
+        {tagBadges}
       </div>
       <div className={styles.details}>{details}</div>
 
-      <ViewportPortrait className={styles.portrait}>{portrait}</ViewportPortrait>
+      {hasPortrait && <ViewportPortrait className={styles.portrait}>{portrait}</ViewportPortrait>}
 
       <dl className={styles.summary}>
         {facts}
@@ -144,6 +154,17 @@ export function portraitAttributes(entityType: EntityTypeDefinition, aliases: st
       }]
     }),
   ]
+}
+
+/** Status (quando houver) e Personalidade da página padrão, cada um na sua seção. */
+export function PortraitPersonality({ personality, status }: { personality: unknown; status?: string }) {
+  const text = typeof personality === 'string' && personality.trim() ? personality : 'Nenhuma descrição de personalidade.'
+  return <>
+    {status && <PortraitSection title="Status"><p className={styles.statusValue}>{status}</p></PortraitSection>}
+    <PortraitSection title="Personalidade">
+      <div className={styles.personalityBox}>{text}</div>
+    </PortraitSection>
+  </>
 }
 
 /** `revealOrder` places the section in the page's entrance sequence (see PortraitComposition). */

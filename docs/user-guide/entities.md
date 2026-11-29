@@ -1,7 +1,7 @@
 # Registros, tipos e relações
 
 > **Estado:** implementado · **Última verificação:** 29/11/2026, álbum de personagens opcional em
-> `src/domain/worlds/worldPreferences.ts` e `src/components/entities/`; em 27/11/2026, rótulos em negrito contra os textos
+> `src/domain/worlds/worldPreferences.ts` e leitura do personagem em `src/components/entities/`; em 27/11/2026, rótulos em negrito contra os textos
 > de `src/` e silhuetas e texturas dos cartões do grafo em `src/domain/canvas/entitySilhouettes.ts` e
 > `src/lib/canvas/entityTextures.ts`.
 
@@ -115,6 +115,9 @@ fenômeno usam o compositor genérico. Em resumo:
 - personagens e criaturas abrem com uma formação holográfica: a página começa como um fluido
   escuro e marmorizado, a figura da imagem se forma primeiro e o resto da página aparece a partir dela; um
   clique ou **Esc** pula, e com movimento reduzido no sistema a página abre direto;
+- na página padrão do personagem, o status tem seção própria, logo acima de **Personalidade**. O conteúdo rola dentro
+  da própria caixa, que começa logo abaixo de um cabeçalho compacto, e o retrato fica parado. Sem
+  imagem, a coluna do retrato some e o conteúdo ocupa o espaço dela;
 - evidências aceitam até 24 descobertas e abrem numa parede 3D (veja abaixo);
 - organizações aceitam até 20 grupos e cada grupo até 30 membros;
 - objetos aceitam até 24 detalhes com posição, rótulo e descrição;
