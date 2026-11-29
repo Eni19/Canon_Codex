@@ -19,6 +19,7 @@ export interface ObjectBenchSceneProps {
   reduced: boolean
   details: BenchDetail[]
   catalog?: boolean
+  fixedView?: boolean
   /** Visores das ferramentas: em repouso e medindo o objeto. */
   caliperDisplay?: { idle: Texture; reading: Texture }
   onDrop: (id: string, x: number, y: number) => void
@@ -33,7 +34,7 @@ export default function ObjectBenchScene(props: ObjectBenchSceneProps) {
   return <SurfaceCanvas background="#2a2d2f"><BenchScene {...props}/></SurfaceCanvas>
 }
 
-function BenchScene({ pieces, layout, focusId, reduced, details, catalog, caliperDisplay, onDrop, onSelect, onDetail, onBackground, onShown, onCursor }: ObjectBenchSceneProps) {
+function BenchScene({ pieces, layout, focusId, reduced, details, catalog, fixedView, caliperDisplay, onDrop, onSelect, onDetail, onBackground, onShown, onCursor }: ObjectBenchSceneProps) {
   const mat = useMemo(() => paintMat(), [])
   const table = useMemo(() => { const t = paintTable(); t.wrapS = t.wrapT = 1000; t.repeat.set(3, 2); return t }, [])
   useEffect(() => () => { mat.dispose(); table.dispose() }, [mat, table])
@@ -56,7 +57,7 @@ function BenchScene({ pieces, layout, focusId, reduced, details, catalog, calipe
       clamp={(piece, x, y) => clampToBench(piece.kind as BenchItemKind, x, y)}
       onDrop={onDrop} onSelect={onSelect} onBackground={onBackground} onShown={onShown} onCursor={onCursor}
       surfaceMaterial={<meshStandardMaterial map={mat} roughness={0.85} metalness={0}/>}
-      renderPiece={renderPiece} renderAttachment={renderAttachment} focusFill={0.62} contain={catalog}
+      renderPiece={renderPiece} renderAttachment={renderAttachment} focusFill={0.62} contain={catalog} fixedView={fixedView}
     >
       <Lights/>
       {/* Mesa de metal em volta do tapete, para a bancada não flutuar no vazio. */}

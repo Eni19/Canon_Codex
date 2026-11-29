@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { NotebookDeskStage } from '@/components/codex-notebook/notebook-desk-background'
+import { ObjectEditorPreview } from './object-editor-preview'
 import { EvidenceEditorPreview } from './evidence-editor-preview'
 import { OrganizationArchivePreview } from './organization-archive-preview'
 import { hand } from '@/components/codex-notebook/notebook-fonts'
@@ -84,11 +85,18 @@ export function EntityEditor({ mode, entityType, entity, worldName, worldId, cal
   const characterAlbum = entityType.id === 'character' && supportsCover(entityType)
   const organizationArchive = entityType.id === 'organization'
   const evidenceWall = entityType.id === 'evidence'
-  const splitEditor = organizationArchive || evidenceWall
+  const objectBench = mode === 'create' && entityType.id === 'artifact'
+  const splitEditor = organizationArchive || evidenceWall || objectBench
   const deskEditor = characterAlbum || splitEditor
   const [draftTitle, setDraftTitle] = useState(entity?.title ?? initialTitle ?? '')
   const [organizationKind, setOrganizationKind] = useState(
     typeof entity?.properties.organizationType === 'string' ? entity.properties.organizationType : '',
+  )
+  const [objectFigure, setObjectFigure] = useState(
+    typeof entity?.properties.artifactType === 'string' ? entity.properties.artifactType : '',
+  )
+  const [objectDimensions, setObjectDimensions] = useState(
+    typeof entity?.properties.dimensions === 'string' ? entity.properties.dimensions : '',
   )
   const [uploadingSeal, setUploadingSeal] = useState(false)
   const [coverId, setCoverId] = useState<string | undefined>(entity?.coverAssetId)
@@ -291,6 +299,10 @@ export function EntityEditor({ mode, entityType, entity, worldName, worldId, cal
       if (organizationArchive && event.target instanceof HTMLSelectElement && event.target.name === 'organizationType') {
         setOrganizationKind(event.target.value)
       }
+      if (objectBench && (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement)) {
+        if (event.target.name === 'artifactType') setObjectFigure(event.target.value)
+        if (event.target.name === 'dimensions') setObjectDimensions(event.target.value)
+      }
     }} className={characterAlbum
       ? 'min-h-0 min-w-0 self-stretch'
       : splitEditor ? organizationStyles.form
@@ -354,7 +366,7 @@ export function EntityEditor({ mode, entityType, entity, worldName, worldId, cal
   )
 
   return (
-    <div data-split-editor={splitEditor || undefined} data-character-theme={themed ? theme : undefined} className={splitEditor ? cn(catalogStyles.albumWorkspace, organizationStyles.shell, evidenceWall && organizationStyles.evidence) : characterAlbum ? albumStyles.albumEditorShell : 'min-h-full'}>
+    <div data-split-editor={splitEditor || undefined} data-character-theme={themed ? theme : undefined} className={splitEditor ? cn(catalogStyles.albumWorkspace, organizationStyles.shell, evidenceWall && organizationStyles.evidence, objectBench && organizationStyles.object) : characterAlbum ? albumStyles.albumEditorShell : 'min-h-full'}>
       <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background/90 px-4 py-2 backdrop-blur-sm lg:min-h-14 lg:gap-6 lg:px-8" style={splitEditor ? { background: "var(--archive-room)" } : undefined}>
         <div className="min-w-0 max-w-full overflow-x-auto"><Breadcrumbs items={[
           { label: worldName, href: '/codex' },
@@ -377,7 +389,10 @@ export function EntityEditor({ mode, entityType, entity, worldName, worldId, cal
           <div className={organizationStyles.desk}>
             {evidenceWall
               ? <EvidenceEditorPreview title={draftTitle.trim() || 'Nova evidência'} coverId={coverId} />
-              : <OrganizationArchivePreview title={draftTitle.trim() || 'Nova organização'} kind={organizationKind} coverId={coverId} />}
+              : objectBench
+                ? <ObjectEditorPreview title={draftTitle.trim() || 'Novo objeto'} figure={objectFigure}
+                  dimensions={objectDimensions} coverId={coverId} />
+                : <OrganizationArchivePreview title={draftTitle.trim() || 'Nova organização'} kind={organizationKind} coverId={coverId} />}
             <div className={cn(albumStyles.albumPaper, organizationStyles.dossier)}>
               {editorForm}
               <footer className={organizationStyles.footer}>{formActions}</footer>

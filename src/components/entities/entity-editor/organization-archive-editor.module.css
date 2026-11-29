@@ -63,3 +63,4 @@
   .dossier.dossier { border-left: 0; }
 }
 .evidence.evidence { --archive-room: #14110e; }
+.object.object { --archive-room: #2a2d2f; }

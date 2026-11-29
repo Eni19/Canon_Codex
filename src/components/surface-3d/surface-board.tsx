@@ -63,6 +63,7 @@ export interface SurfaceBoardProps {
   /** Distância da vista inicial em relação à que preenche a tela (1,2 = 20% mais longe, com a borda da superfície à vista). */
   fitScale?: number
   contain?: boolean
+  fixedView?: boolean
   children?: ReactNode
 }
 
@@ -108,7 +109,7 @@ export function useSurface() {
   return value
 }
 
-export function SurfaceBoard({ surface, pieces, layout, focusId, reduced, clamp, onDrop, onSelect, onBackground, onShown, onCursor, surfaceMaterial, renderPiece, renderAttachment, focusFill = 0.7, restZ, liftZ = LIFT_Z, raisedIds, instantIds, fitScale = 1, contain = false, children }: SurfaceBoardProps) {
+export function SurfaceBoard({ surface, pieces, layout, focusId, reduced, clamp, onDrop, onSelect, onBackground, onShown, onCursor, surfaceMaterial, renderPiece, renderAttachment, focusFill = 0.7, restZ, liftZ = LIFT_Z, raisedIds, instantIds, fitScale = 1, contain = false, fixedView = false, children }: SurfaceBoardProps) {
   const { camera, gl, size } = useThree()
   // Posições vivas: as peças correm atrás delas a cada quadro, o que dá peso ao papel.
   const live = useRef(new Map<string, Live>())
@@ -191,7 +192,7 @@ export function SurfaceBoard({ surface, pieces, layout, focusId, reduced, clamp,
       }
     }
     const wheel = (event: WheelEvent) => {
-      if (focusId) return
+      if (focusId || fixedView) return
       event.preventDefault()
       view.current.zoom = Math.min(1, Math.max(0, view.current.zoom - event.deltaY * 0.0012))
     }
@@ -217,7 +218,7 @@ export function SurfaceBoard({ surface, pieces, layout, focusId, reduced, clamp,
   }
   const register = (id: string, group: Group | null) => { if (group) groups.current.set(id, group); else groups.current.delete(id) }
   const startPan = (event: ThreeEvent<PointerEvent>) => {
-    if (event.button !== 0) return
+    if (event.button !== 0 || fixedView) return
     gesture.current = { kind: 'pan', pointerId: event.pointerId, start: new Vector2(event.clientX, event.clientY), panStart: view.current.pan.clone(), moved: false }
   }
 
@@ -253,7 +254,7 @@ export function SurfaceBoard({ surface, pieces, layout, focusId, reduced, clamp,
       desiredTarget.set(at.x, at.y, 0)
     }
     // Paralaxe leve: a câmera desliza com o mouse e continua olhando para o mesmo ponto.
-    if (!reduced && !focus) v.parallax.lerp(pointer.current, 1 - Math.exp(-delta * 3))
+    if (!reduced && !focus && !fixedView) v.parallax.lerp(pointer.current, 1 - Math.exp(-delta * 3))
     else v.parallax.multiplyScalar(0.9)
     const sway = distance * 0.05
     lookAt.current.lerp(desiredTarget, ease)
