@@ -13,13 +13,12 @@ const Wall = dynamic(() => import('@/components/evidence-wall/evidence-catalog-w
 const Bench = dynamic(() => import('@/components/object-bench/object-catalog-bench'), { ssr: false })
 const PAGE_SIZE = 4
 
-export function VisualCatalog({ kind, entries, total, title, toolbar, createButton, breadcrumbs, searchKey }: {
+export function VisualCatalog({ kind, entries, total, title, toolbar, breadcrumbs, searchKey }: {
   kind: 'evidence' | 'artifact'
   entries: Entity[]
   total: number
   title: string
   toolbar: ReactNode
-  createButton?: ReactNode
   breadcrumbs?: ReactNode
   searchKey: string
 }) {
@@ -41,7 +40,7 @@ export function VisualCatalog({ kind, entries, total, title, toolbar, createButt
           <p>Catálogo do arquivo</p>
           <h1>{title}</h1>
         </div>
-        <div className={styles.tools}>{toolbar}{createButton}</div>
+        <div className={styles.tools}>{toolbar}</div>
       </div>
     </header>
     <div className={styles.wall}>

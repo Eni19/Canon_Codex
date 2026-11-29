@@ -1,10 +1,11 @@
 import { notFound } from 'next/navigation'
+import { SpeciesGuidePage } from './species-guide-page'
 import { EntityPage } from '@/components/entities/entity-page'
 import { hasInteractiveInterface, usesInteractiveInterface } from '@/domain/worlds/worldPreferences'
 import { getSceneRepository, getWorldRepository } from '@/repositories'
 import { getCurrentWorld } from '@/services/worlds/getCurrentWorld'
 
-export async function EntityReadScreen({ entityId }: { entityId: string }) {
+export async function EntityReadScreen({ entityId, speciesSheet }: { entityId: string; speciesSheet?: boolean }) {
   const world = await getCurrentWorld()
   const repo = getWorldRepository()
   const entity = await repo.getEntity(world.id, entityId)
@@ -51,8 +52,10 @@ export async function EntityReadScreen({ entityId }: { entityId: string }) {
     ? (await getSceneRepository().listScenes(world.id)).filter((scene) => scene.background.locationId === entity.id)
     : []
 
+  const Page = speciesSheet ? SpeciesGuidePage : EntityPage
   return (
-    <EntityPage
+    <Page
+      embedded={speciesSheet}
       entity={entity}
       entityType={entityType}
       worldName={world.name}

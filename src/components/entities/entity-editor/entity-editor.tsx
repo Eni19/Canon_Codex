@@ -55,6 +55,7 @@ const isLongField = (property: PropertyDefinition) => property.kind === 'textare
 const isWideField = (property: PropertyDefinition) => property.kind === 'referenceList' || property.kind === 'date'
 
 export interface EntityEditorProps {
+  embedded?: boolean
   mode: 'create' | 'edit'
   entityType: EntityTypeDefinition
   entity?: Entity
@@ -75,7 +76,7 @@ export interface EntityEditorProps {
  * (name, sheet, long texts, content), its visual identity on a sticky right rail (images, color,
  * status). The chosen color re-tints the whole form live.
  */
-export function EntityEditor({ mode, entityType, entity, worldName, worldId, calendar, campaignToday, initialEventDate, initialTitle, hasOriginEvent, data, action, deleteAction }: EntityEditorProps) {
+export function EntityEditor({ mode, entityType, entity, worldName, worldId, calendar, campaignToday, initialEventDate, initialTitle, hasOriginEvent, data, action, deleteAction, embedded }: EntityEditorProps) {
   const formRef = useRef<HTMLFormElement>(null)
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
@@ -110,7 +111,7 @@ export function EntityEditor({ mode, entityType, entity, worldName, worldId, cal
   const longFields = entityType.properties.filter(isLongField)
   const content = contentRules(entityType)
   const themed = supportsTheme(entityType)
-  const cancelHref = entity ? `/entity/${entity.id}` : `/${entityType.id}`
+  const cancelHref = embedded && entity ? `/species?record=${encodeURIComponent(entity.id)}` : entity ? `/entity/${entity.id}` : `/${entityType.id}`
   const errorRef = useRef<HTMLParagraphElement>(null)
 
   // One choreographed entrance: the header stays put; the form's blocks rise in, in reading order.
@@ -303,7 +304,7 @@ export function EntityEditor({ mode, entityType, entity, worldName, worldId, cal
         if (event.target.name === 'artifactType') setObjectFigure(event.target.value)
         if (event.target.name === 'dimensions') setObjectDimensions(event.target.value)
       }
-    }} className={characterAlbum
+    }} className={embedded ? undefined : characterAlbum
       ? 'min-h-0 min-w-0 self-stretch'
       : splitEditor ? organizationStyles.form
       : 'mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-start gap-y-10 px-4 pt-6 pb-24 xl:grid-cols-[minmax(0,1fr)_19rem] xl:gap-x-14 xl:px-8 xl:pt-10'}>
@@ -318,7 +319,7 @@ export function EntityEditor({ mode, entityType, entity, worldName, worldId, cal
             {supportsAliases(entityType) && <InlineField icon={<AtSign/>} name="aliases" label="Apelidos" placeholder="Outros nomes, separados por vírgula" defaultValue={entity?.aliases.join(', ')}/>}
             <InlineField icon={<Tag/>} name="tags" label="Tags" placeholder="Tags, separadas por vírgula" defaultValue={entity?.tags.join(', ')}/>
           </div>
-          {deskEditor && visualFields}
+          {(deskEditor || embedded) && visualFields}
         </section>
 
         <div className={cn('flex min-w-0 flex-col', characterAlbum ? albumStyles.albumEditorDetails : 'gap-8 sm:gap-10')}>
@@ -361,18 +362,18 @@ export function EntityEditor({ mode, entityType, entity, worldName, worldId, cal
         </div>
       </div>
 
-      {!deskEditor && visualFields}
+      {!deskEditor && !embedded && visualFields}
     </form>
   )
 
   return (
-    <div data-split-editor={splitEditor || undefined} data-character-theme={themed ? theme : undefined} className={splitEditor ? cn(catalogStyles.albumWorkspace, organizationStyles.shell, evidenceWall && organizationStyles.evidence, objectBench && organizationStyles.object) : characterAlbum ? albumStyles.albumEditorShell : 'min-h-full'}>
+    <div data-sheet-editor={embedded || undefined} data-dirty={embedded && dirty || undefined} aria-busy={embedded ? pending : undefined} data-split-editor={splitEditor || undefined} data-character-theme={themed ? theme : undefined} className={splitEditor ? cn(catalogStyles.albumWorkspace, organizationStyles.shell, evidenceWall && organizationStyles.evidence, objectBench && organizationStyles.object) : characterAlbum ? albumStyles.albumEditorShell : 'min-h-full'}>
       <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background/90 px-4 py-2 backdrop-blur-sm lg:min-h-14 lg:gap-6 lg:px-8" style={splitEditor ? { background: "var(--archive-room)" } : undefined}>
-        <div className="min-w-0 max-w-full overflow-x-auto"><Breadcrumbs items={[
+        {!embedded && <div className="min-w-0 max-w-full overflow-x-auto"><Breadcrumbs items={[
           { label: worldName, href: '/codex' },
           { label: entityType.pluralLabel, href: `/${entityType.id}` },
           ...(entity ? [{ label: entity.title, href: `/entity/${entity.id}` }, { label: 'Editar' }] : [{ label: 'Novo registro' }]),
-        ]}/></div>
+        ]}/></div>}
         {!deskEditor && formActions}
       </header>
 

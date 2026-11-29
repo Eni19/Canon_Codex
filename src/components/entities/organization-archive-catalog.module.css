@@ -30,16 +30,6 @@
 }
 .title svg { width: 1.2rem; color: var(--archive-green); }
 .title h1 { font: 600 clamp(1.25rem, 3cqi, 2rem) var(--font-serif); }
-.tools {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: .6rem;
-  padding: .45rem;
-  background: var(--background);
-  border: 1px solid var(--border);
-}
-.tools > div { padding: 0; border: 0; }
 
 .footer, .empty {
   position: absolute;

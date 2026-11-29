@@ -32,36 +32,33 @@ function prose(value: unknown) {
   return typeof value === 'string' ? value : ''
 }
 
-export function SpeciesGuidePage({ entity, entityType, worldName, content, entityTitleById, backlinks, relationTargetOptions, calendar }: EntityPageProps) {
+export function SpeciesGuidePage({ entity, entityType, worldName, content, entityTitleById, backlinks, relationTargetOptions, calendar, embedded }: EntityPageProps & { embedded?: boolean }) {
   const recordKind = prose(entity.properties.recordKind) || 'Espécie'
+  const illustration = recordKind === 'Povo / Cultura' ? 'Emblema ou artefato cultural' : 'Ilustração de observação'
   const facts = selectProperties(entityType.properties, FACT_KEYS, entity.properties)
   const connections = selectProperties(entityType.properties, CONNECTION_KEYS, entity.properties)
   const socialStructure = prose(entity.properties.socialStructure)
   const customs = prose(entity.properties.customs)
 
-  return <SpeciesNotebook label={entity.title} returnHref={`/${entityType.id}`}
-    header={<>
-      <Breadcrumbs items={[{ label: worldName, href: '/codex' }, { label: entityType.pluralLabel, href: `/${entityType.id}` }, { label: entity.title }]} />
-      <Button asChild variant="outline" size="sm"><Link replace href={`/entity/${entity.id}/edit`}><Pencil className="size-4" />Editar</Link></Button>
-    </>}
-    left={<div className={styles.entry}>
+  const identification = <div className={styles.entry}>
       <p className={notebookStyles.kicker}>{recordKind}</p>
-      <h1>{entity.title}</h1>
+      {!embedded && <h1>{entity.title}</h1>}
       {entity.aliases.length > 0 && <p className={styles.aliases}>{entity.aliases.join(' · ')}</p>}
-      <figure className={styles.imageArea}>
+      <figure className={entity.coverAssetId ? styles.imageArea : undefined}>
         {entity.coverAssetId
-          ? <Image src={assetVariantUrl(entity.coverAssetId, 'original')} alt={entity.title} fill
+          ? <Image src={assetVariantUrl(entity.coverAssetId, 'original')} alt={`${illustration} · ${entity.title}`} fill
             sizes="(min-width: 800px) 40vw, 90vw" className={styles.image} unoptimized />
-          : <div className={styles.noImage}><Dna aria-hidden="true" /><span>Identificação · {recordKind}</span></div>}
+          : <div className={styles.noImage}><Dna aria-hidden="true" /><span>Sem ilustração</span></div>}
       </figure>
+      {entity.status && <p>Status · {entity.status}</p>}
       {facts.length > 0 && <section><h2>Identificação</h2>
         <PropertyDisplayList properties={facts} values={entity.properties} entityTitleById={entityTitleById} calendar={calendar} columns={2} />
       </section>}
       {entity.tags.length > 0 && <ul className={styles.tags} aria-label="Tags">
         {entity.tags.map(tag => <li key={tag}>{tag}</li>)}
       </ul>}
-    </div>}
-    right={<div className={styles.reading}>
+    </div>
+  const notes = <div className={styles.reading}>
       <p className={notebookStyles.kicker}>Anotações de campo</p>
       {content.pages.map(page => <section key={page.id}>
         <h2>{page.title}</h2><ContentRenderer content={{ ...content, pages: [page] }} />
@@ -75,6 +72,14 @@ export function SpeciesGuidePage({ entity, entityType, worldName, content, entit
         <RelationsPanel entityId={entity.id} relations={entity.relations} entityTitleById={entityTitleById} targetOptions={relationTargetOptions} />
       </section>
       <section><h2>Referências cruzadas</h2><BacklinksPanel backlinks={backlinks} /></section>
-    </div>}
+    </div>
+
+  if (embedded) return <>{identification}{notes}</>
+  return <SpeciesNotebook label={entity.title} returnHref={`/${entityType.id}`}
+    header={<>
+      <Breadcrumbs items={[{ label: worldName, href: '/codex' }, { label: entityType.pluralLabel, href: `/${entityType.id}` }, { label: entity.title }]} />
+      <Button asChild variant="outline" size="sm"><Link replace href={`/entity/${entity.id}/edit`}><Pencil className="size-4" />Editar</Link></Button>
+    </>}
+    left={identification} right={notes}
   />
 }

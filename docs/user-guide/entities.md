@@ -35,7 +35,14 @@ Em **Espécies / Povos**, deslize a gaveta horizontalmente para consultar as aba
 Use as setas do teclado para mudar o foco e Enter ou Espaço para abrir a ficha.
 A busca por nome, apelido ou tag destaca as abas correspondentes e recua as demais.
 Em uma gaveta vazia, use **Nova entidade** para criar o primeiro verbete.
-Quando abrir uma ficha pela gaveta, o catálogo guarda a busca, a seleção e a posição de rolagem.
+A aba escolhida vira o título da ficha desdobrada. Confira a identificação e a ilustração de uma
+espécie ou de um povo, o carimbo **Sem ilustração** nos registros sem imagem e os links nas notas.
+Use **Editar** para alterar a ficha na própria mesa e **Salvar alterações** para voltar à leitura.
+
+Com uma busca ativa, abra uma aba distante na gaveta. Use **Guardar ficha** ou Esc e confira que a
+busca, a rolagem e o foco voltam à posição de origem. Em janela estreita, a identificação aparece
+acima das notas. Com movimento reduzido, a abertura e o retorno acontecem imediatamente.
+Abra o endereço da ficha com `?record=` em outra aba para entrar diretamente na leitura.
 
 ## Criar e editar
 

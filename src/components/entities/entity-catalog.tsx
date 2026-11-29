@@ -7,6 +7,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, FolderTree, Search, SlidersHoriz
 import { hand, typewriter } from '@/components/codex-notebook/notebook-fonts'
 import { NotebookDeskStage } from '@/components/codex-notebook/notebook-desk-background'
 import { CutoutTitle } from '@/components/codex-notebook/scraps'
+import { CategoryControls } from './category-controls'
 import { SpeciesCatalog, type DrawerPosition } from './species-catalog'
 import { VisualCatalog } from './visual-catalog'
 import { OrganizationArchiveCatalog } from './organization-archive-catalog'
@@ -90,14 +91,16 @@ export function EntityCatalog({
   entities,
   relatedEntities,
   entityType,
-  createButton,
   breadcrumbs,
+  activeId, sheet, editing,
 }: {
   entities: Entity[]
   relatedEntities: Entity[]
   entityType: EntityTypeDefinition
-  createButton?: ReactNode
   breadcrumbs?: ReactNode
+  activeId?: string
+  sheet?: ReactNode
+  editing?: boolean
 }) {
   const modes = modesFor(entityType.id)
   const [mode, setMode] = useState<CatalogMode>(() => initialMode(entityType.id))
@@ -167,24 +170,19 @@ export function EntityCatalog({
     setQuery(value)
   }
 
-  const toolbar = <div className={styles.toolbar}>
-      <label className={styles.search}>
-        <Search aria-hidden="true" />
-        <span className="sr-only">Pesquisar por nome, apelido ou tag</span>
-        <input value={query} onChange={(event) => search(event.target.value)} placeholder="Pesquisar por nome, apelido ou tag" />
-        {query && <button type="button" onClick={() => search('')}>Limpar</button>}
-      </label>
+  const toolbar = <>
+    <CategoryControls category={entityType} query={query} onQuery={search} />
       {modes.length > 1 && <div className={styles.modes} aria-label="Organizar catálogo">
-        <span><SlidersHorizontal />Organizar</span>
+        <span><SlidersHorizontal />{entityType.id === 'species' ? 'Ordem das abas' : 'Organizar'}</span>
         {modes.map((option) => <button key={option.id} type="button" onClick={() => {
           if (mode !== option.id) setTurn(FIRST_SPREAD)
           setMode(option.id)
-        }} aria-pressed={mode === option.id} data-active={mode === option.id}>{option.label}</button>)}
+        }} aria-pressed={mode === option.id} data-active={mode === option.id}>{entityType.id === 'species' ? (option.id === 'name' ? 'Por nome' : 'Por tipo') : option.label}</button>)}
       </div>}
-    </div>
+    </>
 
   if (entityType.id === 'species') return <SpeciesCatalog groups={groups} title={entityType.pluralLabel}
-    toolbar={toolbar} createButton={createButton} breadcrumbs={breadcrumbs} position={drawerPosition}
+    toolbar={toolbar} breadcrumbs={breadcrumbs} position={drawerPosition} activeId={activeId} sheet={sheet} editing={editing}
     matchIds={normalizedQuery ? new Set(filtered.map(entity => entity.id)) : undefined}
     onOpen={(position) => {
       setDrawerPosition(position)
@@ -199,7 +197,7 @@ export function EntityCatalog({
     <div className={styles.albumBreadcrumbs}>{breadcrumbs}</div>
     <NotebookDeskStage className={styles.albumDesk} backgroundClass={styles.albumBackground} overlayClass={styles.albumOverlay}>
       <CharacterAlbum groups={groups} entityType={entityType} total={entities.length}
-        showGroup={mode !== 'name'} turn={turn} onTurn={setTurn} toolbar={toolbar} createButton={createButton} />
+        showGroup={mode !== 'name'} turn={turn} onTurn={setTurn} toolbar={toolbar} />
       <nav className={styles.albumIndex} aria-label="Índice de personagens">
         <h2>Índice</h2>
         {entities.length > 0 ? <ul>
@@ -213,11 +211,11 @@ export function EntityCatalog({
 
   if (entityType.id === 'evidence' || entityType.id === 'artifact') return <VisualCatalog kind={entityType.id} breadcrumbs={breadcrumbs}
     entries={groups.flatMap(group => group.items)} total={entities.length} title={entityType.pluralLabel}
-    toolbar={toolbar} searchKey={normalizedQuery} createButton={createButton} />
+    toolbar={toolbar} searchKey={normalizedQuery} />
 
   if (entityType.id === 'organization') return <div className={styles.albumWorkspace}>
     <OrganizationArchiveCatalog breadcrumbs={breadcrumbs} entries={groups.flatMap(group => group.items)} total={entities.length}
-      title={entityType.pluralLabel} icon={entityType.icon} toolbar={toolbar} searchKey={normalizedQuery} createButton={createButton} />
+      title={entityType.pluralLabel} icon={entityType.icon} toolbar={toolbar} searchKey={normalizedQuery} />
   </div>
 
   return <div className={styles.catalog}>
@@ -241,7 +239,6 @@ function CharacterAlbum({
   turn,
   onTurn,
   toolbar,
-  createButton,
 }: {
   groups: ReturnType<typeof alphabeticGroups>
   entityType: EntityTypeDefinition
@@ -250,7 +247,6 @@ function CharacterAlbum({
   turn: typeof FIRST_SPREAD
   onTurn: (turn: typeof FIRST_SPREAD) => void
   toolbar: ReactNode
-  createButton?: ReactNode
 }) {
   const entries = groups.flatMap(({ label, items }) => items.map((entity) => ({ label, entity })))
   const lastPage = Math.max(0, Math.ceil((entries.length - PORTRAITS_PER_SHEET) / PORTRAITS_PER_SPREAD))
@@ -272,7 +268,7 @@ function CharacterAlbum({
           <CutoutTitle text={entityType.pluralLabel} seed="character-album" size="clamp(1.15rem, 3.7cqi, 2.5rem)" x={0} y={0} />
         </h1>
       </div>
-      <div className={styles.albumTools}>{toolbar}{createButton}</div>
+      <div className={styles.albumTools}>{toolbar}</div>
       {first && <p className={styles.albumNote} role="status">{entries.length} {entries.length === 1 ? 'personagem' : 'personagens'}{entries.length !== total ? ` de ${total}` : ''}</p>}
     </header>
     <div className={styles.albumSheets}>

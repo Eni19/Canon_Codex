@@ -16,14 +16,13 @@ import styles from './organization-archive-catalog.module.css'
 const ArchiveScene = dynamic(() => import('@/components/org-archive/org-archive-catalog-scene'), { ssr: false })
 const PAGE_SIZE = 4
 
-export function OrganizationArchiveCatalog({ entries, total, title, icon, toolbar, createButton, searchKey, breadcrumbs }: {
+export function OrganizationArchiveCatalog({ entries, total, title, icon, toolbar, searchKey, breadcrumbs }: {
   entries: Entity[]
   total: number
   title: string
   icon: string
   searchKey: string
   toolbar: ReactNode
-  createButton?: ReactNode
   breadcrumbs?: ReactNode
 }) {
   const router = useRouter()
@@ -49,7 +48,7 @@ export function OrganizationArchiveCatalog({ entries, total, title, icon, toolba
         <EntityTypeIcon name={icon} />
         <h1>{title}</h1>
       </div>
-      <div className={styles.tools}>{toolbar}{createButton}</div>
+      {toolbar}
     </header>
     {sceneStatus === 'loading' ? <div className={archiveStyles.loading} role="status">Abrindo organizações…</div>
       : entries.length === 0 ? <div className={styles.empty} role="status">

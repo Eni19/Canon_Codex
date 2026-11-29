@@ -70,6 +70,14 @@ export async function createEntityAction(formData: FormData): Promise<EntityForm
 }
 
 export async function updateEntityAction(entityId: string, formData: FormData): Promise<EntityFormState> {
+  return updateEntity(entityId, formData, false)
+}
+
+export async function updateSpeciesSheetAction(entityId: string, formData: FormData): Promise<EntityFormState> {
+  return updateEntity(entityId, formData, true)
+}
+
+async function updateEntity(entityId: string, formData: FormData, speciesSheet: boolean): Promise<EntityFormState> {
   const world = await getCurrentWorld()
   if (formData.get('worldId') !== world.id) return { error: 'O mundo ativo mudou. Reabra o formulário de edição.' }
   const repo = getWorldRepository()
@@ -109,7 +117,9 @@ export async function updateEntityAction(entityId: string, formData: FormData): 
 
   await removeAssetsWhenUnused(world.id, replacedAssets)
   revalidateEntityViews(entityType.id, entityId)
-  redirect(`/entity/${entityId}`, RedirectType.replace)
+  redirect(speciesSheet && entity.type === 'species'
+    ? `/species?record=${encodeURIComponent(entityId)}`
+    : `/entity/${entityId}`, RedirectType.replace)
 }
 
 export async function deleteEntityAction(entityId: string, entityTypeId: string, worldId: string): Promise<void> {
