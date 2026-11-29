@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useTransition, type ReactNode } from 'react'
-import { ArrowDown, ArrowUp, Boxes, CalendarDays, Clapperboard, Contrast, EyeOff, GripVertical, Layers, LayoutDashboard, LayoutList, Music, Network, Palette, RotateCcw, Sparkles, Wrench } from 'lucide-react'
+import { ArrowDown, ArrowUp, BookOpen, Boxes, CalendarDays, Clapperboard, Contrast, EyeOff, GripVertical, Layers, LayoutDashboard, LayoutList, Music, Network, Palette, RotateCcw, Sparkles, Wrench } from 'lucide-react'
 import { toast } from 'sonner'
 import { updateWorldPreferencesAction } from '@/app/actions/world-preferences'
 import { EntityTypeIcon } from '@/components/entities/entity-type-icon'
@@ -10,7 +10,7 @@ import { getCardDisplay, readCardTextureSetting, writeCardTextureSetting, type C
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
 import type { EntityTypeDefinition } from '@/domain/entities/entityType'
-import { CONTENT_GUIDE, INTERACTIVE_INTERFACES, TOOL_GUIDE, TOOL_IDS, moveInOrder, orderByPreference, type ToolId, type WorldPreferences } from '@/domain/worlds/worldPreferences'
+import { CHARACTER_ALBUM_GUIDE, CONTENT_GUIDE, INTERACTIVE_INTERFACES, TOOL_GUIDE, TOOL_IDS, moveInOrder, orderByPreference, type ToolId, type WorldPreferences } from '@/domain/worlds/worldPreferences'
 
 const TOOL_ICONS: Record<ToolId, ReactNode> = {
   calendar: <CalendarDays className="size-4" />,
@@ -93,6 +93,7 @@ export function CodexSettingsDialog({ open, onOpenChange, worldId, entityTypes, 
   const [dragging, setDragging] = useState<string | null>(null)
   const [over, setOver] = useState<string | null>(null)
   const interactiveTypes = entityTypes.filter((type) => type.id in INTERACTIVE_INTERFACES)
+  const characterType = entityTypes.find((type) => type.id === 'character')
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -180,6 +181,13 @@ export function CodexSettingsDialog({ open, onOpenChange, worldId, entityTypes, 
                   </div>
                 )
               })}
+              {characterType && <div className="rounded-lg border border-border p-4">
+                <div className="mb-3 flex items-center gap-2 font-medium"><EntityTypeIcon name={characterType.icon} className="size-4 text-primary" />{characterType.pluralLabel}</div>
+                <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label={`Interface de ${characterType.pluralLabel}`}>
+                  <Choice selected={!draft.characterAlbum} icon={<LayoutList className="size-4" />} title="Padrão" text={CHARACTER_ALBUM_GUIDE.standard} onSelect={() => draft.characterAlbum && save({ ...draft, characterAlbum: false })} />
+                  <Choice selected={draft.characterAlbum} icon={<BookOpen className="size-4" />} title="Álbum (opcional)" text={CHARACTER_ALBUM_GUIDE.album} onSelect={() => !draft.characterAlbum && save({ ...draft, characterAlbum: true })} />
+                </div>
+              </div>}
             </Section>}
           </div>
         </div>

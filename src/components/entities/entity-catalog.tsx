@@ -89,12 +89,15 @@ export function EntityCatalog({
   entityType,
   createButton,
   breadcrumbs,
+  album = false,
 }: {
   entities: Entity[]
   relatedEntities: Entity[]
   entityType: EntityTypeDefinition
   createButton?: ReactNode
   breadcrumbs?: ReactNode
+  /** Configurações do Codex: personagens no álbum de retratos (opcional). */
+  album?: boolean
 }) {
   const modes = modesFor(entityType.id)
   const [mode, setMode] = useState<CatalogMode>(() => initialMode(entityType.id))
@@ -162,7 +165,7 @@ export function EntityCatalog({
       </div>}
     </div>
 
-  if (entityType.id === 'character') return <div className={cn(styles.albumWorkspace, hand.variable, typewriter.variable)}>
+  if (album && entityType.id === 'character') return <div className={cn(styles.albumWorkspace, hand.variable, typewriter.variable)}>
     <div className={styles.albumBreadcrumbs}>{breadcrumbs}</div>
     <NotebookDeskStage className={styles.albumDesk} backgroundClass={styles.albumBackground} overlayClass={styles.albumOverlay}>
       <CharacterAlbum groups={groups} entityType={entityType} total={entities.length}

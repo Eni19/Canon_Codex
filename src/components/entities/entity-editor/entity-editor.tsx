@@ -63,6 +63,8 @@ export interface EntityEditorProps {
   data: EntityEditorData
   action: (formData: FormData) => Promise<EntityFormState>
   deleteAction?: () => Promise<void>
+  /** Configurações do Codex: o personagem é criado e editado nas folhas do álbum (opcional). */
+  album?: boolean
 }
 
 /**
@@ -70,14 +72,14 @@ export interface EntityEditorProps {
  * (name, sheet, long texts, content), its visual identity on a sticky right rail (images, color,
  * status). The chosen color re-tints the whole form live.
  */
-export function EntityEditor({ mode, entityType, entity, worldName, worldId, calendar, campaignToday, initialEventDate, initialTitle, hasOriginEvent, data, action, deleteAction }: EntityEditorProps) {
+export function EntityEditor({ mode, entityType, entity, worldName, worldId, calendar, campaignToday, initialEventDate, initialTitle, hasOriginEvent, data, action, deleteAction, album = false }: EntityEditorProps) {
   const formRef = useRef<HTMLFormElement>(null)
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [dirty, setDirty] = useState(false)
   const [theme, setTheme] = useState<CharacterTheme>(entity?.theme ?? 'amber')
-  const characterAlbum = entityType.id === 'character' && supportsCover(entityType)
+  const characterAlbum = album && entityType.id === 'character' && supportsCover(entityType)
   const [coverId, setCoverId] = useState<string | undefined>(entity?.coverAssetId)
   const typeFraming = defaultCoverFraming(entityType)
   const [framing, setFraming] = useState(() => readCoverFraming(entity?.properties.coverFraming, typeFraming))
@@ -367,6 +369,7 @@ export function EntityEditor({ mode, entityType, entity, worldName, worldId, cal
             calendar={calendar}
             titleById={Object.fromEntries(Object.values(data.referenceOptionsByKey).flat().map((option) => [option.id, option.title]))}
             snapshot={studio}
+            album={characterAlbum}
           />
         }}
         onApply={(next) => { setFraming(next); setDirty(true) }}

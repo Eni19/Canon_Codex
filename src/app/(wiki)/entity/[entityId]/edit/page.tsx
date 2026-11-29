@@ -4,6 +4,7 @@ import { EntityEditor } from '@/components/entities/entity-editor/entity-editor'
 import { getWorldRepository } from '@/repositories'
 import { getEntityEditorData } from '@/services/entities/getEntityEditorData'
 import { getCurrentWorld } from '@/services/worlds/getCurrentWorld'
+import { usesCharacterAlbum } from '@/domain/worlds/worldPreferences'
 
 export default async function EditEntityPage(props: PageProps<'/entity/[entityId]/edit'>) {
   const { entityId } = await props.params
@@ -26,6 +27,7 @@ export default async function EditEntityPage(props: PageProps<'/entity/[entityId
       hasOriginEvent={Boolean(world.originEventId)}
       data={data}
       action={updateEntityAction.bind(null, entity.id)}
+      album={usesCharacterAlbum(world.preferences, entityType.id)}
       deleteAction={deleteEntityAction.bind(null, entity.id, entityType.id, world.id)}
     />
   )

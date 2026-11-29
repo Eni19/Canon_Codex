@@ -53,6 +53,8 @@ export interface EntityPageProps {
   campaignToday?: CalendarExactDate | null
   /** Configurações do Codex: a página abre na versão prática, sem a interface interativa. */
   plainInterface?: boolean
+  /** Configurações do Codex: o personagem abre nas folhas do álbum (opcional). */
+  characterAlbum?: boolean
   timeline?: TimelineData
 }
 

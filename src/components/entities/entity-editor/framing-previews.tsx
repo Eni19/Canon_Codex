@@ -26,6 +26,8 @@ export interface FramingPreviewProps {
   calendar: Calendar
   titleById: Record<string, string>
   snapshot: FramingPreviewSnapshot
+  /** Prévia nas folhas do álbum de personagens (opcional nas Configurações). */
+  album?: boolean
 }
 
 const previewBadge = <span className="inline-flex h-7 shrink-0 items-center rounded-md border border-border px-2.5 text-[0.8rem] text-muted-foreground">Prévia da página</span>
@@ -37,7 +39,7 @@ function previewBreadcrumbs({ worldName, entityType, snapshot }: FramingPreviewP
 export function CharacterFramingPreview(props: FramingPreviewProps) {
   const { framing, coverAssetId, entityType, calendar, titleById, snapshot } = props
   const { className: artClass, ...artProps } = useFramingArt()
-  const album = entityType.id === 'character'
+  const album = Boolean(props.album) && entityType.id === 'character'
   return (
     <div className="h-full px-4 pt-6 sm:px-8 sm:pt-8">
       <div className={portraitStyles.page}>

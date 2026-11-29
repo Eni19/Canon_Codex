@@ -3,6 +3,7 @@ import { createEntityAction } from '@/app/actions/entities'
 import { EntityEditor } from '@/components/entities/entity-editor/entity-editor'
 import { getEntityEditorData } from '@/services/entities/getEntityEditorData'
 import { getCurrentWorld } from '@/services/worlds/getCurrentWorld'
+import { usesCharacterAlbum } from '@/domain/worlds/worldPreferences'
 import { CalendarExactDateSchema, exactDateToOrdinal, type CalendarExactDate } from '@/domain/worlds/calendar-exact-date'
 
 export default async function NewEntityPage(props: PageProps<'/[entityType]/new'>) {
@@ -37,6 +38,7 @@ export default async function NewEntityPage(props: PageProps<'/[entityType]/new'
       hasOriginEvent={Boolean(world.originEventId)}
       data={data}
       action={createEntityAction}
+      album={usesCharacterAlbum(world.preferences, entityType.id)}
     />
   )
 }

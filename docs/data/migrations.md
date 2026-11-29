@@ -183,7 +183,8 @@ A migração v26 → v27 acrescenta `preferences` (`WorldPreferences` em
 abrem na interface prática e a ordem escolhida dos tipos (`contentOrder`, vazia por padrão; ausente,
 vale vazia). O padrão (`defaultWorldPreferences`) deixa tudo como antes; a mesma regra
 roda no SQLite como a quinta migração do schema SQL. Um mundo lido sem o campo (por exemplo, gravado
-de novo por código anterior à v27) recebe o padrão, sem erro.
+de novo por código anterior à v27) recebe o padrão, sem erro. O campo `characterAlbum` (álbum de
+personagens, desligado por padrão) veio depois, sem nova versão: ausente, vale `false`.
 
 O seed atual já é v27, define 17 tipos, começa sem luas, estações ou marcos e inclui o calendário convencional (meses gregorianos,
 24 horas, sete dias e regra bissexta). Migrações de mundo preservam definições customizadas
