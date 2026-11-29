@@ -1,13 +1,15 @@
 # Plano do grafo de relacionamentos e dos novos canvas
 
-> **Estado:** parcial (REL-01 a REL-06 e REL-09 implementados; REL-07 em validação no #46; REL-08
-> em andamento no #17: Cenas migradas para Konva em 26/11/2026; Quadros com a etapa 1 em 26/11/2026) · **Última verificação:** 25/11/2026, estimativa do REL-08 contra
-> `investigation-board.tsx` e `scene-runner.tsx`.
+> **Estado:** parcial (REL-01 a REL-06 e REL-09 implementados; REL-07 com validação manual
+> pendente, sem issue aberta desde que o #46 foi fechado em 26/11/2026; REL-08: Cenas e Quadros
+> migrados para Konva em 26/11/2026 e pacote tldraw retirado em 27/11/2026, faltando o painel de
+> estilo dos Quadros e a Linha do Tempo) · **Última verificação:** 29/11/2026, `package.json`,
+> [ADR-007](../architecture/ADR-007-konva-canvas.md) e os issues #17 e #46.
 
 Replanejado em **16/11/2026**, a partir do código atual, da imagem enviada pelo usuário e da
 [pesquisa de interface e desempenho](../research/relationship-canvas-ux-performance.md).
-**Em validação: REL-02 a REL-07.** A migração dos outros canvas fica por último, depois da
-validação visual, funcional e de fluidez do grafo.
+REL-02 a REL-06 foram entregues; **em validação, só REL-07**. A migração dos outros canvas era a
+última etapa e começou antes de REL-07 fechar (veja o portão abaixo).
 Pastas no grafo foram implementadas em REL-09.
 
 ## Ponto de retomada
@@ -190,8 +192,10 @@ da biblioteca ou de hardware universal. Não aprovar fluidez somente com HTTP/te
 - Atualizar guia de entidades para o comportamento entregue e README, PROJECT, arquitetura/ADRs,
   dados e interfaces conforme mudanças reais.
 
-**Portão de migração:** REL-02 a REL-07 concluídos com evidências visuais, funcionais e de desempenho.
-Até lá, Quadros, Cenas e Linha do Tempo ficam fora da execução.
+**Portão de migração (original):** REL-02 a REL-07 concluídos com evidências visuais, funcionais e
+de desempenho; até lá, Quadros, Cenas e Linha do Tempo ficariam fora da execução. O portão não foi
+cumprido à risca: Cenas e Quadros migraram em 26/11/2026 com REL-07 ainda pendente, porque a retirada
+do tldraw (#16, #17) passou na frente. As pendências de REL-07 continuam valendo para o grafo.
 
 A [validação em produção de 17/11](../performance/relationship-graph.md#validação-da-versão-com-pastas--17112026)
 confirmou o fluxo de pastas, os controles e avisos na árvore de acessibilidade do Chrome e o uso por
@@ -293,7 +297,9 @@ Esta é a **última etapa**. Quadros e Cenas usavam tldraw/snapshots e já migra
 4. **Linha do Tempo, por último entre as superfícies:** preservar coordenadas cronológicas, cartões
    acessíveis, filtros, criação rápida e câmera. Comparar com o
    [perfil atual](../performance/timeline-cosmic-canvas.md); não aceitar regressão para uniformizar motor.
-5. **Retirar tldraw:** após conversão, recuperação e paridade validadas, remover pacote e referências
+5. **Retirar tldraw** (feito em 27/11/2026: o pacote saiu do `package.json` e nenhum canvas lê mais
+   `NEXT_PUBLIC_TLDRAW_LICENSE_KEY`; detalhes no [ADR-007](../architecture/ADR-007-konva-canvas.md)):
+   após conversão, recuperação e paridade validadas, remover pacote e referências
    a `NEXT_PUBLIC_TLDRAW_LICENSE_KEY`. Atualizar README, PROJECT, ADRs e guias de migração, backup,
    quadros/cenas/projeção; verificar produção HTTPS e runtime local sem chave, pagamento, rede
    externa ou marca-d'água em todas as superfícies migradas.
