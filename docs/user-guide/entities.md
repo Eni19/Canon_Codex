@@ -32,6 +32,13 @@ abre sua ficha na mesma mesa e no mesmo formato de álbum. Na leitura, os campos
 rolam dentro do livro, com **Editar** no rodapé. A edição abre o mesmo formulário do álbum
 com os dados preenchidos e **Salvar alterações** no rodapé. Acesse **Personagens** para voltar ao catálogo.
 
+Ao criar ou editar uma organização, o formulário aparece ao lado da caixa-arquivo e do dossiê na
+mesa 3D. Em telas estreitas, a prévia fica acima do formulário. Só os campos rolam. A prévia e os
+botões de ação ficam visíveis. O **Nome** atualiza a etiqueta da
+caixa conforme você digita. Use **Selo ou símbolo** para escolher a imagem opcional do dossiê e
+do catálogo. Na edição, a prévia começa com o nome e o selo salvos. **Criar registro** e
+**Salvar alterações** abrem a ficha institucional depois de salvar.
+
 No celular, os campos da **Ficha** aparecem um abaixo do outro. Em telas maiores, os campos
 curtos ocupam duas colunas e as datas e listas de referências ocupam a linha inteira.
 Na criação e na edição, as seções seguem a mesma ordem, com o título logo acima dos campos.

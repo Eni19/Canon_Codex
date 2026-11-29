@@ -81,7 +81,7 @@ export function EntityEditor({ mode, entityType, entity, worldName, worldId, cal
   const [dirty, setDirty] = useState(false)
   const [theme, setTheme] = useState<CharacterTheme>(entity?.theme ?? 'amber')
   const characterAlbum = entityType.id === 'character' && supportsCover(entityType)
-  const organizationArchive = mode === 'create' && entityType.id === 'organization'
+  const organizationArchive = entityType.id === 'organization'
   const deskEditor = characterAlbum || organizationArchive
   const [draftTitle, setDraftTitle] = useState(entity?.title ?? initialTitle ?? '')
   const [organizationKind, setOrganizationKind] = useState(
