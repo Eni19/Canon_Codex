@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { useFrame, type ThreeEvent } from '@react-three/fiber'
+import { useEffect, useMemo, useRef, useState, type Ref } from 'react'
+import { useFrame, type ThreeElements, type ThreeEvent } from '@react-three/fiber'
 import { MeshStandardMaterial, Object3D, type Group, type Texture } from 'three'
 import { SurfaceBoard, SurfaceCanvas, useSurface, type PieceHandlers, type SurfacePiece } from '@/components/surface-3d/surface-board'
 import type { SurfaceLayout } from '@/domain/canvas/surfaceLayout'
@@ -53,8 +53,6 @@ export default function OrgArchiveScene(props: OrgArchiveSceneProps) {
 
 function ArchiveScene({ pieces, layout, focusId, reduced, open, raisedIds, carriedIds, box, lid, ledgerSpread, ledgerPage, envelopes, onToggleLid, onBoxHover, onBoxMove, onBoxDrop, onDrop, onSelect, onBackground, onShown, onCursor }: OrgArchiveSceneProps) {
   // Um tampo só, pintado no tamanho todo: sem emendas entre a área de trabalho e o resto da mesa.
-  const tabletop = useMemo(() => paintSteelDesk(4096, Math.round(4096 * DESK.height / DESK.width)), [])
-  useEffect(() => () => tabletop.dispose(), [tabletop])
   // Altura de repouso de cada documento: empilhado na caixa ou rente à mesa (por cima de outro, só a espessura dele).
   const heights = useMemo(() => restHeights(pieces.flatMap((piece) => layout[piece.id] ? [{ id: piece.id, kind: piece.kind, ...layout[piece.id] }] : []), box), [box, layout, pieces])
   const renderPiece = (piece: SurfacePiece, handlers: PieceHandlers) => {
@@ -74,18 +72,26 @@ function ArchiveScene({ pieces, layout, focusId, reduced, open, raisedIds, carri
       restZ={(piece) => heights[piece.id] ?? 0.0012} liftZ={LIFT} raisedIds={raisedIds} instantIds={carriedIds} focusFill={0.66} fitScale={1.25}
       renderPiece={renderPiece} renderAttachment={renderAttachment}
     >
-      <Lights/>
+      <ArchiveLights/>
       <ArchiveBox open={open} reduced={reduced} lid={lid} box={box} onToggle={onToggleLid} onHover={onBoxHover} onMove={onBoxMove} onDrop={onBoxDrop}/>
-      <mesh position={[0, 0, -0.0005]} receiveShadow>
-        <planeGeometry args={[DESK.width * TABLETOP, DESK.height * TABLETOP]}/>
-        <meshStandardMaterial map={tabletop} roughness={0.62} metalness={0}/>
-      </mesh>
+      <ArchiveTabletop/>
     </SurfaceBoard>
   )
 }
 
+export function ArchiveTabletop({ width = DESK.width * TABLETOP, height = DESK.height * TABLETOP }: {
+  width?: number; height?: number
+}) {
+  const tabletop = useMemo(() => paintSteelDesk(4096, Math.round(4096 * height / width)), [width, height])
+  useEffect(() => () => tabletop.dispose(), [tabletop])
+  return <mesh position={[0, 0, -0.0005]} receiveShadow>
+    <planeGeometry args={[width, height]}/>
+    <meshStandardMaterial map={tabletop} roughness={0.62} metalness={0}/>
+  </mesh>
+}
+
 /** Luz quente de luminária de mesa, de cima e da esquerda, larga e macia, e um preenchimento claro do ambiente. */
-function Lights() {
+export function ArchiveLights() {
   const target = useMemo(() => new Object3D(), [])
   return <>
     <hemisphereLight args={['#f4ead9', '#1e1b17', 1.55]}/>
@@ -105,14 +111,6 @@ function ArchiveBox({ open, reduced, lid, box, onToggle, onHover, onMove, onDrop
   open: boolean; reduced: boolean; lid: { top: Texture; inside: Texture }; box: BoxAt
   onToggle: () => void; onHover: (hovering: boolean) => void; onMove: (at: BoxAt) => void; onDrop: (at: BoxAt) => void
 }) {
-  const cardboard = useMemo(() => paintCardboard('caixa'), [])
-  const floor = useMemo(() => paintCardboard('fundo'), [])
-  const lidMaterials = useMemo(() => {
-    const side = new MeshStandardMaterial({ map: cardboard, roughness: 0.92 })
-    return [side, side, side, side, new MeshStandardMaterial({ map: lid.top, roughness: 0.88 }), new MeshStandardMaterial({ map: lid.inside, roughness: 0.9 })]
-  }, [cardboard, lid])
-  useEffect(() => () => { cardboard.dispose(); floor.dispose(); for (const material of new Set(lidMaterials)) material.dispose() }, [cardboard, floor, lidMaterials])
-
   const hinge = useRef<Group>(null)
   const angle = useRef({ value: open ? LID_OPEN : 0, speed: 0 })
   useFrame((_, delta) => {
@@ -172,6 +170,29 @@ function ArchiveBox({ open, reduced, lid, box, onToggle, onHover, onMove, onDrop
     onPointerOut: () => onHover(false),
   }
 
+  return <ArchiveBoxModel box={box} lid={lid} hinge={hinge}
+    onBoxPointerDown={grabBox} onLidPointerDown={grabLid} {...hover}/>
+}
+
+type BoxEvents = Pick<ThreeElements['group'], 'onClick' | 'onPointerOver' | 'onPointerOut'>
+
+export function ArchiveBoxModel({ box, lid, hinge, onBoxPointerDown, onLidPointerDown, ...events }: BoxEvents & {
+  box: BoxAt
+  lid: { top: Texture; inside?: Texture }
+  hinge?: Ref<Group>
+  onBoxPointerDown?: (event: ThreeEvent<PointerEvent>) => void
+  onLidPointerDown?: (event: ThreeEvent<PointerEvent>) => void
+}) {
+  const cardboard = useMemo(() => paintCardboard('caixa'), [])
+  const floor = useMemo(() => paintCardboard('fundo'), [])
+  const { top, inside } = lid
+  const lidMaterials = useMemo(() => {
+    const side = new MeshStandardMaterial({ map: cardboard, roughness: 0.92 })
+    return [side, side, side, side, new MeshStandardMaterial({ map: top, roughness: 0.88 }), new MeshStandardMaterial({ map: inside ?? top, roughness: 0.9 })]
+  }, [cardboard, top, inside])
+  useEffect(() => () => { cardboard.dispose(); floor.dispose() }, [cardboard, floor])
+  useEffect(() => () => { for (const material of new Set(lidMaterials)) material.dispose() }, [lidMaterials])
+
   const t = BOX.wall, h = BOX.depth
   const walls: Array<{ size: [number, number, number]; at: [number, number] }> = [
     { size: [BOX.w, t, h], at: [0, BOX.h / 2 - t / 2] },
@@ -180,17 +201,17 @@ function ArchiveBox({ open, reduced, lid, box, onToggle, onHover, onMove, onDrop
     { size: [t, BOX.h - t * 2, h], at: [BOX.w / 2 - t / 2, 0] },
   ]
   const lidW = BOX.w + 0.03, lidH = BOX.h + 0.03
-  return <group position={[box.x, box.y, 0]}>
-    <mesh position={[0, 0, 0.004]} receiveShadow onPointerDown={grabBox} {...hover}>
+  return <group position={[box.x, box.y, 0]} {...events}>
+    <mesh position={[0, 0, 0.004]} receiveShadow onPointerDown={onBoxPointerDown}>
       <planeGeometry args={[BOX_INTERIOR.w, BOX_INTERIOR.h]}/>
       <meshStandardMaterial map={floor} color="#8d7454" roughness={0.95}/>
     </mesh>
-    {walls.map((wall, i) => <mesh key={i} position={[wall.at[0], wall.at[1], h / 2]} castShadow receiveShadow onPointerDown={grabBox} {...hover}>
+    {walls.map((wall, i) => <mesh key={i} position={[wall.at[0], wall.at[1], h / 2]} castShadow receiveShadow onPointerDown={onBoxPointerDown}>
       <boxGeometry args={wall.size}/>
       <meshStandardMaterial map={cardboard} roughness={0.92}/>
     </mesh>)}
     <group ref={hinge} position={[0, BOX.h / 2 + 0.015, h]}>
-      <mesh position={[0, -lidH / 2, 0.0125]} material={lidMaterials} castShadow receiveShadow onPointerDown={grabLid} {...hover}>
+      <mesh position={[0, -lidH / 2, 0.0125]} material={lidMaterials} castShadow receiveShadow onPointerDown={onLidPointerDown}>
         <boxGeometry args={[lidW, lidH, 0.025]}/>
       </mesh>
     </group>

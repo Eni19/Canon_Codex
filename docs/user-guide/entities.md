@@ -1,9 +1,17 @@
 # Registros, tipos e relações
 
-> **Estado:** implementado · **Última verificação:** 28/11/2026, álbum na criação, leitura e edição
+> **Estado:** implementado · **Última verificação:** 29/11/2026, catálogo de organizações e álbum na criação, leitura e edição
 > de personagens em `src/components/entities/`; em 27/11/2026, rótulos em negrito contra os textos
 > de `src/` e silhuetas e texturas dos cartões do grafo em `src/domain/canvas/entitySilhouettes.ts` e
 > `src/lib/canvas/entityTextures.ts`.
+
+## Consultar organizações
+
+Em **Organizações**, cada registro tem uma caixa-arquivo na mesa 3D. As caixas aparecem em ordem
+alfabética, em páginas de até quatro registros. Os links abaixo da cena mostram o nome e a
+insígnia quando cadastrada. Se WebGL estiver indisponível, abra a ficha pelo link com o nome da organização. Pesquise por nome, apelido ou tag para
+filtrar as caixas, ou use **Nova entidade** para criar um registro. Clique na caixa ou use Tab e Enter nos links abaixo da cena para abrir a ficha institucional. Na ficha, clique em **Organizações** no caminho de
+navegação para voltar ao catálogo.
 
 ## Criar e editar
 
