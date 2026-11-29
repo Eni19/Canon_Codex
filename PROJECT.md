@@ -1,6 +1,6 @@
 # PROJECT.md: memória arquitetural do Canon Codex
 
-> **Estado:** implementado · **Última verificação:** 27/11/2026, `package.json`,
+> **Estado:** implementado · **Última verificação:** 29/11/2026, `package.json`,
 > `src/repositories/index.ts` e `src/components/entities/entity-page.tsx`.
 
 Este arquivo guarda as regras e decisões que orientam qualquer mudança no código. Ele não descreve
@@ -31,8 +31,11 @@ exposto fora de `localhost` ([operação e privacidade](docs/reference/operation
   (`src/components/scenes/scene-stage.ts`) e Quadros (`src/components/boards/board-stage.ts`), com
   câmera e geometria comuns em `src/domain/canvas/` ([ADR-007](docs/architecture/ADR-007-konva-canvas.md));
 - perfect-freehand para o traço do desenho livre dos Quadros (`src/components/boards/board-render-shapes.ts`);
-- o pacote `tldraw` não é mais importado pelo código; continua instalado até a migração dos Quadros
-  terminar (#17);
+- three.js com React Three Fiber e drei para as cenas 3D: o caderno da página inicial
+  (`src/components/codex-notebook/`), a parede de evidências, a bancada de objetos e a caixa-arquivo
+  das organizações, com base comum em `src/components/surface-3d/` ([ADR-008](docs/architecture/ADR-008-codex-notebook-home.md));
+- o pacote `tldraw` saiu das dependências em 27/11/2026, depois da migração de Cenas e Quadros
+  para Konva (#17, [ADR-007](docs/architecture/ADR-007-konva-canvas.md));
 - sharp para dimensões, miniaturas e variantes de imagem (`src/repositories/assetImages.ts` e
   `src/app/api/calendar-background/route.ts`);
 - pdf-lib para o PDF anual do calendário (`src/services/worlds/calendarPdf.ts`);

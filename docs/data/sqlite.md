@@ -1,6 +1,6 @@
 # Armazenamento em SQLite
 
-> **Estado:** implementado · **Última verificação:** 27/11/2026, tabelas em
+> **Estado:** implementado · **Última verificação:** 29/11/2026, tabelas em
 > `src/repositories/sqlite/schema.ts` e comandos `preview`, `import` e `backup` de
 > `scripts/sqlite-storage.ts`.
 
@@ -29,6 +29,12 @@ pnpm storage import /dados/codex-legado /dados/codex-sqlite/canon-codex.sqlite
 A prévia inventaria documentos e contabiliza alvos ausentes nas relações, aparições e origens,
 além de origens que referenciam um registro de outro tipo. Os erros mostram o arquivo que precisa
 de revisão, como um ID duplicado, um original ausente ou uma operação de calendário interrompida.
+Uma pasta dentro de `worlds/` que não tem `world.json` não interrompe a prévia nem a importação:
+ela é pulada sem alterações, gera um aviso `pasta ignorada` no terminal e aparece na lista
+`ignoradas` do resumo, com o caminho e o motivo. Confira essa lista antes de ativar o banco, porque
+um mundo cujo `world.json` se perdeu fica fora do SQLite. **Carregar pasta**, na interface, também
+desconsidera subpastas sem `world.json`, mas sem listá-las; se nenhuma tiver o arquivo, avisa que
+nenhum mundo válido foi encontrado.
 A importação valida um banco temporário antes de publicar o destino. A origem permanece disponível para inspeção e para
 operar com `PERSISTENCE_DRIVER=filesystem`. A biblioteca antiga contém o estado até a migração.
 Edições posteriores existem apenas no SQLite. **Carregar pasta** continua disponível na interface
