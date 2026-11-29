@@ -1,9 +1,10 @@
 # Registros, tipos e relações
 
-> **Estado:** implementado · **Última verificação:** 29/11/2026, álbum de personagens e catálogos
-> interativos opcionais em `src/domain/worlds/worldPreferences.ts` e leitura do personagem em `src/components/entities/`; em 27/11/2026, rótulos em negrito contra os textos
-> de `src/` e silhuetas e texturas dos cartões do grafo em `src/domain/canvas/entitySilhouettes.ts` e
-> `src/lib/canvas/entityTextures.ts`.
+> **Estado:** implementado · **Última verificação:** 29/11/2026, link da **Lixeira** em
+> `src/components/wiki/wiki-sidebar-nav.tsx`, álbum de personagens e catálogos interativos opcionais em
+> `src/domain/worlds/worldPreferences.ts` e leitura do personagem em `src/components/entities/`;
+> em 27/11/2026, rótulos em negrito contra os textos de `src/` e silhuetas e texturas dos cartões
+> do grafo em `src/domain/canvas/entitySilhouettes.ts` e `src/lib/canvas/entityTextures.ts`.
 
 ## Catálogos interativos (opcionais)
 
@@ -414,7 +415,7 @@ pela própria imagem, desfocada. Os demais tipos recortam a capa para preencher 
 
 ## Excluir e limitações
 
-**Excluir** um registro o leva para a **Lixeira** (barra lateral, em Ferramentas, ou `/trash`); ele
+**Excluir** um registro o leva para a **Lixeira** (no rodapé fixo da barra lateral, logo acima de **Configurações**, sempre à vista, ou `/trash`); ele
 some dos catálogos, e referências ou cartões de quadro que ainda guardem o ID mostram **Entidade
 indisponível**. A lixeira lista registros, quadros, cenas e playlists excluídos, com a data da
 exclusão e o tempo que falta para o descarte, como "Será apagado em 6 dias". Cada item tem:
