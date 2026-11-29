@@ -29,6 +29,14 @@ para organizá-las na bancada ou clique em uma prancha para abrir a ficha. Os li
 também abrem os registros por teclado e funcionam sem WebGL. A busca por nome, apelido ou tag
 e **Nova entidade** ficam disponíveis em todas as páginas, com até quatro objetos por página.
 
+## Consultar espécies e povos
+
+Em **Espécies / Povos**, deslize a gaveta horizontalmente para consultar as abas.
+Use as setas do teclado para mudar o foco e Enter ou Espaço para abrir a ficha.
+A busca por nome, apelido ou tag destaca as abas correspondentes e recua as demais.
+Em uma gaveta vazia, use **Nova entidade** para criar o primeiro verbete.
+Quando abrir uma ficha pela gaveta, o catálogo guarda a busca, a seleção e a posição de rolagem.
+
 ## Criar e editar
 
 1. Em `/codex`, abra a página do tipo no caderno e clique em **ver todos**, ou abra `/<entityType>`.

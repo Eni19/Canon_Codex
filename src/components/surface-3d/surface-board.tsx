@@ -76,9 +76,9 @@ const DRAG_THRESHOLD = 5
 /** Quanto a câmera pode aproximar, em relação ao enquadramento da superfície inteira. */
 const MIN_ZOOM = 0.38
 
-export function SurfaceCanvas({ background, children }: { background: string; children: ReactNode }) {
+export function SurfaceCanvas({ background, children, frameloop }: { background: string; children: ReactNode; frameloop?: 'demand' }) {
   return (
-    <Canvas shadows dpr={[1, 2]} camera={{ fov: FOV, near: 0.05, far: 40, position: [0, 0, 6] }} gl={{ antialias: true }}>
+    <Canvas shadows frameloop={frameloop} dpr={[1, 2]} camera={{ fov: FOV, near: 0.05, far: 40, position: [0, 0, 6] }} gl={{ antialias: true }}>
       <color attach="background" args={[background]}/>
       {children}
     </Canvas>

@@ -2,11 +2,12 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { ArrowRight, ChevronLeft, ChevronRight, FolderTree, Search, SlidersHorizontal } from 'lucide-react'
 import { hand, typewriter } from '@/components/codex-notebook/notebook-fonts'
 import { NotebookDeskStage } from '@/components/codex-notebook/notebook-desk-background'
 import { CutoutTitle } from '@/components/codex-notebook/scraps'
+import { SpeciesCatalog, type DrawerPosition } from './species-catalog'
 import { VisualCatalog } from './visual-catalog'
 import { OrganizationArchiveCatalog } from './organization-archive-catalog'
 import { EntityCard } from '@/components/entities/entity-card'
@@ -102,6 +103,23 @@ export function EntityCatalog({
   const [mode, setMode] = useState<CatalogMode>(() => initialMode(entityType.id))
   const [query, setQuery] = useState('')
   const [turn, setTurn] = useState(FIRST_SPREAD)
+  const [drawerPosition, setDrawerPosition] = useState<DrawerPosition>()
+  useEffect(() => {
+    if (entityType.id !== 'species') return
+    const frame = requestAnimationFrame(() => {
+      try {
+        const saved = sessionStorage.getItem('species-mapoteca-return')
+        if (!saved) return
+        const { query, mode, position } = JSON.parse(saved)
+        if (typeof query === 'string') setQuery(query)
+        if (mode === 'recordKind' || mode === 'name') setMode(mode)
+        if (typeof position?.selectedId === 'string' && Number.isFinite(position.scrollLeft)) setDrawerPosition(position)
+      } catch {
+        // The catalog remains usable when session storage is unavailable.
+      }
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [entityType.id])
   const titleById = useMemo(() => new Map(relatedEntities.map((entity) => [entity.id, entity.title])), [relatedEntities])
   const normalizedQuery = tagKey(query)
   const filtered = useMemo(
@@ -111,40 +129,41 @@ export function EntityCatalog({
     [entities, normalizedQuery],
   )
 
+  const catalogEntities = entityType.id === 'species' ? entities : filtered
   const groups = useMemo(() => {
     if (mode === 'organization') {
-      return groupedByLabel(filtered, (entity) => {
+      return groupedByLabel(catalogEntities, (entity) => {
         const id = referenceId(entity.properties.affiliation)
         return (id && titleById.get(id)) || 'Sem organização'
       })
     }
     if (mode === 'location') {
-      return groupedByLabel(filtered, (entity) => {
+      return groupedByLabel(catalogEntities, (entity) => {
         const id = referenceId(entity.properties.currentLocation)
         return (id && titleById.get(id)) || 'Local não informado'
       })
     }
     if (mode === 'nature') {
-      const ordered = groupedByLabel(filtered, (entity) => String(entity.properties.creatureKind || 'Não classificada'))
+      const ordered = groupedByLabel(catalogEntities, (entity) => String(entity.properties.creatureKind || 'Não classificada'))
       const rank = new Map([['Monstro', 0], ['Animal', 1], ['Não classificada', 2]])
       return ordered.sort((a, b) => (rank.get(a.label) ?? 10) - (rank.get(b.label) ?? 10) || collator.compare(a.label, b.label))
     }
     if (mode === 'recordKind') {
-      const ordered = groupedByLabel(filtered, (entity) => String(entity.properties.recordKind || 'Não classificado'))
+      const ordered = groupedByLabel(catalogEntities, (entity) => String(entity.properties.recordKind || 'Não classificado'))
       const rank = new Map([['Espécie', 0], ['Povo / Cultura', 1], ['Não classificado', 2]])
       return ordered.sort((a, b) => (rank.get(a.label) ?? 10) - (rank.get(b.label) ?? 10) || collator.compare(a.label, b.label))
     }
     if (mode === 'discipline') {
-      const ordered = groupedByLabel(filtered, (entity) => String(entity.properties.discipline || 'Não classificado'))
+      const ordered = groupedByLabel(catalogEntities, (entity) => String(entity.properties.discipline || 'Não classificado'))
       const rank = new Map([['Natureza', 0], ['Medicina', 1], ['Não classificado', 2]])
       return ordered.sort((a, b) => (rank.get(a.label) ?? 10) - (rank.get(b.label) ?? 10) || collator.compare(a.label, b.label))
     }
-    if (mode === 'subtype') return groupedByLabel(filtered, (entity) => String(entity.properties.scienceSubtype || 'Não classificado'))
-    return alphabeticGroups(filtered)
-  }, [filtered, mode, titleById])
+    if (mode === 'subtype') return groupedByLabel(catalogEntities, (entity) => String(entity.properties.scienceSubtype || 'Não classificado'))
+    return alphabeticGroups(catalogEntities)
+  }, [catalogEntities, mode, titleById])
 
   function search(value: string) {
-    if (tagKey(value) !== normalizedQuery) setTurn(FIRST_SPREAD)
+    if (entityType.id !== 'species' && tagKey(value) !== normalizedQuery) setTurn(FIRST_SPREAD)
     setQuery(value)
   }
 
@@ -163,6 +182,18 @@ export function EntityCatalog({
         }} aria-pressed={mode === option.id} data-active={mode === option.id}>{option.label}</button>)}
       </div>}
     </div>
+
+  if (entityType.id === 'species') return <SpeciesCatalog groups={groups} title={entityType.pluralLabel}
+    toolbar={toolbar} createButton={createButton} breadcrumbs={breadcrumbs} position={drawerPosition}
+    matchIds={normalizedQuery ? new Set(filtered.map(entity => entity.id)) : undefined}
+    onOpen={(position) => {
+      setDrawerPosition(position)
+      try {
+        sessionStorage.setItem('species-mapoteca-return', JSON.stringify({ query, mode, position }))
+      } catch {
+        // Navigation remains available without session storage.
+      }
+    }} />
 
   if (entityType.id === 'character') return <div className={cn(styles.albumWorkspace, hand.variable, typewriter.variable)}>
     <div className={styles.albumBreadcrumbs}>{breadcrumbs}</div>

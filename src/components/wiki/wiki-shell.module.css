@@ -1,9 +1,9 @@
-.shell:has(> .main > [data-split-editor]) {
+.shell:has(> .main > :is([data-split-editor], [data-species-notebook])) {
   height: 100dvh;
   min-height: 0;
   flex-shrink: 0;
   overflow: hidden;
 }
-.main:has(> [data-split-editor]) {
+.main:has(> :is([data-split-editor], [data-species-notebook])) {
   overflow: hidden;
 }
