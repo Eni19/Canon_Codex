@@ -399,23 +399,16 @@ a.attributeValue:focus-visible { outline: none; text-decoration: underline; box-
   }
 
   /*
-   * Leitura: conforme o texto desce (PortraitStoryScroll), tudo menos o retrato sobe na mesma
-   * proporção da rolagem, sem animação própria, e a caixa de texto cresce o mesmo tanto, então o
-   * fim dela fica no lugar. A subida usa a folga acima do nome, sem encostar na trilha e no Editar.
+   * Cabeçalho mais baixo: a primeira linha (nome, ocupação, afiliação) perde parte da folga acima
+   * do nome, e a caixa de texto ganha a mesma altura. O retrato começa no mesmo lugar.
    */
   .composition {
-    --reading-lift: clamp(1.5rem, calc(13cqw - 5rem), 4rem);
-    --reading-offset: calc(var(--reading-lift) * var(--reading-progress, 0));
-  }
-
-  /* `top` em vez de transform: as colunas já são relativas, e assim nada ganha um novo contêiner. */
-  .composition > :not(.portrait) {
-    position: relative;
-    top: calc(-1 * var(--reading-offset));
+    --header-trim: clamp(1.5rem, calc(13cqw - 5rem), 4rem);
+    grid-template-rows: minmax(calc(clamp(7rem, 13cqw, 13rem) - var(--header-trim)), auto) auto 1fr;
   }
 
   .storyScroll {
-    height: clamp(20rem, calc(100dvh - 17.5rem + var(--reading-offset)), calc(42rem + var(--reading-offset)));
+    height: clamp(20rem, calc(100dvh - 17.5rem + var(--header-trim)), calc(42rem + var(--header-trim)));
   }
 }
 
