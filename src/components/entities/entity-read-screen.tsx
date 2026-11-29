@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import { EntityPage } from '@/components/entities/entity-page'
-import { hasInteractiveInterface, usesInteractiveInterface } from '@/domain/worlds/worldPreferences'
+import { hasInteractiveInterface, usesCharacterAlbum, usesInteractiveInterface } from '@/domain/worlds/worldPreferences'
 import { getSceneRepository, getWorldRepository } from '@/repositories'
 import { getCurrentWorld } from '@/services/worlds/getCurrentWorld'
 
@@ -69,6 +69,7 @@ export async function EntityReadScreen({ entityId }: { entityId: string }) {
       calendar={world.calendar}
       campaignToday={world.campaignToday}
       plainInterface={hasInteractiveInterface(entity.type) && !usesInteractiveInterface(world.preferences, entity.type)}
+      characterAlbum={usesCharacterAlbum(world.preferences, entity.type)}
       timeline={timeline}
     />
   )

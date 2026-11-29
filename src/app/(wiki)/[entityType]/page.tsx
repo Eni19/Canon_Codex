@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { PageContainer } from '@/components/wiki/page-container'
 import { getWorldRepository } from '@/repositories'
 import { getCurrentWorld } from '@/services/worlds/getCurrentWorld'
+import { usesCharacterAlbum } from '@/domain/worlds/worldPreferences'
 
 export default async function EntityTypeListingPage(props: PageProps<'/[entityType]'>) {
   const { entityType: entityTypeId } = await props.params
@@ -23,7 +24,7 @@ export default async function EntityTypeListingPage(props: PageProps<'/[entityTy
         repo.listEntities(world.id, { type: 'location' }),
       ])).flat()
     : []
-  const isCharacter = entityType.id === 'character'
+  const album = usesCharacterAlbum(world.preferences, entityType.id)
   const createButton = (
     <Button asChild size="sm" className="rounded-sm">
       <Link href={`/${entityType.id}/new`}>
@@ -35,7 +36,7 @@ export default async function EntityTypeListingPage(props: PageProps<'/[entityTy
 
   const breadcrumbs = <Breadcrumbs items={[{ label: world.name, href: '/codex' }, { label: entityType.pluralLabel }]} />
 
-  if (isCharacter) return <EntityCatalog entities={entities} relatedEntities={relatedEntities}
+  if (album) return <EntityCatalog album entities={entities} relatedEntities={relatedEntities}
     entityType={entityType} createButton={createButton} breadcrumbs={breadcrumbs} />
 
   return (

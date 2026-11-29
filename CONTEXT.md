@@ -23,7 +23,8 @@ _Evitar_: biblioteca de Codex, workspace.
 
 **Preferências do mundo**:
 Escolhas de um mundo sobre a própria interface: tipos de conteúdo e ferramentas que aparecem na
-barra lateral, a ordem dos tipos e, para cada tipo com interface interativa, se a página usa a interativa ou a prática.
+barra lateral, a ordem dos tipos, para cada tipo com interface interativa, se a página usa a interativa ou a prática,
+e se Personagens usam o álbum de retratos (opcional, desligado por padrão).
 Ficam no próprio mundo, não no navegador.
 _Evitar_: configurações do navegador, guias ocultas.
 _No código_: `WorldPreferences` (`world.preferences`).
@@ -33,6 +34,12 @@ Versão de página única de um tipo que também tem interface interativa (caixa
 investigação, bancada de estudo), com a mesma informação organizada para achar rápido.
 _Evitar_: modo simples, versão antiga, modo sem 3D.
 _No código_: `plainInterfaces`.
+
+**Álbum de personagens**:
+Versão opcional das páginas de Personagens: catálogo, criação, leitura e edição como folhas de um
+álbum sobre a mesa do caderno. Desligada, valem o catálogo em grade e a ficha padrão.
+_Evitar_: modo novo, versão do caderno.
+_No código_: `characterAlbum`, `usesCharacterAlbum`.
 
 **Mundo ativo**:
 Mundo aberto no momento, em que todas as leituras e gravações acontecem.

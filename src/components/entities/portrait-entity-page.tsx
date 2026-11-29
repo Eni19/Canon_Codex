@@ -35,6 +35,7 @@ export function PortraitEntityPage({
   backlinks,
   relationTargetOptions,
   calendar,
+  characterAlbum = false,
 }: {
   entity: Entity
   entityType: EntityTypeDefinition
@@ -44,10 +45,11 @@ export function PortraitEntityPage({
   backlinks: Backlink[]
   relationTargetOptions: RelationTargetOption[]
   calendar: Calendar
+  characterAlbum?: boolean
 }) {
   const blocks = entityType.layout
   const attributes = portraitAttributes(entityType, entity.aliases, entity.properties, entityTitleById)
-  const album = entityType.id === 'character'
+  const album = characterAlbum && entityType.id === 'character'
 
   const breadcrumbs = <Breadcrumbs items={[
     { label: worldName, href: '/codex' },

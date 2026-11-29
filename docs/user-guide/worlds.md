@@ -1,6 +1,7 @@
 # Mundos e biblioteca
 
-> **Estado:** implementado · **Última verificação:** 27/11/2026, rótulos em negrito contra os textos
+> **Estado:** implementado · **Última verificação:** 29/11/2026, álbum de personagens em
+> `src/components/wiki/codex-settings-dialog.tsx`; em 27/11/2026, rótulos em negrito contra os textos
 > de `src/`.
 
 ## Selecionar um mundo
@@ -36,7 +37,9 @@ salvas na hora, valem em qualquer navegador e entram no backup do mundo.
   que foi criado nela é apagado. Desativar a Trilha sonora também tira o tocador da barra.
 - **Interfaces**: Organizações, Evidências e Objetos têm duas versões de página. **Interativa** é a
   caixa-arquivo, a parede ou a bancada em 3D; **Prática** mostra a mesma informação numa página
-  única, mais direta.
+  única, mais direta. Personagens têm **Padrão**, o catálogo em grade e a ficha com o retrato em
+  destaque, e **Álbum (opcional)**, o álbum de retratos sobre a mesa do caderno, usado também para
+  criar, ler e editar a ficha. O padrão vem marcado.
 - **Aparência**: textura dos cartões de registro em Relacionamentos e Quadros, **Normal**, **Sutil**
   (metade da intensidade) ou **Desligada**. Diferente das outras abas, esta escolha fica neste
   navegador e vale para todos os mundos; não entra no backup. Com o alto contraste do sistema

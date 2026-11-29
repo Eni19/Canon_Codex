@@ -1,7 +1,7 @@
 # Registros, tipos e relações
 
-> **Estado:** implementado · **Última verificação:** 28/11/2026, álbum na criação, leitura e edição
-> de personagens em `src/components/entities/`; em 27/11/2026, rótulos em negrito contra os textos
+> **Estado:** implementado · **Última verificação:** 29/11/2026, álbum de personagens opcional em
+> `src/domain/worlds/worldPreferences.ts` e `src/components/entities/`; em 27/11/2026, rótulos em negrito contra os textos
 > de `src/` e silhuetas e texturas dos cartões do grafo em `src/domain/canvas/entitySilhouettes.ts` e
 > `src/lib/canvas/entityTextures.ts`.
 
@@ -14,9 +14,13 @@
    o editor específico do tipo, quando existe; e **Conteúdo**. Imagem principal, símbolo (cosmologia),
    cor e status aparecem à direita em telas largas e abaixo do conteúdo em telas estreitas.
 4. Escolha **Criar registro**. Para alterar depois, use **Editar** na página e **Salvar
-   alterações**. `Ctrl+S` salva nos dois casos.
+   alterações**. O botão de salvar fica no cabeçalho durante a rolagem. `Ctrl+S` salva nos dois casos.
 
-Ao criar um personagem, preencha a própria folha do álbum. Escreva o **Nome** na legenda abaixo
+Com o **Álbum** ligado para Personagens em **Configurações** › **Interfaces** (veja
+[Mundos](worlds.md#configurar-o-que-aparece)), criar, ler e editar um personagem acontece nas folhas do
+álbum. Desligado, que é o padrão, valem o formulário e a ficha descritos acima.
+
+Com o álbum, ao criar um personagem, preencha a própria folha do álbum. Escreva o **Nome** na legenda abaixo
 da moldura e clique nela para adicionar um retrato opcional. Preencha a ficha e o conteúdo na
 folha ao lado, ou logo abaixo em telas estreitas. O álbum cabe na área visível e os campos
 longos rolam dentro dele. **Criar registro** fica no rodapé do álbum, salva o personagem e
@@ -284,7 +288,8 @@ as alterações locais após aviso.
 
 ## Buscar e organizar catálogos
 
-Em **Personagens**, o catálogo abre como um caderno quadriculado, com retratos presos por fita.
+Em **Personagens**, o catálogo padrão é a grade de cartões, como nos outros tipos. Com o **Álbum**
+ligado nas configurações, ele abre como um caderno quadriculado, com retratos presos por fita.
 Na primeira abertura, o título divide espaço com até quatro retratos. Use **Página anterior** e
 **Próxima página** para folhear. As aberturas seguintes mostram até oito retratos. Com movimento
 reduzido ativado, a página troca imediatamente. A busca, os agrupamentos por **Nome**,

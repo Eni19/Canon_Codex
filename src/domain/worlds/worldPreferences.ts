@@ -22,10 +22,15 @@ export const WorldPreferencesSchema = z.object({
    * fora da lista vêm depois, na ordem padrão. Vazia, vale a ordem padrão de cada lugar.
    */
   contentOrder: z.array(z.string().min(1)).max(200).default([]),
+  /**
+   * Personagens no álbum de retratos (catálogo, ficha, criação e edição sobre a mesa do caderno).
+   * Opcional: desligado, valem o catálogo e a ficha padrão.
+   */
+  characterAlbum: z.boolean().default(false),
 })
 export type WorldPreferences = z.infer<typeof WorldPreferencesSchema>
 
-export const defaultWorldPreferences = (): WorldPreferences => ({ hiddenEntityTypes: [], hiddenTools: [], plainInterfaces: [], contentOrder: [] })
+export const defaultWorldPreferences = (): WorldPreferences => ({ hiddenEntityTypes: [], hiddenTools: [], plainInterfaces: [], contentOrder: [], characterAlbum: false })
 
 /**
  * Normaliza preferências antes de gravar: sem repetições, só ferramentas conhecidas e só tipos que
@@ -40,6 +45,7 @@ export function normalizeWorldPreferences(input: WorldPreferences, entityTypeIds
     hiddenTools: unique(input.hiddenTools).filter((id) => (TOOL_IDS as readonly string[]).includes(id)),
     plainInterfaces: unique(input.plainInterfaces).filter((id) => types.has(id) && hasInteractiveInterface(id)),
     contentOrder: unique(input.contentOrder ?? []).filter((id) => types.has(id)),
+    characterAlbum: Boolean(input.characterAlbum) && types.has('character'),
   }
 }
 
@@ -86,6 +92,16 @@ export const hasInteractiveInterface = (typeId: string) => typeId in INTERACTIVE
 /** A página do tipo usa a interface interativa (o padrão) ou a prática. */
 export const usesInteractiveInterface = (preferences: WorldPreferences, typeId: string) =>
   hasInteractiveInterface(typeId) && !preferences.plainInterfaces.includes(typeId)
+
+/** Versões da página de personagens, para a janela de configurações. */
+export const CHARACTER_ALBUM_GUIDE = {
+  standard: 'Catálogo em grade e ficha com o retrato em destaque, que se forma com o efeito holográfico.',
+  album: 'Álbum de retratos sobre a mesa do caderno: folheie as páginas e crie, leia e edite a ficha nas mesmas folhas.',
+}
+
+/** Personagens usam o álbum de retratos (opcional) em vez do catálogo e da ficha padrão. */
+export const usesCharacterAlbum = (preferences: WorldPreferences, typeId: string) =>
+  typeId === 'character' && preferences.characterAlbum
 
 /** Resumo de cada ferramenta e do que há nela, para a janela de configurações. */
 export const TOOL_GUIDE: Record<ToolId, { label: string; summary: string; parts: string[] }> = {

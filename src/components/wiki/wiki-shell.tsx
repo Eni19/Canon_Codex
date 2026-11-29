@@ -14,7 +14,8 @@ export function WikiShell({ children, worldId, worldName, entityTypes, preferenc
   const pathname = usePathname()
   if (pathname === '/') return <>{children}</>
   const relationships = pathname === '/relationships'
-  const characterAlbum = pathname === '/character' || pathname === '/character/new'
+  // Personagens no álbum (opcional nas Configurações) ocupam a altura da tela, como os canvas.
+  const characterAlbum = preferences.characterAlbum && (pathname === '/character' || pathname === '/character/new')
   // The canvases and album use a viewport-height shell. The album can scroll inside it.
   const surface = relationships || pathname === '/codex' || characterAlbum
 
