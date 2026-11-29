@@ -2,20 +2,20 @@
 
 import { ScanSearch, Search } from 'lucide-react'
 import Link from 'next/link'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { CardPickerField } from '@/components/ui/card-picker'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { useCommandPalette } from '@/components/wiki/command-palette-provider'
 import {
-  semanticLimits, semanticQueryMaxLength,
-  type SemanticIndexStatus, type SemanticResult,
+  semanticLimits, semanticModelVersion, semanticQueryMaxLength,
+  type SemanticFilters, type SemanticIndexStatus, type SemanticResult,
 } from '@/domain/search/semanticSearch'
+import { useSemanticIndex, type IndexActivity, type SearchResponse } from './semantic-index-provider'
 
-const SEARCH_URL = '/api/search/semantic'
-const INDEX_URL = `${SEARCH_URL}/index`
 const SOURCES: Record<SemanticResult['source'], string> = {
   content: 'Página de conteúdo',
   sheet: 'Ficha',
@@ -23,137 +23,84 @@ const SOURCES: Record<SemanticResult['source'], string> = {
 }
 const SCORE_FORMAT = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 3 })
 const ALL = 'all'
-const ACTIVE_REFRESH_MS = 1500
-const IDLE_REFRESH_MS = 15000
 
-type IndexResponse = { status: SemanticIndexStatus }
-type SearchResponse = { results: SemanticResult[]; status: SemanticIndexStatus }
 type TypeOption = { id: string; label: string }
 
-async function readResponse<T>(url: string, fallback: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, init)
-  const body = await response.json().catch(() => null)
-  if (!response.ok || !body) throw new Error(body?.error ?? fallback)
-  return body as T
-}
-
-function postJson(body: object): RequestInit {
-  return { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
-}
-
-function indexMessage(status: SemanticIndexStatus) {
+function indexMessage(status: SemanticIndexStatus, activity: IndexActivity) {
   if (!status.available) return 'O índice semântico está indisponível nesta instalação.'
   if (!status.enabled) return 'Iniciando a pesquisa semântica…'
-  if (status.preparing) return 'Preparando o modelo local. Na primeira vez, o aplicativo pode baixar as dependências e o modelo.'
-  if (status.active === 0 && !status.running) return 'Este mundo ainda não tem registros para indexar.'
-  return `${status.indexed} de ${status.active} registros indexados${status.running ? ' · indexação em andamento' : ''}.`
+  if (activity === 'preparing') return 'Preparando o modelo. Na primeira vez, o navegador pode precisar baixá-lo.'
+  if (status.active === 0) return 'Este mundo ainda não tem registros para indexar.'
+  return `${status.indexed} de ${status.active} registros indexados${activity === 'indexing' ? ' · indexação em andamento' : ''}.`
 }
 
-export function SemanticSearch({ worldId, types }: { worldId: string; types: TypeOption[] }) {
+export function SemanticSearch({ types }: { types: TypeOption[] }) {
+  const { status, activity, downloadProgress, error: indexError, enable, refresh, search: searchIndex } = useSemanticIndex()
+  const { setOpen: openCommandPalette } = useCommandPalette()
   const [query, setQuery] = useState('')
   const [source, setSource] = useState<SemanticResult['source'] | typeof ALL>(ALL)
   const [type, setType] = useState('')
-  const [limit, setLimit] = useState('10')
-  const [status, setStatus] = useState<SemanticIndexStatus | null>(null)
-  const [indexError, setIndexError] = useState('')
-  const [starting, setStarting] = useState(false)
-  const [refresh, setRefresh] = useState(0)
+  const [limit, setLimit] = useState<SemanticFilters['limit']>(10)
   const [searching, setSearching] = useState(false)
   const [searchError, setSearchError] = useState('')
   const [search, setSearch] = useState<SearchResponse | null>(null)
+  const activeSearch = useRef<AbortController | null>(null)
 
   useEffect(() => {
-    const controller = new AbortController()
-    let timer: number | undefined
+    enable()
+  }, [enable])
 
-    async function checkIndex() {
-      let delay = IDLE_REFRESH_MS
-      try {
-        let { status: current } = await readResponse<IndexResponse>(
-          `${INDEX_URL}?${new URLSearchParams({ worldId })}`,
-          'Falha ao consultar o índice.',
-          { cache: 'no-store', signal: controller.signal },
-        )
-        if (current.available && !current.enabled && !controller.signal.aborted) {
-          ({ status: current } = await readResponse<IndexResponse>(
-            INDEX_URL, 'Falha ao iniciar a indexação.', { ...postJson({ worldId }), signal: controller.signal },
-          ))
-        }
-        if (!controller.signal.aborted) {
-          setStatus(current)
-          setIndexError('')
-          if (current.running) delay = ACTIVE_REFRESH_MS
-        }
-      } catch (error) {
-        if (!controller.signal.aborted) {
-          setIndexError(error instanceof Error ? error.message : 'Falha ao consultar o índice.')
-        }
-      }
-      if (!controller.signal.aborted) timer = window.setTimeout(checkIndex, delay)
-    }
+  useEffect(() => () => activeSearch.current?.abort(), [])
 
-    void checkIndex()
-    return () => {
-      controller.abort()
-      window.clearTimeout(timer)
-    }
-  }, [worldId, refresh])
-
-  async function startIndex() {
-    setStarting(true)
-    setIndexError('')
-    try {
-      const { status: current } = await readResponse<IndexResponse>(
-        INDEX_URL, 'Falha ao iniciar a indexação.', postJson({ worldId }),
-      )
-      setStatus(current)
-      setRefresh((value) => value + 1)
-    } catch (error) {
-      setIndexError(error instanceof Error ? error.message : 'Falha ao iniciar a indexação.')
-    } finally {
-      setStarting(false)
-    }
-  }
-
-  const canSearch = Boolean(status?.available && status.enabled && status.indexed > 0)
-  const canIndex = status?.available && status.enabled && !status.running && Boolean(status.error)
+  const profile = status?.profile
+  const modelIsCurrent = status?.modelVersion === semanticModelVersion
+  const canSearch = Boolean(profile && status?.available && status.enabled && status.indexed > 0 && modelIsCurrent)
 
   async function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const trimmedQuery = query.trim()
-    if (!trimmedQuery || !canSearch || searching) return
+    if (!trimmedQuery || !canSearch || !profile || activeSearch.current) return
+    const controller = new AbortController()
+    activeSearch.current = controller
     setSearching(true)
     setSearchError('')
     setSearch(null)
     try {
-      const response = await readResponse<SearchResponse>(SEARCH_URL, 'Falha ao pesquisar.', postJson({
-        worldId,
-        query: trimmedQuery,
-        limit: Number(limit),
+      const response = await searchIndex(trimmedQuery, profile, {
+        limit,
         source: source === ALL ? undefined : source,
         type: type || undefined,
-      }))
-      setSearch(response)
+      }, controller.signal)
+      if (!controller.signal.aborted) setSearch(response)
     } catch (error) {
-      setSearchError(error instanceof Error ? error.message : 'Falha ao pesquisar.')
+      if (!controller.signal.aborted) {
+        setSearchError(error instanceof Error ? error.message : 'Falha ao pesquisar.')
+      }
     } finally {
-      setSearching(false)
-      setRefresh((value) => value + 1)
+      activeSearch.current = null
+      if (!controller.signal.aborted) setSearching(false)
     }
   }
 
   const typeLabels = new Map(types.map(({ id, label }) => [id, label]))
-  const indexIssue = indexError || status?.error
-  const partial = search && (search.status.running || search.status.indexed < search.status.active || search.status.error)
+  const partial = search && search.status.indexed < search.status.active
 
   return (
     <div className="mt-6 space-y-6">
       <section aria-label="Índice semântico" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-4">
         <div className="min-w-0 flex-1 text-sm">
           <p role="status" className="text-muted-foreground">
-            {status ? indexMessage(status) : indexError ? 'Índice indisponível.' : 'Consultando o índice…'}
+            {status ? indexMessage(status, activity) : indexError ? 'Índice indisponível.' : 'Consultando o índice…'}
           </p>
-          {status?.running && !status.preparing && status.active > 0 && (
+          {downloadProgress !== null && (
+            <progress
+              aria-label="Download do modelo"
+              max={100}
+              value={downloadProgress}
+              className="mt-2 block h-1.5 w-full max-w-xs overflow-hidden rounded-full accent-primary"
+            />
+          )}
+          {downloadProgress === null && activity === 'indexing' && status && status.active > 0 && (
             <progress
               aria-label="Progresso da indexação"
               max={status.active}
@@ -161,19 +108,17 @@ export function SemanticSearch({ worldId, types }: { worldId: string; types: Typ
               className="mt-2 block h-1.5 w-full max-w-xs overflow-hidden rounded-full accent-primary"
             />
           )}
-          {indexIssue && <p role="alert" className="mt-1 break-words text-destructive">{indexIssue}</p>}
+          {indexError && <p role="alert" className="mt-1 break-words text-destructive">{indexError}</p>}
         </div>
-        {canIndex && (
-          <Button type="button" variant="outline" disabled={starting} onClick={startIndex}>
+        {indexError && (!status?.available || modelIsCurrent) && (
+          <Button type="button" variant="outline" onClick={refresh}>
             <ScanSearch />
-            {starting ? 'Iniciando…' : 'Tentar indexar novamente'}
+            Tentar indexar novamente
           </Button>
         )}
-        {indexError && !canIndex && (
-          <Button type="button" variant="outline" onClick={() => setRefresh((value) => value + 1)}>
-            Consultar índice novamente
-          </Button>
-        )}
+        <Button type="button" variant="outline" onClick={() => openCommandPalette(true)}>
+          Buscar por nome ou etiqueta
+        </Button>
       </section>
 
       <form role="search" aria-label="Pesquisa semântica" onSubmit={submitSearch} className="space-y-4">
@@ -217,7 +162,7 @@ export function SemanticSearch({ worldId, types }: { worldId: string; types: Typ
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="semantic-limit">Limite de resultados</Label>
-            <Select value={limit} onValueChange={setLimit}>
+            <Select value={String(limit)} onValueChange={(value) => setLimit(Number(value) as typeof limit)}>
               <SelectTrigger id="semantic-limit" className="h-9 w-full"><SelectValue /></SelectTrigger>
               <SelectContent>{semanticLimits.map((value) => <SelectItem key={value} value={String(value)}>{value}</SelectItem>)}</SelectContent>
             </Select>

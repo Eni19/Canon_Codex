@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   const world = await getCurrentWorld()
   if (world.id !== parsed.data.worldId) return NextResponse.json({ error: 'O mundo ativo mudou. Reabra a pesquisa.' }, { status: 409 })
   try {
-    return NextResponse.json({ status: startSemanticIndex(world) })
+    return NextResponse.json({ status: startSemanticIndex(world) }, { headers: { 'Cache-Control': 'no-store' } })
   } catch (error) {
     if (!(error instanceof SemanticSearchError)) throw error
     return NextResponse.json({ error: error.message }, { status: error.status })

@@ -22,10 +22,19 @@ async function loadModel() {
   wasm.proxy = false
   wasm.wasmPaths = new URL(`/semantic-model/${semanticModel.version}/runtime/`, self.location.origin).href
 
+  let lastProgress = -1
   const extractor = await pipeline('feature-extraction', semanticModel.version, {
     device: 'wasm',
     dtype: 'q8',
     local_files_only: true,
+    progress_callback(event) {
+      if (event.status !== 'progress' || !event.file.endsWith('/model_quantized.onnx')) return
+      if (!Number.isFinite(event.progress)) return
+      const downloadProgress = Math.floor(event.progress)
+      if (downloadProgress === lastProgress) return
+      lastProgress = downloadProgress
+      port.postMessage({ downloadProgress })
+    },
   })
   extractor.tokenizer.model_max_length = sequenceLength
   return extractor

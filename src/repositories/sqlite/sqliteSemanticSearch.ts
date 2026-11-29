@@ -1,10 +1,9 @@
 import 'server-only'
 import type { SemanticFilters, SemanticResult, SemanticSource } from '@/domain/search/semanticSearch'
+import { semanticIndexBatchSize } from '@/domain/search/semanticSearch'
 import type { SemanticChunk, SemanticSearchRepository } from '@/repositories/contracts/semanticSearchRepository'
 import type { SqliteDatabase } from './database'
 import { SqliteRecords } from './sqliteRecords'
-
-const articleBatchSize = 8
 
 function normalize(vector: Float32Array): Float32Array {
   const norm = Math.sqrt(vector.reduce((sum, value) => sum + value * value, 0))
@@ -88,7 +87,7 @@ export class SqliteSemanticSearch implements SemanticSearchRepository {
   pending(worldId: string, profile: string) {
     return this.db.read(() => {
       this.db.requireActiveWorld(worldId)
-      return this.profile(worldId) === profile ? this.records.listPendingArticles(worldId, articleBatchSize) : []
+      return this.profile(worldId) === profile ? this.records.listPendingArticles(worldId, semanticIndexBatchSize) : []
     })
   }
 

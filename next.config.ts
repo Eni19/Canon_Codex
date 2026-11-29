@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import semanticModel from "./src/domain/search/semantic-model.json";
 
 const nextConfig: NextConfig = {
   // Sem o indicador redondo do Next no canto da tela em desenvolvimento; erros continuam aparecendo.
@@ -6,8 +7,11 @@ const nextConfig: NextConfig = {
   outputFileTracingExcludes: {
     '/*': ['./workspace/**/*', './.venv/**/*', './**/*.sqlite', './**/*.sqlite-*'],
   },
-  outputFileTracingIncludes: {
-    '/*': ['./scripts/semantic-search/setup.mjs', './scripts/semantic-search/requirements.txt', './scripts/semantic-search/worker.py'],
+  async headers() {
+    return [{
+      source: `/semantic-model/${semanticModel.version}/:asset*`,
+      headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+    }];
   },
   experimental: {
     serverActions: {

@@ -14,7 +14,7 @@ export async function POST(request: Request) {
   const world = await getCurrentWorld()
   if (world.id !== parsed.data.worldId) return NextResponse.json({ error: 'O mundo ativo mudou. Reabra a pesquisa.' }, { status: 409 })
   try {
-    return NextResponse.json(await searchWorldSemantically(world, parsed.data), {
+    return NextResponse.json(searchWorldSemantically(world, parsed.data), {
       headers: { 'Cache-Control': 'no-store' },
     })
   } catch (error) {
