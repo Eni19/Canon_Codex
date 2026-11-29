@@ -83,7 +83,7 @@ export function EntityEditor({ mode, entityType, entity, worldName, worldId, cal
   const [theme, setTheme] = useState<CharacterTheme>(entity?.theme ?? 'amber')
   const characterAlbum = entityType.id === 'character' && supportsCover(entityType)
   const organizationArchive = entityType.id === 'organization'
-  const evidenceWall = mode === 'create' && entityType.id === 'evidence'
+  const evidenceWall = entityType.id === 'evidence'
   const splitEditor = organizationArchive || evidenceWall
   const deskEditor = characterAlbum || splitEditor
   const [draftTitle, setDraftTitle] = useState(entity?.title ?? initialTitle ?? '')

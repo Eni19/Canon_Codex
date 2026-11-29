@@ -48,6 +48,11 @@ caixa conforme você digita. Use **Selo ou símbolo** para escolher a imagem opc
 do catálogo. Na edição, a prévia começa com o nome e o selo salvos. **Criar registro** e
 **Salvar alterações** abrem a ficha institucional depois de salvar.
 
+Na criação e na edição de evidências, a parede com lanterna mostra a polaroide, a folha de
+relatório e a nota de propriedades. A polaroide acompanha o **Nome** e a imagem escolhida.
+A parede fica ao lado do formulário ou acima dele em telas estreitas. Só os campos rolam,
+com os alfinetes e os botões de ação sempre à vista.
+
 No celular, os campos da **Ficha** aparecem um abaixo do outro. Em telas maiores, os campos
 curtos ocupam duas colunas e as datas e listas de referências ocupam a linha inteira.
 Na criação e na edição, as seções seguem a mesma ordem, com o título logo acima dos campos.
