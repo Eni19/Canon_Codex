@@ -156,15 +156,15 @@ export function portraitAttributes(entityType: EntityTypeDefinition, aliases: st
   ]
 }
 
-/** Seção Personalidade da página padrão, com o status do personagem junto da descrição. */
+/** Status (quando houver) e Personalidade da página padrão, cada um na sua seção. */
 export function PortraitPersonality({ personality, status }: { personality: unknown; status?: string }) {
   const text = typeof personality === 'string' && personality.trim() ? personality : 'Nenhuma descrição de personalidade.'
-  return (
+  return <>
+    {status && <PortraitSection title="Status"><p className={styles.statusValue}>{status}</p></PortraitSection>}
     <PortraitSection title="Personalidade">
-      {status && <p className={styles.personalityStatus}><span>Status</span>{status}</p>}
       <div className={styles.personalityBox}>{text}</div>
     </PortraitSection>
-  )
+  </>
 }
 
 /** `revealOrder` places the section in the page's entrance sequence (see PortraitComposition). */

@@ -115,7 +115,7 @@ fenômeno usam o compositor genérico. Em resumo:
 - personagens e criaturas abrem com uma formação holográfica: a página começa como um fluido
   escuro e marmorizado, a figura da imagem se forma primeiro e o resto da página aparece a partir dela; um
   clique ou **Esc** pula, e com movimento reduzido no sistema a página abre direto;
-- na página padrão do personagem, o status aparece em **Personalidade**. O conteúdo rola dentro
+- na página padrão do personagem, o status tem seção própria, logo acima de **Personalidade**. O conteúdo rola dentro
   da própria caixa: conforme o texto desce, o nome, a ficha e a coluna da direita sobem aos poucos,
   junto com a rolagem, para sobrar espaço de leitura, e o retrato fica parado. Sem imagem, a coluna
   do retrato some e o conteúdo ocupa o espaço dela;

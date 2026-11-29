@@ -79,22 +79,11 @@
   z-index: 2;
 }
 
-.personalityStatus {
-  display: flex;
-  align-items: baseline;
-  gap: 0.6rem;
-  margin: 0 0 0.6rem;
+.statusValue {
+  margin: 0;
   color: var(--foreground);
-  font-family: var(--font-serif);
-  font-size: 0.95rem;
-}
-
-.personalityStatus span {
-  color: var(--muted-foreground);
-  font-family: var(--font-sans);
-  font-size: 0.6875rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.875rem;
+  line-height: 1.65;
 }
 
 .personalityBox {
