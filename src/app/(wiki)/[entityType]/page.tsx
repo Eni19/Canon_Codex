@@ -34,7 +34,7 @@ export default async function EntityTypeListingPage(props: PageProps<'/[entityTy
 
   const breadcrumbs = <Breadcrumbs items={[{ label: world.name, href: '/codex' }, { label: entityType.pluralLabel }]} />
 
-  if (entityType.id === 'character' || entityType.id === 'organization') return <EntityCatalog entities={entities} relatedEntities={relatedEntities}
+  if (['character', 'organization', 'evidence'].includes(entityType.id)) return <EntityCatalog entities={entities} relatedEntities={relatedEntities}
     entityType={entityType} createButton={createButton} breadcrumbs={breadcrumbs} />
 
   return (

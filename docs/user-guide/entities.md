@@ -13,6 +13,15 @@ insígnia quando cadastrada. Se WebGL estiver indisponível, abra a ficha pelo l
 filtrar as caixas, ou use **Nova entidade** para criar um registro. Clique na caixa ou use Tab e Enter nos links abaixo da cena para abrir a ficha institucional. Na ficha, clique em **Organizações** no caminho de
 navegação para voltar ao catálogo.
 
+## Consultar evidências
+
+Em **Evidências**, a parede ocupa toda a tela do catálogo, inclusive atrás dos controles.
+Passe o ponteiro pela parede para mover a lanterna. Cada registro aparece
+como uma polaroide com um alfinete. Clique na polaroide ou use o link abaixo da parede para
+abrir a ficha. Os links também funcionam sem WebGL. Use **Anterior** e **Próxima** para ver
+até quatro evidências por página. A busca por nome, apelido ou tag e o botão **Nova entidade**
+ficam disponíveis em todas as páginas.
+
 ## Criar e editar
 
 1. Em `/codex`, abra a página do tipo no caderno e clique em **ver todos**, ou abra `/<entityType>`.

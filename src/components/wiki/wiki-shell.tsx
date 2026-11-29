@@ -18,7 +18,7 @@ export function WikiShell({ children, worldId, worldName, entityTypes, preferenc
   const relationships = pathname === '/relationships'
   const characterAlbum = pathname === '/character' || pathname === '/character/new'
   // The canvases and album use a viewport-height shell. The album can scroll inside it.
-  const surface = relationships || pathname === '/codex' || characterAlbum
+  const surface = relationships || pathname === '/codex' || pathname === '/evidence' || characterAlbum
 
   return <RecordRevealProvider><CodexSettingsProvider worldId={worldId} entityTypes={entityTypes} preferences={preferences}>
     <div data-relationship-shell={relationships || undefined} className={cn(styles.shell, surface ? 'flex h-dvh min-h-0 shrink-0 flex-col overflow-hidden md:flex-row' : 'flex h-full flex-1 flex-col md:flex-row')}>
