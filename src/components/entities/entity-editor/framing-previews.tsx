@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { ContentRenderer } from '@/components/editor/content-renderer'
 import { CreatureComposition, CreatureSection, CreatureVisual, creaturePresentation, creatureProperties } from '@/components/entities/creature-composition'
 import { PortraitAttributesCard } from '@/components/entities/portrait-attributes'
-import { PortraitComposition, PortraitSection, portraitAttributes, portraitSummary } from '@/components/entities/portrait-composition'
+import { PortraitComposition, PortraitPersonality, PortraitSection, portraitAttributes, portraitSummary } from '@/components/entities/portrait-composition'
 import { PortraitHero } from '@/components/entities/portrait-hero'
 import { useFramingArt, type FramingPreviewSnapshot } from '@/components/entities/entity-editor/cover-framing-studio'
 import { Breadcrumbs } from '@/components/wiki/breadcrumbs'
@@ -55,11 +55,7 @@ export function CharacterFramingPreview(props: FramingPreviewProps) {
           portrait={<div {...artProps} className={`relative rounded-sm ${artClass ?? ''}`}><PortraitHero coverAssetId={coverAssetId} fallbackIcon={entityType.icon} className={album ? 'aspect-square' : portraitStyles.art} framing={framing}/></div>}
           content={<>
             <PortraitAttributesCard attributes={portraitAttributes(entityType, snapshot.aliases, snapshot.properties, titleById)}/>
-            <PortraitSection title="Personalidade">
-              <div className={portraitStyles.personalityBox}>
-                {typeof snapshot.properties.personality === 'string' && snapshot.properties.personality.trim() ? snapshot.properties.personality : 'Nenhuma descrição de personalidade.'}
-              </div>
-            </PortraitSection>
+            <PortraitPersonality personality={snapshot.properties.personality} status={album ? undefined : snapshot.status} />
           </>}
         />
       </div>

@@ -79,6 +79,24 @@
   z-index: 2;
 }
 
+.personalityStatus {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0 0 0.6rem;
+  color: var(--foreground);
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+}
+
+.personalityStatus span {
+  color: var(--muted-foreground);
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 .personalityBox {
   min-height: 4rem;
   color: var(--foreground);
@@ -392,34 +410,23 @@ a.attributeValue:focus-visible { outline: none; text-decoration: underline; box-
   }
 
   /*
-   * Leitura: ao descer o texto (PortraitStoryScroll), tudo menos o retrato sobe um pouco e a caixa
-   * de texto cresce o mesmo tanto, então o fim dela continua no mesmo lugar. A subida usa a folga
-   * acima do nome na primeira linha, para não encostar na barra com a trilha e o Editar.
+   * Leitura: conforme o texto desce (PortraitStoryScroll), tudo menos o retrato sobe na mesma
+   * proporção da rolagem, sem animação própria, e a caixa de texto cresce o mesmo tanto, então o
+   * fim dela fica no lugar. A subida usa a folga acima do nome, sem encostar na trilha e no Editar.
    */
   .composition {
     --reading-lift: clamp(1.5rem, calc(13cqw - 5rem), 4rem);
+    --reading-offset: calc(var(--reading-lift) * var(--reading-progress, 0));
   }
 
+  /* `top` em vez de transform: as colunas já são relativas, e assim nada ganha um novo contêiner. */
   .composition > :not(.portrait) {
-    transition: transform 420ms cubic-bezier(0.22, 0.7, 0.2, 1);
-  }
-
-  .composition[data-reading='true'] > :not(.portrait) {
-    transform: translateY(calc(-1 * var(--reading-lift)));
+    position: relative;
+    top: calc(-1 * var(--reading-offset));
   }
 
   .storyScroll {
-    transition: height 420ms cubic-bezier(0.22, 0.7, 0.2, 1);
-  }
-
-  .composition[data-reading='true'] .storyScroll {
-    height: clamp(20rem, calc(100dvh - 17.5rem + var(--reading-lift)), calc(42rem + var(--reading-lift)));
+    height: clamp(20rem, calc(100dvh - 17.5rem + var(--reading-offset)), calc(42rem + var(--reading-offset)));
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .composition > *,
-  .storyScroll {
-    transition: none !important;
-  }
-}

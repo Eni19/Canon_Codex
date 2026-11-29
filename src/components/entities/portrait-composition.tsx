@@ -59,16 +59,10 @@ export function PortraitComposition({
     </div>
   ))
 
-  // Fora do álbum, o status vai para a coluna da direita, ao lado de ocupação e afiliação.
+  // Fora do álbum, o status aparece em Personalidade (PortraitPersonality), não no cabeçalho.
   const tagBadges = tags.length > 0 && (
     <div data-reveal-item={1} className={styles.badges}>
       {tags.map((tag) => <Badge key={tag} variant="secondary">{tag}</Badge>)}
-    </div>
-  )
-  const statusFact = status && (
-    <div data-reveal-item={1} className="min-w-0 max-w-full">
-      <dt className="mb-1 text-xs tracking-wider text-muted-foreground uppercase">Status</dt>
-      <dd className="py-1 font-serif break-words">{status}</dd>
     </div>
   )
 
@@ -110,7 +104,6 @@ export function PortraitComposition({
 
       <dl className={styles.summary}>
         {facts}
-        {statusFact}
       </dl>
       <div className={styles.content}>{content}</div>
     </StaggerReveal>
@@ -161,6 +154,17 @@ export function portraitAttributes(entityType: EntityTypeDefinition, aliases: st
       }]
     }),
   ]
+}
+
+/** Seção Personalidade da página padrão, com o status do personagem junto da descrição. */
+export function PortraitPersonality({ personality, status }: { personality: unknown; status?: string }) {
+  const text = typeof personality === 'string' && personality.trim() ? personality : 'Nenhuma descrição de personalidade.'
+  return (
+    <PortraitSection title="Personalidade">
+      {status && <p className={styles.personalityStatus}><span>Status</span>{status}</p>}
+      <div className={styles.personalityBox}>{text}</div>
+    </PortraitSection>
+  )
 }
 
 /** `revealOrder` places the section in the page's entrance sequence (see PortraitComposition). */
