@@ -62,6 +62,7 @@ export interface SurfaceBoardProps {
   instantIds?: ReadonlySet<string>
   /** Distância da vista inicial em relação à que preenche a tela (1,2 = 20% mais longe, com a borda da superfície à vista). */
   fitScale?: number
+  contain?: boolean
   children?: ReactNode
 }
 
@@ -107,7 +108,7 @@ export function useSurface() {
   return value
 }
 
-export function SurfaceBoard({ surface, pieces, layout, focusId, reduced, clamp, onDrop, onSelect, onBackground, onShown, onCursor, surfaceMaterial, renderPiece, renderAttachment, focusFill = 0.7, restZ, liftZ = LIFT_Z, raisedIds, instantIds, fitScale = 1, children }: SurfaceBoardProps) {
+export function SurfaceBoard({ surface, pieces, layout, focusId, reduced, clamp, onDrop, onSelect, onBackground, onShown, onCursor, surfaceMaterial, renderPiece, renderAttachment, focusFill = 0.7, restZ, liftZ = LIFT_Z, raisedIds, instantIds, fitScale = 1, contain = false, children }: SurfaceBoardProps) {
   const { camera, gl, size } = useThree()
   // Posições vivas: as peças correm atrás delas a cada quadro, o que dá peso ao papel.
   const live = useRef(new Map<string, Live>())
@@ -134,7 +135,7 @@ export function SurfaceBoard({ surface, pieces, layout, focusId, reduced, clamp,
   const tan = Math.tan((FOV * Math.PI) / 360)
   const aspect = size.width / Math.max(1, size.height)
   /** Distância em que a superfície preenche a tela (o que sobra nas laterais se vê movendo a vista). */
-  const fitDistance = Math.min(surface.height / 2 / tan, surface.width / 2 / (tan * aspect)) * 0.98 * fitScale
+  const fitDistance = (contain ? Math.max : Math.min)(surface.height / 2 / tan, surface.width / 2 / (tan * aspect)) * 0.98 * fitScale
 
   const ray = useMemo(() => new Raycaster(), [])
   const plane = useMemo(() => new Plane(new Vector3(0, 0, 1), 0), [])

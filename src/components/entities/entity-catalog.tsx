@@ -7,7 +7,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, FolderTree, Search, SlidersHoriz
 import { hand, typewriter } from '@/components/codex-notebook/notebook-fonts'
 import { NotebookDeskStage } from '@/components/codex-notebook/notebook-desk-background'
 import { CutoutTitle } from '@/components/codex-notebook/scraps'
-import { EvidenceCatalog } from './evidence-catalog'
+import { VisualCatalog } from './visual-catalog'
 import { OrganizationArchiveCatalog } from './organization-archive-catalog'
 import { EntityCard } from '@/components/entities/entity-card'
 import type { Entity } from '@/domain/entities/entity'
@@ -180,7 +180,7 @@ export function EntityCatalog({
     </NotebookDeskStage>
   </div>
 
-  if (entityType.id === 'evidence') return <EvidenceCatalog breadcrumbs={breadcrumbs}
+  if (entityType.id === 'evidence' || entityType.id === 'artifact') return <VisualCatalog kind={entityType.id} breadcrumbs={breadcrumbs}
     entries={groups.flatMap(group => group.items)} total={entities.length} title={entityType.pluralLabel}
     toolbar={toolbar} searchKey={normalizedQuery} createButton={createButton} />
 

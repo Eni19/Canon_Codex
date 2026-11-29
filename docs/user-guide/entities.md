@@ -22,6 +22,13 @@ abrir a ficha. Os links também funcionam sem WebGL. Use **Anterior** e **Próxi
 até quatro evidências por página. A busca por nome, apelido ou tag e o botão **Nova entidade**
 ficam disponíveis em todas as páginas.
 
+## Consultar objetos
+
+Em **Objetos**, a bancada 3D aparece por trás dos controles. Arraste as pranchas com as imagens
+para organizá-las na bancada ou clique em uma prancha para abrir a ficha. Os links abaixo da cena
+também abrem os registros por teclado e funcionam sem WebGL. A busca por nome, apelido ou tag
+e **Nova entidade** ficam disponíveis em todas as páginas, com até quatro objetos por página.
+
 ## Criar e editar
 
 1. Em `/codex`, abra a página do tipo no caderno e clique em **ver todos**, ou abra `/<entityType>`.
