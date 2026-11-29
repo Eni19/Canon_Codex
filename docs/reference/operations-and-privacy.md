@@ -29,8 +29,13 @@ A [trilha sonora](../user-guide/soundtrack.md) usa o YouTube. O navegador prepar
 usuário abre a área ou o seletor de trilha, ou inicia uma fila. A navegação pela wiki com a trilha
 ociosa não inicializa esse player.
 
-O app faz uma requisição externa conhecida: ao adicionar vídeos a uma playlist, o servidor
-consulta o oEmbed do YouTube com os IDs dos vídeos para obter título e autor
+A [pesquisa semântica](../user-guide/semantic-search.md) processa o texto de consultas e
+registros em um Web Worker no navegador. O servidor local recebe os vetores de consulta e
+os trechos com seus vetores para manter o índice SQLite. O navegador carrega os arquivos
+do modelo do próprio app.
+
+Ao adicionar vídeos a uma playlist, o servidor consulta o oEmbed do YouTube com os IDs dos vídeos
+para obter título e autor
 (`src/services/soundtrack/youtubeInfo.ts`). Quadros e Cenas não usam mais o tldraw, que avisava o
 serviço dele do endereço da página ([levantamento](../research/tldraw-license.md)); as fontes do
 quadro são servidas pelo próprio app.

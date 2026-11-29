@@ -28,22 +28,31 @@ Filtros não reiniciam a câmera; trocar orientação é uma mudança explícita
 
 ### Pesquisa semântica
 
-`POST /api/search/semantic` recebe JSON com `worldId`, `query` de até 500 caracteres,
-`limit` (5, 10, 20 ou 50, padrão 10), `source` opcional (`content`, `sheet` ou `identity`)
-e `type` opcional (ID de um tipo do mundo). Responde com `{ results, status }`. Os resultados
-incluem `entityId`, `title`, `type`, `source`, `pageId` (nulo nas outras origens),
-`label`, `text` e o cosseno `score`. Filtros de origem e tipo são aplicados antes do ranking.
-Cada registro aparece uma vez.
+| Método e rota | Entrada | Resposta |
+| --- | --- | --- |
+| `POST /api/search/semantic` | `worldId`, `modelVersion`, `profile`, `vector`, `limit` (5, 10, 20 ou 50, padrão 10), `source` opcional (`content`, `sheet` ou `identity`) e `type` opcional (ID do tipo do mundo) | `{ results, status }` |
+| `GET /api/search/semantic/index?worldId=<uuid>` | ID do mundo na URL | `{ status }` sem cache |
+| `POST /api/search/semantic/index` | `{ worldId }` | `{ status }` após ativar o índice |
+| `POST /api/search/semantic/index/jobs` | `{ worldId, modelVersion }` | `{ jobs, profile, status }`. Cada item de `jobs` tem `id` e `sources`. Cada fonte tem `text` e `context`. |
+| `PUT /api/search/semantic/index/jobs` | `{ worldId, modelVersion, profile, jobs }`. Cada item de `jobs` tem `id` e `passages`. Cada trecho tem `sourceIndex`, `text` e `vector`. | `{ status }` após validar e publicar os trechos da revisão pendente |
 
-`GET /api/search/semantic/index?worldId=<uuid>` consulta `{ status }` sem cache.
-O status tem `available`, `enabled`, `active`, `indexed`, `running`, `preparing` e `error`.
-`preparing` indica que o processo Python e o modelo estão sendo preparados.
-`POST /api/search/semantic/index` recebe `{ worldId }` em JSON e ativa ou retoma o índice
-em segundo plano. A tela chama o POST na primeira abertura de um mundo com índice inativo.
-As duas rotas comparam o mundo solicitado com o mundo ativo. Respostas de erro
-incluem 400 para dados inválidos, 409 para mundo divergente, 415 para POST sem JSON e
-503 se o modelo necessário à consulta não puder ser usado. No backend legado, a consulta de
-status indica indisponibilidade e os POSTs de pesquisa ou ativação retornam 409.
+O navegador gera o vetor da consulta e envia a versão do modelo e o perfil do índice. O vetor tem 768 valores finitos
+entre -1 e 1 e representa uma direção não nula. Na indexação, cada lote tem até oito registros.
+O servidor atribui UUIDs aos itens pendentes. Os itens expiram após dez minutos e a consulta
+de um novo lote pode oferecer novamente as revisões que ainda precisam ser indexadas.
+O campo `sourceIndex` aponta para a posição da fonte no item original, começando em zero.
+
+Os resultados incluem
+`entityId`, `title`, `type`, `source`, `pageId` (nulo nas outras origens), `label`, `text`
+e o cosseno `score`. Filtros de origem e tipo são aplicados antes do ranking. Cada registro
+aparece uma vez.
+
+O status informa `available`, `enabled`, `active` e `indexed`. `profile` vem no status do índice
+habilitado e `modelVersion` identifica a versão esperada do modelo quando o índice está disponível.
+A tela mantém o progresso do carregamento do modelo no navegador. As rotas validam
+o mundo ativo. As respostas de erro incluem 400 para dados inválidos, 409 para conflito ou
+indisponibilidade no driver legado, 413 para publicações acima de 64 MiB e 415 quando o corpo deve
+ser JSON.
 
 ### Download do calendário
 

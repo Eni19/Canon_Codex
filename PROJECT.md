@@ -26,8 +26,8 @@ exposto fora de `localhost` ([operação e privacidade](docs/reference/operation
 - Tailwind CSS v4, componentes locais no estilo shadcn/Radix e lucide-react;
 - Zod para validar dados persistidos e entradas;
 - Tiptap/ProseMirror para conteúdo rico, isolado por `ContentDocument` ([ADR-004](docs/architecture/ADR-004-editor.md));
-- Fuse.js para busca por nome e etiquetas. A pesquisa semântica usa SQLite e um subprocesso local
-  Python com Sentence Transformers ([ADR-012](docs/architecture/ADR-012-pesquisa-semantica-local.md));
+- Fuse.js para busca por nome e etiquetas. A pesquisa semântica gera vetores no navegador com
+  Transformers.js e ONNX Runtime Web, e consulta o índice no SQLite ([ADR-013](docs/architecture/ADR-013-inferencia-semantica-no-navegador.md));
 - Konva para os canvas de relacionamentos (`src/components/relations/relationship-scene.ts`), Cenas
   (`src/components/scenes/scene-stage.ts`) e Quadros (`src/components/boards/board-stage.ts`), com
   câmera e geometria comuns em `src/domain/canvas/` ([ADR-007](docs/architecture/ADR-007-konva-canvas.md));

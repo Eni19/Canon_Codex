@@ -4,9 +4,9 @@
 > `scripts/sqlite-storage.ts`; o ensaio de restauração do filesystem é de 23/09/2026.
 
 Para o driver padrão, siga o [backup e a restauração do SQLite](sqlite.md#backup-e-restauração).
-O backup do SQLite inclui o índice semântico, inclusive o texto dos trechos. Prepare o cache
-local do modelo separadamente na instalação restaurada. As instruções abaixo se aplicam às
-bibliotecas legadas em arquivos.
+O backup do SQLite inclui o índice semântico, inclusive o texto dos trechos. Os arquivos do
+modelo são carregados no navegador quando você abre a pesquisa. As instruções abaixo se aplicam
+às bibliotecas legadas em arquivos.
 
 ## O que deve ser copiado
 

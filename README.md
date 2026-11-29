@@ -29,29 +29,18 @@ servidor.
 
 ## Usar a pesquisa semântica
 
-A pesquisa semântica usa os registros do mundo ativo. Para a primeira preparação, use uma
-biblioteca SQLite, Python 3.11 ou superior com o módulo `venv` e uma conexão com a internet.
-
-1. Inicie o Canon Codex, abra um mundo e escolha **Pesquisa semântica** na barra lateral.
-2. Aguarde a preparação do modelo e dos primeiros registros. O aplicativo cria o ambiente Python,
-   baixa os arquivos necessários e inicia a indexação automaticamente. Você pode pesquisar assim
-   que houver registros indexados.
-3. Digite uma pergunta, como **“Quem bloqueou a rota de fuga?”**. Se quiser, combine os filtros
-   **Origem** (Página de conteúdo, Ficha ou Identidade) e **Tipo de registro**. Escolha **5, 10, 20 ou
-   50 resultados**. O padrão é **10**.
-4. Clique em **Pesquisar** e abra a fonte pelo título do resultado. Cada registro aparece com o
-   trecho de maior similaridade dentro dos filtros escolhidos.
-
-Com o modelo em cache, a pesquisa funciona offline e o índice acompanha edições em segundo plano.
-Se a preparação falhar, a tela oferece **Tentar indexar novamente**. Para preparar o modelo antes de
-abrir a tela, rode este comando na raiz do projeto:
-
-```bash
-node scripts/semantic-search/setup.mjs
-```
+Em uma instalação com os arquivos do modelo, abra um mundo SQLite e escolha **Pesquisa semântica**
+na barra lateral. O navegador carrega o modelo
+e começa a indexar automaticamente. Assim que houver registros indexados, digite uma pergunta
+como **“Quem bloqueou a rota de fuga?”**. Você pode combinar filtros de origem e tipo de registro
+e abrir a fonte pelo título de cada resultado.
 
 [Guia de pesquisa semântica](docs/user-guide/semantic-search.md) ·
-[Configuração do modelo e do cache](docs/reference/configuration.md#configuração-da-pesquisa-semântica)
+[Modelo e cache](docs/reference/configuration.md#configuração-da-pesquisa-semântica)
+
+Se você instalou por clone, prepare os arquivos do modelo antes de usar a pesquisa semântica.
+O aplicativo executa a inferência no navegador e a instalação com os arquivos já preparados
+usa os requisitos padrão acima. [Preparar os arquivos do modelo](docs/contributing/development.md#preparar-os-arquivos-do-modelo)
 
 ## Onde ficam os dados
 

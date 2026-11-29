@@ -9,16 +9,19 @@ registros do mundo ativo.
 
 ## Preparar o índice
 
-Abra um mundo e escolha **Pesquisa semântica** na barra lateral. Com o SQLite e o Python
-instalados, o aplicativo prepara o modelo e começa a indexar automaticamente. A tela mostra a
-preparação do modelo primeiro e depois quantos registros já foram indexados. A primeira
-preparação pode baixar dependências e pesos. Depois, a indexação e as consultas usam o cache
-local e podem rodar offline. [Configuração](../reference/configuration.md#configuração-da-pesquisa-semântica)
+Abra um mundo e escolha **Pesquisa semântica** na barra lateral. Em uma biblioteca SQLite, o
+navegador prepara o modelo e começa a indexar automaticamente. A tela mostra o progresso.
+Os arquivos do modelo podem ser reutilizados do cache do navegador em outras visitas.
+[Modelo e cache](../reference/configuration.md#configuração-da-pesquisa-semântica)
 
 Se houver uma falha, use **Tentar indexar novamente**. Você já pode pesquisar os trechos prontos
-durante a indexação. A página avisa quando a consulta abrange só parte dos registros.
+durante a indexação. A página avisa quando a consulta abrange só parte dos registros. Use
+**Buscar por nome ou etiqueta** para abrir a busca geral a qualquer momento.
 
-Depois de ativado, o índice acompanha novos registros e edições em segundo plano.
+Após a ativação, o navegador pode indexar novos registros e edições enquanto o mundo está aberto
+na wiki. Ao voltar ao mundo, o aplicativo retoma as revisões pendentes. A primeira visita depois
+da atualização que troca Python por inferência no navegador reconstrói o índice a partir dos
+registros existentes.
 
 ## Pesquisar
 

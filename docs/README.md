@@ -54,6 +54,8 @@ O ponto de partida para quem chega é o [CONTRIBUTING](../CONTRIBUTING.md) na ra
 - [ADR-009](architecture/ADR-009-trash-retention.md): lixeira com prazo de 7 dias até a exclusão definitiva.
 - [ADR-010](architecture/ADR-010-hybrid-entity-pages.md): páginas próprias por tipo sobre o compositor genérico.
 - [ADR-011](architecture/ADR-011-entity-type-visuals.md): forma e textura próprias por tipo de registro no grafo e nos Quadros.
+- [ADR-012](architecture/ADR-012-pesquisa-semantica-local.md) · Pesquisa semântica local (histórico).
+- [ADR-013](architecture/ADR-013-inferencia-semantica-no-navegador.md) · Inferência semântica no navegador.
 
 ## Planos: `plans/`
 

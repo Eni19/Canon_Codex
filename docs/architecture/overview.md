@@ -39,10 +39,11 @@ itens da lixeira com prazo de 7 dias ([ADR-009](ADR-009-trash-retention.md)). O 
 
 ## Pesquisa semântica
 
-O serviço em `src/services/search/` extrai trechos dos registros do mundo. A inferência usa um
-subprocesso Python local e o repositório SQLite mantém o índice derivado por revisão.
-A rota dedicada permite filtrar origem do trecho e tipo de registro. Veja a
-[decisão de arquitetura](ADR-012-pesquisa-semantica-local.md).
+O serviço em `src/services/search/` extrai as fontes de cada registro pendente. Um Web Worker
+no navegador divide as fontes em trechos e gera vetores de trechos e consultas com
+Transformers.js e ONNX Runtime Web em CPU (WebAssembly). O servidor valida a revisão e o
+perfil ao publicar os trechos no SQLite, onde mantém os vetores para o cálculo exato do
+cosseno por origem e tipo de registro. Veja o [ADR-013](ADR-013-inferencia-semantica-no-navegador.md).
 
 ## Caderno do Codex
 
