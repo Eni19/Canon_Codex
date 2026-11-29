@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { NotebookDeskStage } from '@/components/codex-notebook/notebook-desk-background'
+import { EvidenceEditorPreview } from './evidence-editor-preview'
 import { OrganizationArchivePreview } from './organization-archive-preview'
 import { hand } from '@/components/codex-notebook/notebook-fonts'
 import albumStyles from '../entity-card.module.css'
@@ -82,7 +83,9 @@ export function EntityEditor({ mode, entityType, entity, worldName, worldId, cal
   const [theme, setTheme] = useState<CharacterTheme>(entity?.theme ?? 'amber')
   const characterAlbum = entityType.id === 'character' && supportsCover(entityType)
   const organizationArchive = entityType.id === 'organization'
-  const deskEditor = characterAlbum || organizationArchive
+  const evidenceWall = mode === 'create' && entityType.id === 'evidence'
+  const splitEditor = organizationArchive || evidenceWall
+  const deskEditor = characterAlbum || splitEditor
   const [draftTitle, setDraftTitle] = useState(entity?.title ?? initialTitle ?? '')
   const [organizationKind, setOrganizationKind] = useState(
     typeof entity?.properties.organizationType === 'string' ? entity.properties.organizationType : '',
@@ -207,7 +210,7 @@ export function EntityEditor({ mode, entityType, entity, worldName, worldId, cal
         aria-describedby={fieldErrors.title ? "entity-error-title" : undefined}
         autoFocus={mode === 'create'}
         defaultValue={entity?.title ?? initialTitle}
-        onChange={organizationArchive ? (event) => setDraftTitle(event.target.value) : undefined}
+        onChange={splitEditor ? (event) => setDraftTitle(event.target.value) : undefined}
         placeholder="Dê um nome a este registro"
         autoComplete="off"
         className={characterAlbum
@@ -224,12 +227,12 @@ export function EntityEditor({ mode, entityType, entity, worldName, worldId, cal
     {supportsCover(entityType) && <ImageField
       name="coverAssetId"
       label={organizationArchive ? 'Selo ou símbolo' : coverLabel(entityType)}
-      onUploadingChange={organizationArchive ? setUploadingSeal : undefined}
+      onUploadingChange={splitEditor ? setUploadingSeal : undefined}
       placeholderIcon={organizationArchive ? <Shield className="size-8" aria-hidden /> : undefined}
       hint={entityType.id === 'tale' ? 'Única imagem do conto; também aparece no cartão de prévia.' : undefined}
       initialAssetId={entity?.coverAssetId}
       onChange={(id) => { setCoverId(id ?? undefined); setFraming(typeFraming); setDirty(true) }}
-      aspect={entityType.id === 'tale' ? 'aspect-3/4' : characterAlbum ? 'aspect-square' : organizationArchive ? 'aspect-[2/1] max-h-28' : 'aspect-4/3'}
+      aspect={entityType.id === 'tale' ? 'aspect-3/4' : characterAlbum ? 'aspect-square' : splitEditor ? 'aspect-[2/1] max-h-28' : 'aspect-4/3'}
       contain={deskEditor}
       albumCaption={characterAlbum ? titleField : undefined}
     />}
@@ -290,7 +293,7 @@ export function EntityEditor({ mode, entityType, entity, worldName, worldId, cal
       }
     }} className={characterAlbum
       ? 'min-h-0 min-w-0 self-stretch'
-      : organizationArchive ? organizationStyles.form
+      : splitEditor ? organizationStyles.form
       : 'mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-start gap-y-10 px-4 pt-6 pb-24 xl:grid-cols-[minmax(0,1fr)_19rem] xl:gap-x-14 xl:px-8 xl:pt-10'}>
       <input type="hidden" name="type" value={entityType.id}/>
       <input type="hidden" name="worldId" value={worldId}/>
@@ -351,8 +354,8 @@ export function EntityEditor({ mode, entityType, entity, worldName, worldId, cal
   )
 
   return (
-    <div data-organization-editor={organizationArchive || undefined} data-character-theme={themed ? theme : undefined} className={organizationArchive ? cn(catalogStyles.albumWorkspace, organizationStyles.shell) : characterAlbum ? albumStyles.albumEditorShell : 'min-h-full'}>
-      <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background/90 px-4 py-2 backdrop-blur-sm lg:min-h-14 lg:gap-6 lg:px-8" style={organizationArchive ? { background: "var(--archive-room)" } : undefined}>
+    <div data-split-editor={splitEditor || undefined} data-character-theme={themed ? theme : undefined} className={splitEditor ? cn(catalogStyles.albumWorkspace, organizationStyles.shell, evidenceWall && organizationStyles.evidence) : characterAlbum ? albumStyles.albumEditorShell : 'min-h-full'}>
+      <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background/90 px-4 py-2 backdrop-blur-sm lg:min-h-14 lg:gap-6 lg:px-8" style={splitEditor ? { background: "var(--archive-room)" } : undefined}>
         <div className="min-w-0 max-w-full overflow-x-auto"><Breadcrumbs items={[
           { label: worldName, href: '/codex' },
           { label: entityType.pluralLabel, href: `/${entityType.id}` },
@@ -370,9 +373,11 @@ export function EntityEditor({ mode, entityType, entity, worldName, worldId, cal
               <footer className="border-t border-border pt-2">{formActions}</footer>
             </div>
           </NotebookDeskStage>
-        ) : organizationArchive ? (
+        ) : splitEditor ? (
           <div className={organizationStyles.desk}>
-            <OrganizationArchivePreview title={draftTitle.trim() || 'Nova organização'} kind={organizationKind} coverId={coverId} />
+            {evidenceWall
+              ? <EvidenceEditorPreview title={draftTitle.trim() || 'Nova evidência'} coverId={coverId} />
+              : <OrganizationArchivePreview title={draftTitle.trim() || 'Nova organização'} kind={organizationKind} coverId={coverId} />}
             <div className={cn(albumStyles.albumPaper, organizationStyles.dossier)}>
               {editorForm}
               <footer className={organizationStyles.footer}>{formActions}</footer>

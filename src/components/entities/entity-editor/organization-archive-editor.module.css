@@ -62,3 +62,4 @@
   }
   .dossier.dossier { border-left: 0; }
 }
+.evidence.evidence { --archive-room: #14110e; }
