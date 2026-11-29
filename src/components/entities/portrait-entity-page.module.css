@@ -378,3 +378,48 @@ a.attributeValue:focus-visible { outline: none; text-decoration: underline; box-
     background: color-mix(in oklch, var(--primary) 60%, transparent);
   }
 }
+
+/* Sem imagem: a coluna do retrato vai para o conteúdo, à esquerda. */
+@container character-page (min-width: 40rem) {
+  .composition.withoutPortrait {
+    grid-template-areas: 'identity summary' 'metadata .' 'details details' 'content content';
+  }
+}
+
+@container character-page (min-width: 54rem) {
+  .composition.withoutPortrait {
+    grid-template-areas: 'identity identity summary' 'metadata metadata content' 'details details content';
+  }
+
+  /*
+   * Leitura: ao descer o texto (PortraitStoryScroll), tudo menos o retrato sobe um pouco e a caixa
+   * de texto cresce o mesmo tanto, então o fim dela continua no mesmo lugar. A subida usa a folga
+   * acima do nome na primeira linha, para não encostar na barra com a trilha e o Editar.
+   */
+  .composition {
+    --reading-lift: clamp(1.5rem, calc(13cqw - 5rem), 4rem);
+  }
+
+  .composition > :not(.portrait) {
+    transition: transform 420ms cubic-bezier(0.22, 0.7, 0.2, 1);
+  }
+
+  .composition[data-reading='true'] > :not(.portrait) {
+    transform: translateY(calc(-1 * var(--reading-lift)));
+  }
+
+  .storyScroll {
+    transition: height 420ms cubic-bezier(0.22, 0.7, 0.2, 1);
+  }
+
+  .composition[data-reading='true'] .storyScroll {
+    height: clamp(20rem, calc(100dvh - 17.5rem + var(--reading-lift)), calc(42rem + var(--reading-lift)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .composition > *,
+  .storyScroll {
+    transition: none !important;
+  }
+}

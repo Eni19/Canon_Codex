@@ -29,8 +29,11 @@ export function PortraitComposition({
   reveal = true,
   album = false,
   albumActions,
+  hasPortrait = true,
 }: {
   reveal?: boolean
+  /** Sem imagem, a coluna do retrato some e o conteúdo ocupa o espaço dela (fora do álbum). */
+  hasPortrait?: boolean
   album?: boolean
   albumActions?: ReactNode
   title: string
@@ -56,6 +59,19 @@ export function PortraitComposition({
     </div>
   ))
 
+  // Fora do álbum, o status vai para a coluna da direita, ao lado de ocupação e afiliação.
+  const tagBadges = tags.length > 0 && (
+    <div data-reveal-item={1} className={styles.badges}>
+      {tags.map((tag) => <Badge key={tag} variant="secondary">{tag}</Badge>)}
+    </div>
+  )
+  const statusFact = status && (
+    <div data-reveal-item={1} className="min-w-0 max-w-full">
+      <dt className="mb-1 text-xs tracking-wider text-muted-foreground uppercase">Status</dt>
+      <dd className="py-1 font-serif break-words">{status}</dd>
+    </div>
+  )
+
   if (album) return (
     <StaggerReveal className={cn(albumStyles.albumPaper, albumActions ? albumStyles.albumEditor : albumStyles.albumRead, hand.variable)} enabled={reveal}>
       <div className={albumActions ? albumStyles.albumEditorPages : albumStyles.albumReadPages}>
@@ -79,21 +95,22 @@ export function PortraitComposition({
   )
 
   return (
-    <StaggerReveal className={styles.composition} enabled={reveal}>
+    <StaggerReveal className={cn(styles.composition, !hasPortrait && styles.withoutPortrait)} enabled={reveal}>
       <div aria-hidden="true" className={styles.rule} />
       {/* The two header groups share a baseline; the portrait paints over the rule. */}
       <div className={styles.identity}>
         <h1 data-reveal-item={0} className={`font-serif font-medium text-primary uppercase ${styles.name}`}>{title}</h1>
       </div>
       <div className={styles.metadata}>
-        {badges}
+        {tagBadges}
       </div>
       <div className={styles.details}>{details}</div>
 
-      <ViewportPortrait className={styles.portrait}>{portrait}</ViewportPortrait>
+      {hasPortrait && <ViewportPortrait className={styles.portrait}>{portrait}</ViewportPortrait>}
 
       <dl className={styles.summary}>
         {facts}
+        {statusFact}
       </dl>
       <div className={styles.content}>{content}</div>
     </StaggerReveal>

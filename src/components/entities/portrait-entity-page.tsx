@@ -8,6 +8,7 @@ import { PortraitComposition, PortraitSection, portraitAttributes, portraitSumma
 import { PortraitHero } from '@/components/entities/portrait-hero'
 import { PortraitAttributesCard } from '@/components/entities/portrait-attributes'
 import { PageScrollLock } from '@/components/entities/page-scroll-lock'
+import { PortraitStoryScroll } from '@/components/entities/portrait-story-scroll'
 import { HoloFormation } from '@/components/holo-formation/holo-formation'
 import { RelationsPanel, type RelationTargetOption } from '@/components/entities/relations-panel'
 import { Button } from '@/components/ui/button'
@@ -65,6 +66,7 @@ export function PortraitEntityPage({
   const composition = (
     <PortraitComposition
       album={album}
+      hasPortrait={Boolean(entity.coverAssetId)}
       albumActions={album ? <div className="flex flex-wrap justify-end">{editButton}</div> : undefined}
       title={entity.title}
       status={entity.status}
@@ -72,9 +74,8 @@ export function PortraitEntityPage({
       summary={portraitSummary(entityType, entity.properties, calendar, entityTitleById)}
       details={blocks.includes('content') && (
         <PortraitSection title="Conteúdo" revealOrder={3}>
-          <div className={album ? undefined : styles.storyScroll} tabIndex={album ? undefined : 0} aria-label="Conteúdo do personagem">
-            <ContentRenderer content={content} />
-          </div>
+          {album ? <div aria-label="Conteúdo do personagem"><ContentRenderer content={content} /></div>
+            : <PortraitStoryScroll><ContentRenderer content={content} /></PortraitStoryScroll>}
         </PortraitSection>
       )}
       portrait={
