@@ -1,0 +1,9 @@
+.shell:has(> .main > [data-organization-editor]) {
+  height: 100dvh;
+  min-height: 0;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.main:has(> [data-organization-editor]) {
+  overflow: hidden;
+}

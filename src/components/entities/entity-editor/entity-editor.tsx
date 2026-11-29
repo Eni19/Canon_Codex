@@ -2,11 +2,14 @@
 
 import Link from 'next/link'
 import { NotebookDeskStage } from '@/components/codex-notebook/notebook-desk-background'
+import { OrganizationArchivePreview } from './organization-archive-preview'
 import { hand } from '@/components/codex-notebook/notebook-fonts'
 import albumStyles from '../entity-card.module.css'
+import catalogStyles from '../entity-catalog.module.css'
+import organizationStyles from './organization-archive-editor.module.css'
 import { useEffect, useLayoutEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from 'react'
 import { animate, stagger } from 'animejs'
-import { AtSign, CircleAlert, Crop, Loader2, Tag } from 'lucide-react'
+import { AtSign, CircleAlert, Crop, Loader2, Shield, Tag } from 'lucide-react'
 import type { EntityFormState } from '@/app/actions/entities'
 import { ArtifactDetailsEditor } from '@/components/entities/artifact-details-editor'
 import { CharacterThemePicker } from '@/components/entities/character-theme-picker'
@@ -78,6 +81,13 @@ export function EntityEditor({ mode, entityType, entity, worldName, worldId, cal
   const [dirty, setDirty] = useState(false)
   const [theme, setTheme] = useState<CharacterTheme>(entity?.theme ?? 'amber')
   const characterAlbum = entityType.id === 'character' && supportsCover(entityType)
+  const organizationArchive = mode === 'create' && entityType.id === 'organization'
+  const deskEditor = characterAlbum || organizationArchive
+  const [draftTitle, setDraftTitle] = useState(entity?.title ?? initialTitle ?? '')
+  const [organizationKind, setOrganizationKind] = useState(
+    typeof entity?.properties.organizationType === 'string' ? entity.properties.organizationType : '',
+  )
+  const [uploadingSeal, setUploadingSeal] = useState(false)
   const [coverId, setCoverId] = useState<string | undefined>(entity?.coverAssetId)
   const typeFraming = defaultCoverFraming(entityType)
   const [framing, setFraming] = useState(() => readCoverFraming(entity?.properties.coverFraming, typeFraming))
@@ -173,6 +183,7 @@ export function EntityEditor({ mode, entityType, entity, worldName, worldId, cal
     // Not `<form action>`: React resets uncontrolled fields after a form action, which would wipe
     // everything typed when the server answers with a validation error.
     event.preventDefault()
+    if (pending || uploadingSeal) return
     const formData = new FormData(event.currentTarget)
     setError(null)
     setFieldErrors({})
@@ -196,6 +207,7 @@ export function EntityEditor({ mode, entityType, entity, worldName, worldId, cal
         aria-describedby={fieldErrors.title ? "entity-error-title" : undefined}
         autoFocus={mode === 'create'}
         defaultValue={entity?.title ?? initialTitle}
+        onChange={organizationArchive ? (event) => setDraftTitle(event.target.value) : undefined}
         placeholder="Dê um nome a este registro"
         autoComplete="off"
         className={characterAlbum
@@ -211,12 +223,14 @@ export function EntityEditor({ mode, entityType, entity, worldName, worldId, cal
   const coverFields = <>
     {supportsCover(entityType) && <ImageField
       name="coverAssetId"
-      label={coverLabel(entityType)}
+      label={organizationArchive ? 'Selo ou símbolo' : coverLabel(entityType)}
+      onUploadingChange={organizationArchive ? setUploadingSeal : undefined}
+      placeholderIcon={organizationArchive ? <Shield className="size-8" aria-hidden /> : undefined}
       hint={entityType.id === 'tale' ? 'Única imagem do conto; também aparece no cartão de prévia.' : undefined}
       initialAssetId={entity?.coverAssetId}
       onChange={(id) => { setCoverId(id ?? undefined); setFraming(typeFraming); setDirty(true) }}
-      aspect={entityType.id === 'tale' ? 'aspect-3/4' : characterAlbum ? 'aspect-square' : 'aspect-4/3'}
-      contain={characterAlbum}
+      aspect={entityType.id === 'tale' ? 'aspect-3/4' : characterAlbum ? 'aspect-square' : organizationArchive ? 'aspect-[2/1] max-h-28' : 'aspect-4/3'}
+      contain={deskEditor}
       albumCaption={characterAlbum ? titleField : undefined}
     />}
     <FieldError name="coverAssetId" message={fieldErrors.coverAssetId}/>
@@ -231,8 +245,8 @@ export function EntityEditor({ mode, entityType, entity, worldName, worldId, cal
   </>
 
   const visualFields = (
-    <aside aria-label="Identidade visual" data-reveal={characterAlbum ? undefined : 1}
-      className={cn('flex min-w-0 flex-col', characterAlbum ? 'mt-6 gap-6' : 'gap-8 xl:sticky xl:top-24')}>
+    <aside aria-label="Identidade visual" data-reveal={deskEditor ? undefined : 1}
+      className={cn('flex min-w-0 flex-col', deskEditor ? 'mt-6 gap-6' : 'gap-8 xl:sticky xl:top-24')}>
       {!characterAlbum && coverFields}
       {supportsSymbol(entityType) && <ImageField
         name="symbolAssetId"
@@ -262,15 +276,21 @@ export function EntityEditor({ mode, entityType, entity, worldName, worldId, cal
     <Button asChild variant="ghost">
       <Link href={cancelHref} replace onClick={(event) => { if (dirty && !window.confirm('Descartar as alterações não salvas?')) event.preventDefault() }}>Cancelar</Link>
     </Button>
-    <Button type="submit" form={FORM_ID} disabled={pending} className="transition-[background-color,transform] active:scale-[0.97] lg:min-w-32">
+    <Button type="submit" form={FORM_ID} disabled={pending || uploadingSeal} className="transition-[background-color,transform] active:scale-[0.97] lg:min-w-32">
       {pending ? <><Loader2 className="animate-spin"/>Salvando…</> : mode === 'create' ? 'Criar registro' : 'Salvar alterações'}
     </Button>
   </div>
   )
 
   const editorForm = (
-    <form id={FORM_ID} ref={formRef} onSubmit={handleSubmit} onInput={() => setDirty(true)} className={characterAlbum
+    <form id={FORM_ID} ref={formRef} onSubmit={handleSubmit} onInput={(event) => {
+      setDirty(true)
+      if (organizationArchive && event.target instanceof HTMLSelectElement && event.target.name === 'organizationType') {
+        setOrganizationKind(event.target.value)
+      }
+    }} className={characterAlbum
       ? 'min-h-0 min-w-0 self-stretch'
+      : organizationArchive ? organizationStyles.form
       : 'mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-start gap-y-10 px-4 pt-6 pb-24 xl:grid-cols-[minmax(0,1fr)_19rem] xl:gap-x-14 xl:px-8 xl:pt-10'}>
       <input type="hidden" name="type" value={entityType.id}/>
       <input type="hidden" name="worldId" value={worldId}/>
@@ -283,7 +303,7 @@ export function EntityEditor({ mode, entityType, entity, worldName, worldId, cal
             {supportsAliases(entityType) && <InlineField icon={<AtSign/>} name="aliases" label="Apelidos" placeholder="Outros nomes, separados por vírgula" defaultValue={entity?.aliases.join(', ')}/>}
             <InlineField icon={<Tag/>} name="tags" label="Tags" placeholder="Tags, separadas por vírgula" defaultValue={entity?.tags.join(', ')}/>
           </div>
-          {characterAlbum && visualFields}
+          {deskEditor && visualFields}
         </section>
 
         <div className={cn('flex min-w-0 flex-col', characterAlbum ? albumStyles.albumEditorDetails : 'gap-8 sm:gap-10')}>
@@ -326,19 +346,19 @@ export function EntityEditor({ mode, entityType, entity, worldName, worldId, cal
         </div>
       </div>
 
-      {!characterAlbum && visualFields}
+      {!deskEditor && visualFields}
     </form>
   )
 
   return (
-    <div data-character-theme={themed ? theme : undefined} className={characterAlbum ? albumStyles.albumEditorShell : 'min-h-full'}>
-      <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background/90 px-4 py-2 backdrop-blur-sm lg:min-h-14 lg:gap-6 lg:px-8">
+    <div data-organization-editor={organizationArchive || undefined} data-character-theme={themed ? theme : undefined} className={organizationArchive ? cn(catalogStyles.albumWorkspace, organizationStyles.shell) : characterAlbum ? albumStyles.albumEditorShell : 'min-h-full'}>
+      <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background/90 px-4 py-2 backdrop-blur-sm lg:min-h-14 lg:gap-6 lg:px-8" style={organizationArchive ? { background: "var(--archive-room)" } : undefined}>
         <div className="min-w-0 max-w-full overflow-x-auto"><Breadcrumbs items={[
           { label: worldName, href: '/codex' },
           { label: entityType.pluralLabel, href: `/${entityType.id}` },
           ...(entity ? [{ label: entity.title, href: `/entity/${entity.id}` }, { label: 'Editar' }] : [{ label: 'Novo registro' }]),
         ]}/></div>
-        {!characterAlbum && formActions}
+        {!deskEditor && formActions}
       </header>
 
       <ReferenceSelectionProvider initial={data.initialSelections}>
@@ -350,6 +370,14 @@ export function EntityEditor({ mode, entityType, entity, worldName, worldId, cal
               <footer className="border-t border-border pt-2">{formActions}</footer>
             </div>
           </NotebookDeskStage>
+        ) : organizationArchive ? (
+          <div className={organizationStyles.desk}>
+            <OrganizationArchivePreview title={draftTitle.trim() || 'Nova organização'} kind={organizationKind} coverId={coverId} />
+            <div className={cn(albumStyles.albumPaper, organizationStyles.dossier)}>
+              {editorForm}
+              <footer className={organizationStyles.footer}>{formActions}</footer>
+            </div>
+          </div>
         ) : editorForm}
       </ReferenceSelectionProvider>
 

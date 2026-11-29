@@ -20,6 +20,8 @@ export function ImageField({
   hint,
   initialAssetId,
   onChange,
+  onUploadingChange,
+  placeholderIcon,
   contain = false,
   aspect = 'aspect-4/3',
   albumCaption,
@@ -29,10 +31,13 @@ export function ImageField({
   hint?: string
   initialAssetId?: string
   onChange?: (assetId: string | null) => void
+  onUploadingChange?: (uploading: boolean) => void
+  placeholderIcon?: ReactNode
   contain?: boolean
   aspect?: string
   albumCaption?: ReactNode
 }) {
+  const uploadInProgress = useRef(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const [assetId, setAssetId] = useState<string | null>(initialAssetId ?? null)
   const [localPreview, setLocalPreview] = useState<string | null>(null)
@@ -48,13 +53,16 @@ export function ImageField({
   }
 
   async function upload(file: File) {
+    if (uploadInProgress.current) return
     if (!ACCEPT.split(',').includes(file.type)) {
       setError('Use uma imagem PNG, JPEG, WebP ou GIF.')
       return
     }
     setError(null)
     setLocalPreview(URL.createObjectURL(file))
+    uploadInProgress.current = true
     setUploading(true)
+    onUploadingChange?.(true)
     try {
       const body = new FormData()
       body.set('file', file)
@@ -66,7 +74,9 @@ export function ImageField({
       setLocalPreview(null)
       setError('Não foi possível enviar a imagem. Tente novamente.')
     } finally {
+      uploadInProgress.current = false
       setUploading(false)
+      onUploadingChange?.(false)
     }
   }
 
@@ -128,7 +138,7 @@ export function ImageField({
             />
           ) : (
             <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-muted-foreground transition-colors group-hover/image:text-foreground">
-              <ImagePlus className="size-6 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out motion-safe:group-hover/image:-translate-y-0.5" aria-hidden/>
+              {placeholderIcon ?? <ImagePlus className="size-6 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out motion-safe:group-hover/image:-translate-y-0.5" aria-hidden/>}
               <span className="text-xs">{dragging ? 'Solte para enviar' : 'Clique ou arraste uma imagem'}</span>
             </span>
           )}
