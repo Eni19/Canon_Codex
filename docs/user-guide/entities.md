@@ -1,9 +1,62 @@
 # Registros, tipos e relações
 
-> **Estado:** implementado · **Última verificação:** 29/11/2026, álbum de personagens opcional em
-> `src/domain/worlds/worldPreferences.ts` e leitura do personagem em `src/components/entities/`; em 27/11/2026, rótulos em negrito contra os textos
+> **Estado:** implementado · **Última verificação:** 29/11/2026, álbum de personagens e catálogos
+> interativos opcionais em `src/domain/worlds/worldPreferences.ts` e leitura do personagem em `src/components/entities/`; em 27/11/2026, rótulos em negrito contra os textos
 > de `src/` e silhuetas e texturas dos cartões do grafo em `src/domain/canvas/entitySilhouettes.ts` e
 > `src/lib/canvas/entityTextures.ts`.
+
+## Catálogos interativos (opcionais)
+
+Organizações, Evidências, Objetos e Espécies / Povos têm um catálogo interativo opcional, com
+criação e edição no mesmo estilo. Por padrão, esses tipos usam o catálogo em grade e o formulário
+de edição comuns. Para trocar, abra **Configurações › Interfaces** e, no cartão do tipo, escolha
+**Interativa (opcional)** em **Catálogo, criação e edição**. A escolha vale para o Codex inteiro e
+pode ser desfeita a qualquer momento. As seções abaixo descrevem a versão interativa.
+
+## Consultar organizações
+
+Em **Organizações**, cada registro tem uma caixa-arquivo na mesa 3D. As caixas aparecem em ordem
+alfabética, em páginas de até quatro registros. Os links abaixo da cena mostram o nome e a
+insígnia quando cadastrada. Se WebGL estiver indisponível, abra a ficha pelo link com o nome da organização. Pesquise por nome, apelido ou tag para
+filtrar as caixas, ou use **Nova entidade** para criar um registro. Clique na caixa ou use Tab e Enter nos links abaixo da cena para abrir a ficha institucional. Na ficha, clique em **Organizações** no caminho de
+navegação para voltar ao catálogo.
+
+## Consultar evidências
+
+Em **Evidências**, a parede ocupa toda a tela do catálogo, inclusive atrás dos controles.
+Passe o ponteiro pela parede para mover a lanterna. Cada registro aparece
+como uma polaroide com um alfinete. Clique na polaroide ou use o link abaixo da parede para
+abrir a ficha. Os links também funcionam sem WebGL. Use **Anterior** e **Próxima** para ver
+até quatro evidências por página. A busca por nome, apelido ou tag e o botão **Nova entidade**
+ficam disponíveis em todas as páginas.
+
+## Consultar objetos
+
+Em **Objetos**, a bancada 3D aparece por trás dos controles. Arraste as pranchas com as imagens
+para organizá-las na bancada ou clique em uma prancha para abrir a ficha. Os links abaixo da cena
+também abrem os registros por teclado e funcionam sem WebGL. A busca por nome, apelido ou tag
+e **Nova entidade** ficam disponíveis em todas as páginas, com até quatro objetos por página.
+
+## Consultar espécies e povos
+
+Em **Espécies / Povos**, deslize a gaveta horizontalmente para consultar as abas.
+Use as setas do teclado para mudar o foco e Enter ou Espaço para abrir a ficha.
+A busca por nome, apelido ou tag destaca as abas correspondentes e recua as demais.
+Em uma gaveta vazia, use **Nova entidade** para criar o primeiro verbete.
+A aba escolhida vira o título da ficha desdobrada. Confira a identificação e a ilustração de uma
+espécie ou de um povo, o carimbo **Sem ilustração** nos registros sem imagem e os links nas notas.
+Use **Editar** para alterar a ficha na própria mesa e **Salvar alterações** para voltar à leitura.
+
+Com uma busca ativa, abra uma aba distante na gaveta. Use **Guardar ficha** ou Esc e confira que a
+busca, a rolagem e o foco voltam à posição de origem. Em janela estreita, a identificação aparece
+acima das notas. Com movimento reduzido, a abertura e o retorno acontecem imediatamente.
+Abra o endereço da ficha com `?record=` em outra aba para entrar diretamente na leitura.
+
+Na mapoteca, **Nova entidade** abre uma ficha em branco sobre a mesa. A aba acompanha o nome
+enquanto ele é digitado. Na metade de identificação ficam imagem, apelidos, etiquetas, status,
+tipo, classificação, origem e associações. Na outra metade ficam as anotações de campo,
+estrutura social, costumes, relações e referências cruzadas. **Cancelar** ou Esc fecha a ficha
+e pede confirmação se houver alterações. **Ctrl+S** envia o formulário.
 
 ## Criar e editar
 
@@ -27,6 +80,23 @@ longos rolam dentro dele. **Criar registro** fica no rodapé do álbum, salva o 
 abre sua ficha na mesma mesa e no mesmo formato de álbum. Na leitura, os campos longos também
 rolam dentro do livro, com **Editar** no rodapé. A edição abre o mesmo formulário do álbum
 com os dados preenchidos e **Salvar alterações** no rodapé. Acesse **Personagens** para voltar ao catálogo.
+
+Ao criar ou editar uma organização, o formulário aparece ao lado da caixa-arquivo e do dossiê na
+mesa 3D. Em telas estreitas, a prévia fica acima do formulário. Só os campos rolam. A prévia e os
+botões de ação ficam visíveis. O **Nome** atualiza a etiqueta da
+caixa conforme você digita. Use **Selo ou símbolo** para escolher a imagem opcional do dossiê e
+do catálogo. Na edição, a prévia começa com o nome e o selo salvos. **Criar registro** e
+**Salvar alterações** abrem a ficha institucional depois de salvar.
+
+Na criação e na edição de evidências, a parede com lanterna mostra a polaroide, a folha de
+relatório e a nota de propriedades. A polaroide acompanha o **Nome** e a imagem escolhida.
+A parede fica ao lado do formulário ou acima dele em telas estreitas. Só os campos rolam,
+com os alfinetes e os botões de ação sempre à vista.
+
+Na criação e na edição de objetos, a bancada mostra a prancha com a imagem, o paquímetro,
+a lupa, a nota de identificação e a folha de relatório. O nome, a imagem, o tipo e as dimensões
+acompanham o formulário. Arraste o paquímetro sobre a prancha para conferir a leitura.
+Só os campos rolam, com a bancada e os botões de ação à vista.
 
 No celular, os campos da **Ficha** aparecem um abaixo do outro. Em telas maiores, os campos
 curtos ocupam duas colunas e as datas e listas de referências ocupam a linha inteira.

@@ -2,11 +2,15 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { ArrowRight, ChevronLeft, ChevronRight, FolderTree, Search, SlidersHorizontal } from 'lucide-react'
 import { hand, typewriter } from '@/components/codex-notebook/notebook-fonts'
 import { NotebookDeskStage } from '@/components/codex-notebook/notebook-desk-background'
 import { CutoutTitle } from '@/components/codex-notebook/scraps'
+import { CategoryControls } from './category-controls'
+import { SpeciesCatalog, type DrawerPosition } from './species-catalog'
+import { VisualCatalog } from './visual-catalog'
+import { OrganizationArchiveCatalog } from './organization-archive-catalog'
 import { EntityCard } from '@/components/entities/entity-card'
 import type { Entity } from '@/domain/entities/entity'
 import type { EntityTypeDefinition } from '@/domain/entities/entityType'
@@ -90,6 +94,8 @@ export function EntityCatalog({
   createButton,
   breadcrumbs,
   album = false,
+  interactive = false,
+  activeId, sheet, editing, creating, standalone,
 }: {
   entities: Entity[]
   relatedEntities: Entity[]
@@ -98,11 +104,42 @@ export function EntityCatalog({
   breadcrumbs?: ReactNode
   /** Configurações do Codex: personagens no álbum de retratos (opcional). */
   album?: boolean
+  /**
+   * Configurações do Codex: catálogo interativo (opcional) de organizações, evidências, objetos e
+   * espécies. Desligado, vale o catálogo padrão em grade.
+   */
+  interactive?: boolean
+  activeId?: string
+  sheet?: ReactNode
+  editing?: boolean
+  creating?: boolean
+  standalone?: boolean
 }) {
   const modes = modesFor(entityType.id)
   const [mode, setMode] = useState<CatalogMode>(() => initialMode(entityType.id))
   const [query, setQuery] = useState('')
   const [turn, setTurn] = useState(FIRST_SPREAD)
+  const [drawerPosition, setDrawerPosition] = useState<DrawerPosition>()
+  useEffect(() => {
+    if (!interactive || entityType.id !== 'species') return
+    const frame = requestAnimationFrame(() => {
+      try {
+        const saved = sessionStorage.getItem('species-mapoteca-return')
+        if (!saved) return
+        const { query, mode, position } = JSON.parse(saved)
+        if (typeof query === 'string') setQuery(query)
+        if (mode === 'recordKind' || mode === 'name') setMode(mode)
+        if (!creating && !activeId && sessionStorage.getItem('species-new-origin')) {
+          sessionStorage.removeItem('species-new-origin')
+          document.querySelector<HTMLElement>('a[href="/species/new"]')?.focus({ preventScroll: true })
+        }
+        if (typeof position?.selectedId === 'string' && Number.isFinite(position.scrollLeft)) setDrawerPosition(position)
+      } catch {
+        // The catalog remains usable when session storage is unavailable.
+      }
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [interactive, entityType.id, creating, activeId])
   const titleById = useMemo(() => new Map(relatedEntities.map((entity) => [entity.id, entity.title])), [relatedEntities])
   const normalizedQuery = tagKey(query)
   const filtered = useMemo(
@@ -112,40 +149,42 @@ export function EntityCatalog({
     [entities, normalizedQuery],
   )
 
+  const speciesDrawer = interactive && entityType.id === 'species'
+  const catalogEntities = speciesDrawer ? entities : filtered
   const groups = useMemo(() => {
     if (mode === 'organization') {
-      return groupedByLabel(filtered, (entity) => {
+      return groupedByLabel(catalogEntities, (entity) => {
         const id = referenceId(entity.properties.affiliation)
         return (id && titleById.get(id)) || 'Sem organização'
       })
     }
     if (mode === 'location') {
-      return groupedByLabel(filtered, (entity) => {
+      return groupedByLabel(catalogEntities, (entity) => {
         const id = referenceId(entity.properties.currentLocation)
         return (id && titleById.get(id)) || 'Local não informado'
       })
     }
     if (mode === 'nature') {
-      const ordered = groupedByLabel(filtered, (entity) => String(entity.properties.creatureKind || 'Não classificada'))
+      const ordered = groupedByLabel(catalogEntities, (entity) => String(entity.properties.creatureKind || 'Não classificada'))
       const rank = new Map([['Monstro', 0], ['Animal', 1], ['Não classificada', 2]])
       return ordered.sort((a, b) => (rank.get(a.label) ?? 10) - (rank.get(b.label) ?? 10) || collator.compare(a.label, b.label))
     }
     if (mode === 'recordKind') {
-      const ordered = groupedByLabel(filtered, (entity) => String(entity.properties.recordKind || 'Não classificado'))
+      const ordered = groupedByLabel(catalogEntities, (entity) => String(entity.properties.recordKind || 'Não classificado'))
       const rank = new Map([['Espécie', 0], ['Povo / Cultura', 1], ['Não classificado', 2]])
       return ordered.sort((a, b) => (rank.get(a.label) ?? 10) - (rank.get(b.label) ?? 10) || collator.compare(a.label, b.label))
     }
     if (mode === 'discipline') {
-      const ordered = groupedByLabel(filtered, (entity) => String(entity.properties.discipline || 'Não classificado'))
+      const ordered = groupedByLabel(catalogEntities, (entity) => String(entity.properties.discipline || 'Não classificado'))
       const rank = new Map([['Natureza', 0], ['Medicina', 1], ['Não classificado', 2]])
       return ordered.sort((a, b) => (rank.get(a.label) ?? 10) - (rank.get(b.label) ?? 10) || collator.compare(a.label, b.label))
     }
-    if (mode === 'subtype') return groupedByLabel(filtered, (entity) => String(entity.properties.scienceSubtype || 'Não classificado'))
-    return alphabeticGroups(filtered)
-  }, [filtered, mode, titleById])
+    if (mode === 'subtype') return groupedByLabel(catalogEntities, (entity) => String(entity.properties.scienceSubtype || 'Não classificado'))
+    return alphabeticGroups(catalogEntities)
+  }, [catalogEntities, mode, titleById])
 
   function search(value: string) {
-    if (tagKey(value) !== normalizedQuery) setTurn(FIRST_SPREAD)
+    if (!speciesDrawer && tagKey(value) !== normalizedQuery) setTurn(FIRST_SPREAD)
     setQuery(value)
   }
 
@@ -165,6 +204,40 @@ export function EntityCatalog({
       </div>}
     </div>
 
+  // Catálogo interativo: busca, criação e ordem nos controles da categoria.
+  const interactiveToolbar = <>
+    {!activeId && !creating && <CategoryControls category={entityType} query={query} onQuery={search} onCreate={speciesDrawer ? () => {
+      try {
+        const scrollLeft = document.querySelector('[data-species-drawer]')?.scrollLeft ?? 0
+        sessionStorage.setItem('species-mapoteca-return', JSON.stringify({
+          query, mode, position: { selectedId: drawerPosition?.selectedId ?? '', scrollLeft },
+        }))
+        sessionStorage.setItem('species-new-origin', '1')
+      } catch {
+        // Creation can continue without browser storage.
+      }
+    } : undefined} />}
+      {modes.length > 1 && <div className={styles.modes} aria-label="Organizar catálogo">
+        <span><SlidersHorizontal />{speciesDrawer ? 'Ordem das abas' : 'Organizar'}</span>
+        {modes.map((option) => <button key={option.id} type="button" onClick={() => {
+          if (mode !== option.id) setTurn(FIRST_SPREAD)
+          setMode(option.id)
+        }} aria-pressed={mode === option.id} data-active={mode === option.id}>{speciesDrawer ? (option.id === 'name' ? 'Por nome' : 'Por tipo') : option.label}</button>)}
+      </div>}
+    </>
+
+  if (speciesDrawer) return <SpeciesCatalog groups={groups} title={entityType.pluralLabel}
+    toolbar={interactiveToolbar} breadcrumbs={breadcrumbs} position={drawerPosition} activeId={activeId} sheet={sheet} editing={editing} creating={creating} standalone={standalone}
+    matchIds={normalizedQuery ? new Set(filtered.map(entity => entity.id)) : undefined}
+    onOpen={(position) => {
+      setDrawerPosition(position)
+      try {
+        sessionStorage.setItem('species-mapoteca-return', JSON.stringify({ query, mode, position }))
+      } catch {
+        // Navigation remains available without session storage.
+      }
+    }} />
+
   if (album && entityType.id === 'character') return <div className={cn(styles.albumWorkspace, hand.variable, typewriter.variable)}>
     <div className={styles.albumBreadcrumbs}>{breadcrumbs}</div>
     <NotebookDeskStage className={styles.albumDesk} backgroundClass={styles.albumBackground} overlayClass={styles.albumOverlay}>
@@ -179,6 +252,15 @@ export function EntityCatalog({
         </ul> : <p>Nenhum personagem criado.</p>}
       </nav>
     </NotebookDeskStage>
+  </div>
+
+  if (interactive && (entityType.id === 'evidence' || entityType.id === 'artifact')) return <VisualCatalog kind={entityType.id} breadcrumbs={breadcrumbs}
+    entries={groups.flatMap(group => group.items)} total={entities.length} title={entityType.pluralLabel}
+    toolbar={interactiveToolbar} searchKey={normalizedQuery} />
+
+  if (interactive && entityType.id === 'organization') return <div className={styles.albumWorkspace}>
+    <OrganizationArchiveCatalog breadcrumbs={breadcrumbs} entries={groups.flatMap(group => group.items)} total={entities.length}
+      title={entityType.pluralLabel} icon={entityType.icon} toolbar={interactiveToolbar} searchKey={normalizedQuery} />
   </div>
 
   return <div className={styles.catalog}>

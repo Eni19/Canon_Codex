@@ -1,0 +1,66 @@
+.shell {
+  --archive-room: #1b1d1c;
+  overflow: hidden;
+  background: var(--archive-room);
+}
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(24rem, 40%);
+  grid-template-rows: minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  background: var(--archive-room);
+}
+.preview {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+.scene { position: absolute; inset: 0; }
+.title {
+  position: absolute;
+  z-index: 6;
+  inset: .75rem auto auto 1rem;
+  max-width: calc(100% - 2rem);
+  overflow-wrap: anywhere;
+}
+.unavailable {
+  position: absolute;
+  inset: 50% 0 auto;
+  display: grid;
+  justify-items: center;
+  gap: .5rem;
+  text-align: center;
+}
+.dossier.dossier {
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--nb-paper-aged);
+  border-radius: 0;
+  background: var(--nb-paper);
+  box-shadow: none;
+}
+.form {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: clamp(1rem, 3cqi, 2rem);
+}
+.footer {
+  padding: .65rem clamp(1rem, 3cqi, 2rem);
+  border-top: 1px solid var(--nb-paper-aged);
+  background: var(--nb-paper-shade);
+}
+@container (max-width: 52rem) {
+  .desk {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: clamp(7rem, 30dvh, 16rem) minmax(0, 1fr);
+  }
+  .dossier.dossier { border-left: 0; }
+}
+.evidence.evidence { --archive-room: #14110e; }
+.object.object { --archive-room: #2a2d2f; }

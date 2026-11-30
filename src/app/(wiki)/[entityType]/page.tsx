@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Plus } from 'lucide-react'
+import { EntityReadScreen } from '@/components/entities/entity-read-screen'
+import { EntityEditScreen } from '@/components/entities/entity-edit-screen'
 import { Breadcrumbs } from '@/components/wiki/breadcrumbs'
 import { EntityCatalog } from '@/components/entities/entity-catalog'
 import { EntityTypeIcon } from '@/components/entities/entity-type-icon'
@@ -8,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import { PageContainer } from '@/components/wiki/page-container'
 import { getWorldRepository } from '@/repositories'
 import { getCurrentWorld } from '@/services/worlds/getCurrentWorld'
-import { usesCharacterAlbum } from '@/domain/worlds/worldPreferences'
+import { usesCharacterAlbum, usesInteractiveCatalog } from '@/domain/worlds/worldPreferences'
 
 export default async function EntityTypeListingPage(props: PageProps<'/[entityType]'>) {
   const { entityType: entityTypeId } = await props.params
@@ -25,6 +27,7 @@ export default async function EntityTypeListingPage(props: PageProps<'/[entityTy
       ])).flat()
     : []
   const album = usesCharacterAlbum(world.preferences, entityType.id)
+  const interactive = usesInteractiveCatalog(world.preferences, entityType.id)
   const createButton = (
     <Button asChild size="sm" className="rounded-sm">
       <Link href={`/${entityType.id}/new`}>
@@ -38,6 +41,19 @@ export default async function EntityTypeListingPage(props: PageProps<'/[entityTy
 
   if (album) return <EntityCatalog album entities={entities} relatedEntities={relatedEntities}
     entityType={entityType} createButton={createButton} breadcrumbs={breadcrumbs} />
+
+  // Catálogo interativo (opcional, nas configurações): a ficha de espécie abre sobre a mapoteca.
+  if (interactive) {
+    const { record, mode } = entityType.id === 'species' ? await props.searchParams : {}
+    const selected = typeof record === 'string' ? entities.find(entity => entity.id === record) : undefined
+    if (record !== undefined && !selected) notFound()
+    const editing = mode === 'edit'
+    const sheet = selected && (editing
+      ? <EntityEditScreen key={selected.id} entityId={selected.id} speciesSheet />
+      : <EntityReadScreen entityId={selected.id} speciesSheet />)
+    return <EntityCatalog interactive entities={entities} relatedEntities={relatedEntities}
+      entityType={entityType} breadcrumbs={breadcrumbs} activeId={selected?.id} sheet={sheet} editing={editing} />
+  }
 
   return (
     <PageContainer className="max-w-6xl">

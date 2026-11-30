@@ -41,6 +41,13 @@ Versão opcional das páginas de Personagens: catálogo, criação, leitura e ed
 _Evitar_: modo novo, versão do caderno.
 _No código_: `characterAlbum`, `usesCharacterAlbum`.
 
+**Catálogo interativo**:
+Versão opcional do catálogo, da criação e da edição de Organizações (caixas-arquivo), Evidências
+(parede), Objetos (bancada) e Espécies / Povos (mapoteca com ficha de campo). Desligada, valem o
+catálogo em grade e o formulário padrão. Independe da escolha entre página interativa e prática.
+_Evitar_: catálogo 3D, modo imersivo.
+_No código_: `interactiveCatalogs`, `usesInteractiveCatalog`.
+
 **Mundo ativo**:
 Mundo aberto no momento, em que todas as leituras e gravações acontecem.
 _Evitar_: mundo atual da sessão, mundo selecionado no servidor.

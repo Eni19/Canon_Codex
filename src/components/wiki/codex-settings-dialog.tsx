@@ -10,7 +10,7 @@ import { getCardDisplay, readCardTextureSetting, writeCardTextureSetting, type C
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
 import type { EntityTypeDefinition } from '@/domain/entities/entityType'
-import { CHARACTER_ALBUM_GUIDE, CONTENT_GUIDE, INTERACTIVE_INTERFACES, TOOL_GUIDE, TOOL_IDS, moveInOrder, orderByPreference, type ToolId, type WorldPreferences } from '@/domain/worlds/worldPreferences'
+import { CHARACTER_ALBUM_GUIDE, CONTENT_GUIDE, INTERACTIVE_CATALOGS, INTERACTIVE_INTERFACES, TOOL_GUIDE, TOOL_IDS, moveInOrder, orderByPreference, type ToolId, type WorldPreferences } from '@/domain/worlds/worldPreferences'
 
 const TOOL_ICONS: Record<ToolId, ReactNode> = {
   calendar: <CalendarDays className="size-4" />,
@@ -78,7 +78,7 @@ export function CodexSettingsDialog({ open, onOpenChange, worldId, entityTypes, 
       else { setDraft(saved); toast.error(result.error) }
     })
   }
-  const toggle = <K extends 'hiddenEntityTypes' | 'hiddenTools' | 'plainInterfaces'>(key: K, id: WorldPreferences[K][number], on: boolean) => {
+  const toggle = <K extends 'hiddenEntityTypes' | 'hiddenTools' | 'plainInterfaces' | 'interactiveCatalogs'>(key: K, id: WorldPreferences[K][number], on: boolean) => {
     const current = draft[key] as string[]
     save({ ...draft, [key]: on ? [...current, id] : current.filter((item) => item !== id) })
   }
@@ -94,6 +94,18 @@ export function CodexSettingsDialog({ open, onOpenChange, worldId, entityTypes, 
   const [over, setOver] = useState<string | null>(null)
   const interactiveTypes = entityTypes.filter((type) => type.id in INTERACTIVE_INTERFACES)
   const characterType = entityTypes.find((type) => type.id === 'character')
+  /** Tipos só com catálogo interativo opcional, sem página interativa (como Espécies / Povos). */
+  const catalogOnlyTypes = entityTypes.filter((type) => type.id in INTERACTIVE_CATALOGS && !(type.id in INTERACTIVE_INTERFACES))
+  /** Escolha entre o catálogo e a edição padrão e os interativos (opcionais) de um tipo. */
+  const catalogChoice = (type: EntityTypeDefinition) => {
+    const guide = INTERACTIVE_CATALOGS[type.id]
+    if (!guide) return null
+    const interactive = (draft.interactiveCatalogs ?? []).includes(type.id)
+    return <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label={`Catálogo e edição de ${type.pluralLabel}`}>
+      <Choice selected={!interactive} icon={<LayoutList className="size-4" />} title="Padrão" text={guide.standard} onSelect={() => interactive && toggle('interactiveCatalogs', type.id, false)} />
+      <Choice selected={interactive} icon={<Sparkles className="size-4" />} title="Interativa (opcional)" text={guide.interactive} onSelect={() => !interactive && toggle('interactiveCatalogs', type.id, true)} />
+    </div>
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -174,13 +186,22 @@ export function CodexSettingsDialog({ open, onOpenChange, worldId, entityTypes, 
                 return (
                   <div key={type.id} className="rounded-lg border border-border p-4">
                     <div className="mb-3 flex items-center gap-2 font-medium"><EntityTypeIcon name={type.icon} className="size-4 text-primary" />{type.pluralLabel}</div>
+                    {type.id in INTERACTIVE_CATALOGS && <p className="mb-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">Página do registro</p>}
                     <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label={`Interface de ${type.pluralLabel}`}>
                       <Choice selected={!plain} icon={<Sparkles className="size-4" />} title="Interativa" text={guide.interactive} onSelect={() => plain && toggle('plainInterfaces', type.id, false)} />
                       <Choice selected={plain} icon={<LayoutList className="size-4" />} title="Prática" text={guide.plain} onSelect={() => !plain && toggle('plainInterfaces', type.id, true)} />
                     </div>
+                    {type.id in INTERACTIVE_CATALOGS && <>
+                      <p className="mt-4 mb-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">Catálogo, criação e edição</p>
+                      {catalogChoice(type)}
+                    </>}
                   </div>
                 )
               })}
+              {catalogOnlyTypes.map((type) => <div key={type.id} className="rounded-lg border border-border p-4">
+                <div className="mb-3 flex items-center gap-2 font-medium"><EntityTypeIcon name={type.icon} className="size-4 text-primary" />{type.pluralLabel}</div>
+                {catalogChoice(type)}
+              </div>)}
               {characterType && <div className="rounded-lg border border-border p-4">
                 <div className="mb-3 flex items-center gap-2 font-medium"><EntityTypeIcon name={characterType.icon} className="size-4 text-primary" />{characterType.pluralLabel}</div>
                 <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label={`Interface de ${characterType.pluralLabel}`}>

@@ -10,6 +10,7 @@ import { bringToFront, readSurfaceLayout, serializeSurfaceLayout, type SurfaceLa
 import { ARCHIVE_SIZE, BOX_HOME, LEDGER_PER_PAGE, clampToArchive, defaultArchiveLayout, isInBox, ledgerPages, ledgerSpreadOf, readBoxPosition, spreadPositions, type ArchiveItemKind, type BoxAt } from '@/domain/organizations/archiveBox'
 import { assetVariantUrl } from '@/lib/assetUrl'
 import { paintAccordion, paintCharter, paintDossier, paintEnvelope, paintLedgerPage, paintLidInside, paintLidTop, type LedgerEntry } from './archive-textures'
+import { webglAvailable } from './webgl-available'
 import { LedgerPanel, type LedgerMember } from './ledger-panel'
 import type { ArchivePiece } from './org-archive-scene'
 import styles from './org-archive.module.css'
@@ -66,15 +67,6 @@ function loadImage(src: string) {
     image.onerror = () => resolve(null)
     image.src = src
   })
-}
-
-function webglAvailable() {
-  try {
-    const element = document.createElement('canvas')
-    return Boolean(element.getContext('webgl2') ?? element.getContext('webgl'))
-  } catch {
-    return false
-  }
 }
 
 type Texture = ReturnType<typeof paintLidTop>

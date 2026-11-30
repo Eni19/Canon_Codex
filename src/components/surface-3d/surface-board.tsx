@@ -62,6 +62,8 @@ export interface SurfaceBoardProps {
   instantIds?: ReadonlySet<string>
   /** Distância da vista inicial em relação à que preenche a tela (1,2 = 20% mais longe, com a borda da superfície à vista). */
   fitScale?: number
+  contain?: boolean
+  fixedView?: boolean
   children?: ReactNode
 }
 
@@ -74,9 +76,9 @@ const DRAG_THRESHOLD = 5
 /** Quanto a câmera pode aproximar, em relação ao enquadramento da superfície inteira. */
 const MIN_ZOOM = 0.38
 
-export function SurfaceCanvas({ background, children }: { background: string; children: ReactNode }) {
+export function SurfaceCanvas({ background, children, frameloop }: { background: string; children: ReactNode; frameloop?: 'demand' }) {
   return (
-    <Canvas shadows dpr={[1, 2]} camera={{ fov: FOV, near: 0.05, far: 40, position: [0, 0, 6] }} gl={{ antialias: true }}>
+    <Canvas shadows frameloop={frameloop} dpr={[1, 2]} camera={{ fov: FOV, near: 0.05, far: 40, position: [0, 0, 6] }} gl={{ antialias: true }}>
       <color attach="background" args={[background]}/>
       {children}
     </Canvas>
@@ -107,7 +109,7 @@ export function useSurface() {
   return value
 }
 
-export function SurfaceBoard({ surface, pieces, layout, focusId, reduced, clamp, onDrop, onSelect, onBackground, onShown, onCursor, surfaceMaterial, renderPiece, renderAttachment, focusFill = 0.7, restZ, liftZ = LIFT_Z, raisedIds, instantIds, fitScale = 1, children }: SurfaceBoardProps) {
+export function SurfaceBoard({ surface, pieces, layout, focusId, reduced, clamp, onDrop, onSelect, onBackground, onShown, onCursor, surfaceMaterial, renderPiece, renderAttachment, focusFill = 0.7, restZ, liftZ = LIFT_Z, raisedIds, instantIds, fitScale = 1, contain = false, fixedView = false, children }: SurfaceBoardProps) {
   const { camera, gl, size } = useThree()
   // Posições vivas: as peças correm atrás delas a cada quadro, o que dá peso ao papel.
   const live = useRef(new Map<string, Live>())
@@ -134,7 +136,7 @@ export function SurfaceBoard({ surface, pieces, layout, focusId, reduced, clamp,
   const tan = Math.tan((FOV * Math.PI) / 360)
   const aspect = size.width / Math.max(1, size.height)
   /** Distância em que a superfície preenche a tela (o que sobra nas laterais se vê movendo a vista). */
-  const fitDistance = Math.min(surface.height / 2 / tan, surface.width / 2 / (tan * aspect)) * 0.98 * fitScale
+  const fitDistance = (contain ? Math.max : Math.min)(surface.height / 2 / tan, surface.width / 2 / (tan * aspect)) * 0.98 * fitScale
 
   const ray = useMemo(() => new Raycaster(), [])
   const plane = useMemo(() => new Plane(new Vector3(0, 0, 1), 0), [])
@@ -190,7 +192,7 @@ export function SurfaceBoard({ surface, pieces, layout, focusId, reduced, clamp,
       }
     }
     const wheel = (event: WheelEvent) => {
-      if (focusId) return
+      if (focusId || fixedView) return
       event.preventDefault()
       view.current.zoom = Math.min(1, Math.max(0, view.current.zoom - event.deltaY * 0.0012))
     }
@@ -216,7 +218,7 @@ export function SurfaceBoard({ surface, pieces, layout, focusId, reduced, clamp,
   }
   const register = (id: string, group: Group | null) => { if (group) groups.current.set(id, group); else groups.current.delete(id) }
   const startPan = (event: ThreeEvent<PointerEvent>) => {
-    if (event.button !== 0) return
+    if (event.button !== 0 || fixedView) return
     gesture.current = { kind: 'pan', pointerId: event.pointerId, start: new Vector2(event.clientX, event.clientY), panStart: view.current.pan.clone(), moved: false }
   }
 
@@ -252,7 +254,7 @@ export function SurfaceBoard({ surface, pieces, layout, focusId, reduced, clamp,
       desiredTarget.set(at.x, at.y, 0)
     }
     // Paralaxe leve: a câmera desliza com o mouse e continua olhando para o mesmo ponto.
-    if (!reduced && !focus) v.parallax.lerp(pointer.current, 1 - Math.exp(-delta * 3))
+    if (!reduced && !focus && !fixedView) v.parallax.lerp(pointer.current, 1 - Math.exp(-delta * 3))
     else v.parallax.multiplyScalar(0.9)
     const sway = distance * 0.05
     lookAt.current.lerp(desiredTarget, ease)

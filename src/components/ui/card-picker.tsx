@@ -1,10 +1,12 @@
 'use client'
 import Image from 'next/image'
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Check, ChevronsUpDown, Plus, Search, X } from 'lucide-react'
 import { assetVariantUrl } from '@/lib/assetUrl'
 import { cn } from '@/lib/utils'
+
+export const CardPickerPaperClass = createContext<string | undefined>(undefined)
 
 export interface CardPickerItem {
   id: string
@@ -38,6 +40,7 @@ const UNAVAILABLE = 'Registro indisponível'
  * through `onSelect` and the modal stays open until the user presses "Concluir".
  */
 export function CardPicker({ items, selectedIds, multiple = false, title, searchPlaceholder = 'Buscar por nome', emptyMessage = 'Nada encontrado.', selectedLabel = 'Selecionado', fallbackIcon, onSelect, onClose }: CardPickerBaseProps & { selectedIds: string[]; multiple?: boolean; onSelect: (id: string) => void; onClose: () => void }) {
+  const paperClass = useContext(CardPickerPaperClass)
   const [query, setQuery] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
   useEffect(() => { const timer = window.setTimeout(() => inputRef.current?.focus(), 60); return () => window.clearTimeout(timer) }, [])
@@ -56,7 +59,7 @@ export function CardPicker({ items, selectedIds, multiple = false, title, search
         const last = focusable[focusable.length - 1]
         if (event.shiftKey && event.target === first) { event.preventDefault(); last?.focus() }
         else if (!event.shiftKey && event.target === last) { event.preventDefault(); first?.focus() }
-      }} className="flex max-h-[calc(100dvh-2rem)] w-full max-w-5xl flex-col border border-primary/40 bg-popover text-popover-foreground shadow-2xl">
+      }} className={cn("flex max-h-[calc(100dvh-2rem)] w-full max-w-5xl flex-col border border-primary/40 bg-popover text-popover-foreground shadow-2xl", paperClass)}>
         <header className="flex items-center gap-3 border-b px-4 py-3">
           <span className="hidden text-[.65rem] font-extrabold tracking-[.16em] whitespace-nowrap text-primary uppercase sm:block">{title}</span>
           <label className="flex h-10 flex-1 items-center gap-2 border bg-card px-3"><Search className="size-4 text-muted-foreground" /><input ref={inputRef} value={query} onChange={(event) => setQuery(event.target.value)} aria-label={searchPlaceholder} placeholder={searchPlaceholder} className="min-w-0 flex-1 bg-transparent text-sm outline-none" /></label>
@@ -118,10 +121,10 @@ export function CardPickerMultiField({ id, name, value, onChange, pickableIds, a
   const offered = useMemo(() => pickableIds ? picker.items.filter((item) => pickableIds.includes(item.id)) : picker.items, [picker.items, pickableIds])
   const toggle = (itemId: string) => onChange(value.includes(itemId) ? value.filter((current) => current !== itemId) : [...value, itemId])
   return (
-    <div id={id} className="rounded-md border border-input bg-background/25 p-2">
+    <div id={id} data-reference-list className="rounded-md border border-input bg-background/25 p-2">
       {name && value.map((itemId) => <input key={itemId} type="hidden" name={name} value={itemId} />)}
       {value.length > 0 ? (
-        <div className="mb-2 flex flex-wrap gap-1.5">
+        <div data-reference-chips className="mb-2 flex flex-wrap gap-1.5">
           {value.map((itemId) => {
             const item = byId.get(itemId)
             return (
@@ -133,7 +136,7 @@ export function CardPickerMultiField({ id, name, value, onChange, pickableIds, a
             )
           })}
         </div>
-      ) : <p className="mb-2 px-1 text-xs text-muted-foreground">{emptyText}</p>}
+      ) : <p data-reference-empty className="mb-2 px-1 text-xs text-muted-foreground">{emptyText}</p>}
       <button type="button" disabled={disabled} onClick={() => setOpen(true)} className="inline-flex items-center gap-1.5 rounded-md border border-dashed px-3 py-1.5 text-xs text-muted-foreground hover:border-primary hover:text-primary disabled:opacity-50"><Plus className="size-3.5" />{addLabel}</button>
       {open && <CardPicker {...picker} items={offered} multiple selectedIds={value} onSelect={toggle} onClose={() => setOpen(false)} />}
     </div>

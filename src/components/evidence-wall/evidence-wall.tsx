@@ -9,6 +9,8 @@ import { bringToFront, defaultLayout, readWallLayout, serializeWallLayout, wallS
 import { assetVariantUrl } from '@/lib/assetUrl'
 import type { WallPiece } from './evidence-wall-scene'
 import { NOTE_COLORS, paginateSheet, paintNote, paintPolaroid, paintSheet, type WallFonts } from './wall-textures'
+import { loadImage } from './wall-image'
+import { webglAvailable } from '@/components/org-archive/webgl-available'
 import styles from './evidence-wall.module.css'
 
 const Scene = dynamic(() => import('./evidence-wall-scene'), { ssr: false })
@@ -29,25 +31,6 @@ export type EvidencePanelKey = 'cover' | `character:${string}` | `page:${string}
 type PieceInfo = WallPiece & { panel: EvidencePanelKey }
 
 const storageKey = (entityId: string) => `canon-codex:evidence-wall:${entityId}`
-
-function loadImage(src: string) {
-  return new Promise<HTMLImageElement | null>((resolve) => {
-    const image = new window.Image()
-    image.decoding = 'async'
-    image.onload = () => resolve(image)
-    image.onerror = () => resolve(null)
-    image.src = src
-  })
-}
-
-function webglAvailable() {
-  try {
-    const canvas = document.createElement('canvas')
-    return Boolean(canvas.getContext('webgl2') ?? canvas.getContext('webgl'))
-  } catch {
-    return false
-  }
-}
 
 /**
  * Parede de evidências em 3D: as peças da evidência pregadas numa parede, com linha vermelha entre

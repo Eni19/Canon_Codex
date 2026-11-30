@@ -3,7 +3,7 @@ import { createEntityAction } from '@/app/actions/entities'
 import { EntityEditor } from '@/components/entities/entity-editor/entity-editor'
 import { getEntityEditorData } from '@/services/entities/getEntityEditorData'
 import { getCurrentWorld } from '@/services/worlds/getCurrentWorld'
-import { usesCharacterAlbum } from '@/domain/worlds/worldPreferences'
+import { usesCharacterAlbum, usesInteractiveCatalog } from '@/domain/worlds/worldPreferences'
 import { CalendarExactDateSchema, exactDateToOrdinal, type CalendarExactDate } from '@/domain/worlds/calendar-exact-date'
 
 export default async function NewEntityPage(props: PageProps<'/[entityType]/new'>) {
@@ -25,8 +25,13 @@ export default async function NewEntityPage(props: PageProps<'/[entityType]/new'
   }
 
   const data = await getEntityEditorData(world, entityType, null)
-  return (
+  // Catálogo interativo (opcional): a nova espécie nasce sobre a mapoteca, e o editor mostra a prévia 3D.
+  const interactive = usesInteractiveCatalog(world.preferences, entityType.id)
+  const speciesDesk = interactive && entityTypeId === 'species'
+  const editor = (
     <EntityEditor
+      embedded={speciesDesk}
+      interactive={interactive}
       mode="create"
       entityType={entityType}
       worldName={world.name}
@@ -41,4 +46,7 @@ export default async function NewEntityPage(props: PageProps<'/[entityType]/new'
       album={usesCharacterAlbum(world.preferences, entityType.id)}
     />
   )
+  if (!speciesDesk) return editor
+  const { SpeciesDesk } = await import('@/components/entities/species-desk')
+  return <SpeciesDesk>{editor}</SpeciesDesk>
 }

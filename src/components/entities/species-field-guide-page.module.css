@@ -1,0 +1,33 @@
+.entry, .reading { display: grid; gap: 1rem; }
+.aliases { color: var(--nb-ink-soft); font-style: italic; }
+.imageArea {
+  position: relative;
+  height: clamp(8rem, 25dvh, 16rem);
+  border: 1px solid var(--border);
+  background: var(--nb-card);
+}
+.image { object-fit: contain; padding: .65rem; }
+.noImage { display: grid; height: 100%; place-content: center; justify-items: center; gap: .5rem; color: var(--nb-ink-soft); }
+.reading > section + section { border-top: 1px solid var(--border); padding-top: .85rem; }
+.reading h2, .entry h2 { margin-bottom: .45rem; }
+.reading :global(.tiptap-content h1), .reading :global(.tiptap-content h2) { background: transparent; color: var(--foreground); }
+.prose { white-space: pre-wrap; line-height: 1.55; }
+.tags { display: flex; gap: .35rem; flex-wrap: wrap; }
+.tags li { border: 1px solid var(--border); padding: .2rem .45rem; font-size: .75rem; }
+
+.stamp {
+  padding: .35rem .6rem;
+  border: 2px double currentColor;
+  border-radius: .2rem;
+  transform: rotate(-6deg);
+  font: .75rem var(--font-type);
+  text-transform: uppercase;
+}
+
+.emptyNotes { color: var(--nb-ink-soft); }
+.emptyNotes a { text-decoration: underline; text-underline-offset: .2em; }
+
+.recordName {
+  font: 600 clamp(1.5rem, 3vw, 2.3rem) var(--font-serif);
+  overflow-wrap: anywhere;
+}

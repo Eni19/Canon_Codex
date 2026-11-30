@@ -17,6 +17,7 @@ export interface EvidenceWallSceneProps {
   strings: Array<[string, string]>
   focusId: string | null
   reduced: boolean
+  catalog?: boolean
   /** Peça solta depois de arrastada, já dentro da parede. */
   onDrop: (id: string, x: number, y: number) => void
   onSelect: (id: string) => void
@@ -50,7 +51,7 @@ type Gesture =
   | { kind: 'piece'; id: string; pointerId: number; start: Vector2; offset: Vector2; moved: boolean; lastX: number; lastT: number }
   | { kind: 'pan'; pointerId: number; start: Vector2; panStart: Vector2; moved: boolean }
 
-function WallScene({ pieces, layout, strings, focusId, reduced, onDrop, onSelect, onBackground, onShown, onCursor }: EvidenceWallSceneProps) {
+function WallScene({ pieces, layout: savedLayout, strings, focusId, reduced, catalog = false, onDrop, onSelect, onBackground, onShown, onCursor }: EvidenceWallSceneProps) {
   const { camera, gl, size } = useThree()
   const wallTexture = useMemo(() => paintWall(), [])
   const gobo = useMemo(() => paintLeafGobo(), [])
@@ -68,8 +69,34 @@ function WallScene({ pieces, layout, strings, focusId, reduced, onDrop, onSelect
   const flashTarget = useMemo(() => new Object3D(), [])
   const keyTarget = useMemo(() => new Object3D(), [])
 
+  const perspective = camera as PerspectiveCamera
+  const tan = Math.tan((FOV * Math.PI) / 360)
+  const aspect = size.width / Math.max(1, size.height)
+  /** Distância em que a parede preenche a tela (o que sobra nas laterais se vê movendo a parede). */
+  const fitDistance = Math.min(WALL.height / 2 / tan, WALL.width / 2 / (tan * aspect)) * 0.98
+
+  const visibleWidth = 2 * fitDistance * tan * aspect
+  const columns = visibleWidth >= 3.1 ? 4 : 2
+  const visibleHeight = 2 * fitDistance * tan
+  const rows = Math.ceil(pieces.length / columns)
+  const cardScale = catalog ? Math.min(1, visibleWidth / (columns * .8), visibleHeight / Math.max(1, rows)) : 1
+  const layout = useMemo<WallLayout>(() => {
+    if (!catalog) return savedLayout
+    return Object.fromEntries(pieces.map((piece, index) => {
+      const row = Math.floor(index / columns)
+      const count = Math.min(columns, pieces.length - row * columns)
+      return [piece.id, {
+        x: (index % columns - (count - 1) / 2) * .78 * cardScale,
+        y: ((rows - 1) / 2 - row) * .94 * cardScale,
+        rotation: 0,
+        order: index,
+      }]
+    }))
+  }, [catalog, savedLayout, pieces, columns, rows, cardScale])
+
   // Cada peça nova (ou a arrumação redefinida) passa a mirar a posição da arrumação.
   useEffect(() => {
+    for (const id of live.current.keys()) if (!layout[id]) live.current.delete(id)
     for (const piece of pieces) {
       const p = layout[piece.id]
       if (!p) continue
@@ -78,12 +105,6 @@ function WallScene({ pieces, layout, strings, focusId, reduced, onDrop, onSelect
       else live.current.set(piece.id, { x: p.x, y: p.y, z: BASE_Z, rotation: p.rotation, tiltX: 0, tiltY: 0, vx: 0 })
     }
   }, [layout, pieces])
-
-  const perspective = camera as PerspectiveCamera
-  const tan = Math.tan((FOV * Math.PI) / 360)
-  const aspect = size.width / Math.max(1, size.height)
-  /** Distância em que a parede preenche a tela (o que sobra nas laterais se vê movendo a parede). */
-  const fitDistance = Math.min(WALL.height / 2 / tan, WALL.width / 2 / (tan * aspect)) * 0.98
 
   const ray = useMemo(() => new Raycaster(), [])
   const plane = useMemo(() => new Plane(new Vector3(0, 0, 1), 0), [])
@@ -107,6 +128,7 @@ function WallScene({ pieces, layout, strings, focusId, reduced, onDrop, onSelect
       if (!g || g.pointerId !== event.pointerId) return
       if (!g.moved && Math.hypot(event.clientX - g.start.x, event.clientY - g.start.y) < DRAG_THRESHOLD) return
       g.moved = true
+      if (catalog) return
       if (g.kind === 'piece') {
         if (dragging !== g.id) setDragging(g.id)
         const hit = onWall(event.clientX, event.clientY)
@@ -134,15 +156,15 @@ function WallScene({ pieces, layout, strings, focusId, reduced, onDrop, onSelect
         setDragging(null)
         const target = live.current.get(g.id)
         if (target) target.vx = 0
-        if (g.moved && target) onDrop(g.id, target.x, target.y)
-        else onSelect(g.id)
+        if (g.moved && target && !catalog) onDrop(g.id, target.x, target.y)
+        else if (!g.moved && event.type === 'pointerup') onSelect(g.id)
       } else {
         setPanning(false)
         if (!g.moved) onBackground()
       }
     }
     const wheel = (event: WheelEvent) => {
-      if (focusId) return
+      if (focusId || catalog) return
       event.preventDefault()
       const v = view.current
       v.zoom = Math.min(1, Math.max(0, v.zoom - event.deltaY * 0.0012))
@@ -168,13 +190,13 @@ function WallScene({ pieces, layout, strings, focusId, reduced, onDrop, onSelect
     gesture.current = { kind: 'piece', id, pointerId: event.pointerId, start: new Vector2(event.clientX, event.clientY), offset: new Vector2(hit.x - target.x, hit.y - target.y), moved: false, lastX: target.x, lastT: event.nativeEvent.timeStamp }
   }
   const startPan = (event: ThreeEvent<PointerEvent>) => {
-    if (event.button !== 0) return
+    if (event.button !== 0 || catalog) return
     gesture.current = { kind: 'pan', pointerId: event.pointerId, start: new Vector2(event.clientX, event.clientY), panStart: view.current.pan.clone(), moved: false }
   }
 
   useEffect(() => {
-    onCursor?.(dragging || panning ? 'grabbing' : hovered && !focusId ? 'grab' : '')
-  }, [dragging, focusId, hovered, onCursor, panning])
+    onCursor?.(dragging || panning ? 'grabbing' : hovered && !focusId ? (catalog ? 'pointer' : 'grab') : '')
+  }, [catalog, dragging, focusId, hovered, onCursor, panning])
 
   const desiredTarget = useMemo(() => new Vector3(), [])
   const lookAt = useRef(new Vector3())
@@ -267,6 +289,7 @@ function WallScene({ pieces, layout, strings, focusId, reduced, onDrop, onSelect
     {pieces.map((piece) => (
       <group
         key={piece.id}
+        scale={cardScale}
         ref={(group) => { if (group) groups.current.set(piece.id, group); else groups.current.delete(piece.id) }}
         position={[layout[piece.id]?.x ?? 0, layout[piece.id]?.y ?? 0, BASE_Z]}
         rotation={[0, 0, layout[piece.id]?.rotation ?? 0]}
