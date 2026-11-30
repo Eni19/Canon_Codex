@@ -161,4 +161,46 @@ export const migrations = [
   WHERE json_type(document, '$.preferences') IS NULL;
   UPDATE worlds SET document = json_set(document, '$.schemaVersion', 27) WHERE json_extract(document, '$.schemaVersion') = 26;
   `,
+  `
+  -- Algumas versões do SQLite serializam o array da migração 4 como string.
+  WITH properties_to_repair AS (
+    SELECT worlds.id, '$.entityTypes[' || item.key || '].properties' AS field_path,
+      json_extract(item.value, '$.properties') AS fields
+    FROM worlds, json_each(worlds.document, '$.entityTypes') AS item
+    WHERE json_extract(item.value, '$.id') = 'artifact'
+      AND json_type(item.value, '$.properties') = 'text'
+      AND CASE WHEN json_valid(json_extract(item.value, '$.properties'))
+        THEN json_type(json_extract(item.value, '$.properties')) END = 'array'
+  )
+  UPDATE worlds SET document = json_set(worlds.document, repair.field_path, json(repair.fields))
+  FROM properties_to_repair AS repair WHERE worlds.id = repair.id;
+
+  CREATE TABLE semantic_indexes (
+    world_id TEXT PRIMARY KEY REFERENCES worlds(id) ON DELETE CASCADE,
+    profile TEXT NOT NULL
+  ) STRICT;
+
+  CREATE TABLE semantic_records (
+    world_id TEXT NOT NULL REFERENCES semantic_indexes(world_id) ON DELETE CASCADE,
+    entity_id TEXT NOT NULL,
+    revision INTEGER NOT NULL CHECK (revision > 0),
+    PRIMARY KEY (world_id, entity_id),
+    FOREIGN KEY (world_id, entity_id) REFERENCES entities(world_id, id) ON DELETE CASCADE
+  ) STRICT;
+
+  CREATE TABLE semantic_chunks (
+    world_id TEXT NOT NULL,
+    entity_id TEXT NOT NULL,
+    position INTEGER NOT NULL CHECK (position >= 0),
+    source TEXT NOT NULL CHECK (source IN ('content', 'sheet', 'identity')),
+    page_id TEXT,
+    label TEXT NOT NULL,
+    text TEXT NOT NULL,
+    vector BLOB NOT NULL CHECK (length(vector) > 0 AND length(vector) % 4 = 0),
+    PRIMARY KEY (world_id, entity_id, position),
+    FOREIGN KEY (world_id, entity_id) REFERENCES semantic_records(world_id, entity_id) ON DELETE CASCADE,
+    CHECK ((source = 'content') = (page_id IS NOT NULL))
+  ) STRICT;
+  CREATE INDEX semantic_chunk_source ON semantic_chunks(world_id, source, entity_id);
+  `,
 ]

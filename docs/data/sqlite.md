@@ -92,4 +92,20 @@ registros convertidos continuam compatíveis com o backup.
 A leitura interna `SqliteWorldRepository.listArticleSources` entrega metadados, conteúdo e revisão
 numérica por mundo ativo, com cursor por UUID e limite por página. A revisão muda com gravações de
 metadados e conteúdo. Isso prepara a indexação incremental descrita no
-[ADR-006](../architecture/ADR-006-sqlite-storage.md). A indexação semântica e o chat são planejados.
+[ADR-006](../architecture/ADR-006-sqlite-storage.md).
+
+## Índice semântico
+
+A sexta migração SQL adiciona `semantic_indexes`, `semantic_records` e `semantic_chunks`.
+Ela também recupera arrays de propriedades do tipo Objeto que a quarta migração pode ter
+gravado como strings, conforme a versão do SQLite.
+O índice é derivado dos registros, ativado por mundo e atualizado conforme seus IDs e revisões.
+Cada trecho tem origem, rótulo, texto, vetor `float32` e, para páginas de conteúdo, o ID da
+página. A consulta filtra registros ativos e revisões atuais. Um novo perfil de modelo ou extração
+reconstrói o índice do mundo. A cascata SQLite remove trechos de registros definitivamente apagados.
+
+O perfil da inferência no navegador invalida os trechos e vetores produzidos pelo ambiente Python
+quando o navegador prepara o índice do mundo. O aplicativo recompõe os dados derivados a partir
+dos registros. O backup inclui os trechos indexados e os vetores. O cache do modelo fica no
+navegador. Consulte o [ADR-013](../architecture/ADR-013-inferencia-semantica-no-navegador.md)
+e a [configuração](../reference/configuration.md#configuração-da-pesquisa-semântica).

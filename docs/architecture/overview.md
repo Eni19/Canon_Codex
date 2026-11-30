@@ -1,7 +1,7 @@
 # Visão de arquitetura
 
-> **Estado:** implementado · **Última verificação:** 27/11/2026, mapa do código contra a árvore de
-> `src/` e contratos em `src/repositories/index.ts`.
+> **Estado:** implementado · **Última verificação:** 28/11/2026, pesquisa em `src/services/search/`
+> e contratos em `src/repositories/index.ts`.
 
 A arquitetura mantém a aplicação e os dados locais. As decisões de produto estão nos [ADRs](.).
 
@@ -36,6 +36,14 @@ itens da lixeira com prazo de 7 dias ([ADR-009](ADR-009-trash-retention.md)). O 
 24 LTS. O banco padrão é `canon-codex.sqlite` dentro de `WIKI_WORKSPACE_DIR` ou, por padrão, de
 `workspace/`. `SQLITE_DATABASE_PATH` seleciona o arquivo diretamente.
 `PERSISTENCE_DRIVER=filesystem` seleciona o driver legado. Veja [SQLite local](../data/sqlite.md).
+
+## Pesquisa semântica
+
+O serviço em `src/services/search/` extrai as fontes de cada registro pendente. Um Web Worker
+no navegador divide as fontes em trechos e gera vetores de trechos e consultas com
+Transformers.js e ONNX Runtime Web em CPU (WebAssembly). O servidor valida a revisão e o
+perfil ao publicar os trechos no SQLite, onde mantém os vetores para o cálculo exato do
+cosseno por origem e tipo de registro. Veja o [ADR-013](ADR-013-inferencia-semantica-no-navegador.md).
 
 ## Caderno do Codex
 
