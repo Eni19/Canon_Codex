@@ -1,6 +1,6 @@
 # ADR-006 · Persistência local em SQLite
 
-> **Estado:** implementado · **Última verificação:** 25/11/2026, driver padrão em `src/repositories/index.ts` e comandos de `scripts/sqlite-storage.ts`.
+> **Estado:** implementado · **Última verificação:** 29/11/2026, driver padrão em `src/repositories/index.ts` e comandos de `scripts/sqlite-storage.ts`.
 
 ## Contexto
 
@@ -27,6 +27,18 @@ A importação do formato anterior usa uma origem somente de leitura e uma etapa
 validação. A ativação do banco depende dos testes de paridade e recuperação. A cópia integral
 do banco é a unidade inicial de backup; exportação de um mundo em formato legado está fora
 do escopo desta etapa.
+
+## Alternativas consideradas
+
+As alternativas não foram registradas quando a decisão foi tomada, em 24/11/2026. Esta lista foi
+reconstruída em 29/11/2026 a partir do [ADR-001](ADR-001-local-first-storage.md) e do código.
+
+| Alternativa | Por que não foi adotada |
+| --- | --- |
+| Manter só o filesystem com compensação entre arquivos | Cada gravação composta precisaria desfazer à mão o que já gravou; uma falha no meio deixa documentos inconsistentes. Continua disponível como driver legado (`PERSISTENCE_DRIVER=filesystem`). |
+| IndexedDB ou `localStorage` | Prende a biblioteca a um perfil do navegador e tira do servidor o controle de backup e migração ([ADR-001](ADR-001-local-first-storage.md)). |
+| Banco hospedado (PostgreSQL ou similar) | Exige infraestrutura, rede e credenciais para uma wiki que roda só em `localhost` ([ADR-001](ADR-001-local-first-storage.md)). |
+| Driver SQLite de terceiros com binário nativo | Não há registro de que tenha sido avaliado. `node:sqlite` dispensa dependência compilada, ao custo de exigir Node `>=24.15.0`. |
 
 ## Preparação para indexação semântica
 

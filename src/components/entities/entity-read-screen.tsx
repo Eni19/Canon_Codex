@@ -1,9 +1,9 @@
 import { notFound } from 'next/navigation'
 import { SpeciesDesk } from './species-desk'
 import { PageProjectionButton } from '@/components/projection/page-projection-button'
-import { SpeciesGuidePage } from './species-guide-page'
+import { SpeciesFieldGuidePage } from './species-field-guide-page'
 import { EntityPage } from '@/components/entities/entity-page'
-import { hasInteractiveInterface, usesInteractiveInterface } from '@/domain/worlds/worldPreferences'
+import { hasInteractiveInterface, usesCharacterAlbum, usesInteractiveCatalog, usesInteractiveInterface } from '@/domain/worlds/worldPreferences'
 import { getSceneRepository, getWorldRepository } from '@/repositories'
 import { getCurrentWorld } from '@/services/worlds/getCurrentWorld'
 
@@ -54,8 +54,9 @@ export async function EntityReadScreen({ entityId, speciesSheet, desk }: { entit
     ? (await getSceneRepository().listScenes(world.id)).filter((scene) => scene.background.locationId === entity.id)
     : []
 
-  const inSpeciesDesk = desk && entity.type === 'species'
-  const Page = speciesSheet || inSpeciesDesk ? SpeciesGuidePage : EntityPage
+  // Catálogo interativo (opcional): a ficha da espécie abre sobre a mapoteca.
+  const inSpeciesDesk = desk && entity.type === 'species' && usesInteractiveCatalog(world.preferences, entity.type)
+  const Page = speciesSheet || inSpeciesDesk ? SpeciesFieldGuidePage : EntityPage
   const contentView = (
     <Page
       embedded={speciesSheet || inSpeciesDesk}
@@ -76,6 +77,7 @@ export async function EntityReadScreen({ entityId, speciesSheet, desk }: { entit
       calendar={world.calendar}
       campaignToday={world.campaignToday}
       plainInterface={hasInteractiveInterface(entity.type) && !usesInteractiveInterface(world.preferences, entity.type)}
+      characterAlbum={usesCharacterAlbum(world.preferences, entity.type)}
       timeline={timeline}
     />
   )

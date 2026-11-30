@@ -13,7 +13,7 @@ export async function SpeciesDesk({ children, recordId, editing }: {
   const entityType = world.entityTypes.find(type => type.id === 'species')
   if (!entityType) return children
   const entities = await getWorldRepository().listEntities(world.id, { type: 'species' })
-  return <EntityCatalog entities={entities} relatedEntities={[]} entityType={entityType}
+  return <EntityCatalog interactive entities={entities} relatedEntities={[]} entityType={entityType}
     standalone creating={!recordId} editing={editing} activeId={recordId} sheet={children}
     breadcrumbs={<Breadcrumbs items={[
       { label: world.name, href: '/codex' }, { label: entityType.pluralLabel, href: '/species' },

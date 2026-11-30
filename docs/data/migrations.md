@@ -1,7 +1,7 @@
 # Migrações e compatibilidade
 
-> **Estado:** implementado · **Última verificação:** 27/11/2026, constantes de versão em
-> `src/domain/` e registry em `src/repositories/filesystem/migrations.ts`.
+> **Estado:** implementado · **Última verificação:** 28/11/2026, perfil do índice em
+> `src/domain/search/` e versões de documentos em `src/domain/`.
 
 Veja [SQLite](sqlite.md) para migrar a biblioteca. As versões documentadas aqui também são
 validadas pelo importador. Os procedimentos que citam arquivos descrevem o driver legado.
@@ -183,7 +183,10 @@ A migração v26 → v27 acrescenta `preferences` (`WorldPreferences` em
 abrem na interface prática e a ordem escolhida dos tipos (`contentOrder`, vazia por padrão; ausente,
 vale vazia). O padrão (`defaultWorldPreferences`) deixa tudo como antes; a mesma regra
 roda no SQLite como a quinta migração do schema SQL. Um mundo lido sem o campo (por exemplo, gravado
-de novo por código anterior à v27) recebe o padrão, sem erro.
+de novo por código anterior à v27) recebe o padrão, sem erro. O campo `characterAlbum` (álbum de
+personagens, desligado por padrão) veio depois, sem nova versão: ausente, vale `false`. O campo
+`interactiveCatalogs` (tipos com catálogo, criação e edição interativos) também veio sem nova versão:
+ausente, vale vazio.
 
 O seed atual já é v27, define 17 tipos, começa sem luas, estações ou marcos e inclui o calendário convencional (meses gregorianos,
 24 horas, sete dias e regra bissexta). Migrações de mundo preservam definições customizadas
@@ -264,6 +267,12 @@ continua limitado a 1–50 páginas e o corpo continua opaco ao domínio.
 - Uma alteração futura de `BoardDocument` ou `Scene` precisa adicionar migração (ou registrar
   formalmente por que a compatibilidade não será mantida), testes de arquivos legados e atualização
   de [storage](storage.md) e [backup](backup-and-restore.md).
+
+## Índice semântico
+
+A troca para inferência no navegador reconstrói os dados derivados quando o perfil do índice
+muda. O aplicativo lê os registros existentes para gerar os trechos e vetores do perfil em
+uso. A mudança preserva as versões dos documentos. Veja [Índice semântico](sqlite.md#índice-semântico).
 
 ## Compatibilidade e rollback
 

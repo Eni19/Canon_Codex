@@ -1,9 +1,17 @@
 # Registros, tipos e relações
 
-> **Estado:** implementado · **Última verificação:** 29/11/2026, catálogo de organizações e álbum na criação, leitura e edição
-> de personagens em `src/components/entities/`; em 27/11/2026, rótulos em negrito contra os textos
+> **Estado:** implementado · **Última verificação:** 29/11/2026, álbum de personagens e catálogos
+> interativos opcionais em `src/domain/worlds/worldPreferences.ts` e leitura do personagem em `src/components/entities/`; em 27/11/2026, rótulos em negrito contra os textos
 > de `src/` e silhuetas e texturas dos cartões do grafo em `src/domain/canvas/entitySilhouettes.ts` e
 > `src/lib/canvas/entityTextures.ts`.
+
+## Catálogos interativos (opcionais)
+
+Organizações, Evidências, Objetos e Espécies / Povos têm um catálogo interativo opcional, com
+criação e edição no mesmo estilo. Por padrão, esses tipos usam o catálogo em grade e o formulário
+de edição comuns. Para trocar, abra **Configurações › Interfaces** e, no cartão do tipo, escolha
+**Interativa (opcional)** em **Catálogo, criação e edição**. A escolha vale para o Codex inteiro e
+pode ser desfeita a qualquer momento. As seções abaixo descrevem a versão interativa.
 
 ## Consultar organizações
 
@@ -59,9 +67,13 @@ e pede confirmação se houver alterações. **Ctrl+S** envia o formulário.
    o editor específico do tipo, quando existe; e **Conteúdo**. Imagem principal, símbolo (cosmologia),
    cor e status aparecem à direita em telas largas e abaixo do conteúdo em telas estreitas.
 4. Escolha **Criar registro**. Para alterar depois, use **Editar** na página e **Salvar
-   alterações**. `Ctrl+S` salva nos dois casos.
+   alterações**. O botão de salvar fica no cabeçalho durante a rolagem. `Ctrl+S` salva nos dois casos.
 
-Ao criar um personagem, preencha a própria folha do álbum. Escreva o **Nome** na legenda abaixo
+Com o **Álbum** ligado para Personagens em **Configurações** › **Interfaces** (veja
+[Mundos](worlds.md#configurar-o-que-aparece)), criar, ler e editar um personagem acontece nas folhas do
+álbum. Desligado, que é o padrão, valem o formulário e a ficha descritos acima.
+
+Com o álbum, ao criar um personagem, preencha a própria folha do álbum. Escreva o **Nome** na legenda abaixo
 da moldura e clique nela para adicionar um retrato opcional. Preencha a ficha e o conteúdo na
 folha ao lado, ou logo abaixo em telas estreitas. O álbum cabe na área visível e os campos
 longos rolam dentro dele. **Criar registro** fica no rodapé do álbum, salva o personagem e
@@ -173,6 +185,9 @@ fenômeno usam o compositor genérico. Em resumo:
 - personagens e criaturas abrem com uma formação holográfica: a página começa como um fluido
   escuro e marmorizado, a figura da imagem se forma primeiro e o resto da página aparece a partir dela; um
   clique ou **Esc** pula, e com movimento reduzido no sistema a página abre direto;
+- na página padrão do personagem, o status tem seção própria, logo acima de **Personalidade**. O conteúdo rola dentro
+  da própria caixa, que começa logo abaixo de um cabeçalho compacto, e o retrato fica parado. Sem
+  imagem, a coluna do retrato some e o conteúdo ocupa o espaço dela;
 - evidências aceitam até 24 descobertas e abrem numa parede 3D (veja abaixo);
 - organizações aceitam até 20 grupos e cada grupo até 30 membros;
 - objetos aceitam até 24 detalhes com posição, rótulo e descrição;
@@ -346,7 +361,8 @@ as alterações locais após aviso.
 
 ## Buscar e organizar catálogos
 
-Em **Personagens**, o catálogo abre como um caderno quadriculado, com retratos presos por fita.
+Em **Personagens**, o catálogo padrão é a grade de cartões, como nos outros tipos. Com o **Álbum**
+ligado nas configurações, ele abre como um caderno quadriculado, com retratos presos por fita.
 Na primeira abertura, o título divide espaço com até quatro retratos. Use **Página anterior** e
 **Próxima página** para folhear. As aberturas seguintes mostram até oito retratos. Com movimento
 reduzido ativado, a página troca imediatamente. A busca, os agrupamentos por **Nome**,

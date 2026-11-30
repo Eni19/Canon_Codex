@@ -41,6 +41,29 @@ export function ContentRenderer({ content }: { content: ContentDocument }) {
   )
 }
 
+/** Espaço acima do título da seção depois de rolar até ela. */
+const SECTION_GAP = 12
+
+/** O contêiner rolável mais próximo, ignorando os que têm a rolagem travada (overflow hidden). */
+function scrollBox(element: HTMLElement): HTMLElement | null {
+  for (let parent = element.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
+    const { overflowY } = window.getComputedStyle(parent)
+    if ((overflowY === 'auto' || overflowY === 'scroll') && parent.scrollHeight > parent.clientHeight) return parent
+  }
+  return null
+}
+
+/** Altura do que fica preso no topo da caixa (as abas das páginas), para o título não sumir sob ela. */
+function stickyOffset(element: HTMLElement, box: HTMLElement): number {
+  let offset = 0
+  for (let node: HTMLElement | null = element; node && node !== box; node = node.parentElement) {
+    for (let sibling = node.previousElementSibling; sibling; sibling = sibling.previousElementSibling) {
+      if (window.getComputedStyle(sibling).position === 'sticky') offset += sibling.getBoundingClientRect().height
+    }
+  }
+  return offset
+}
+
 function PageContent({ page }: { page: ContentPage }) {
   const body = useRef<HTMLDivElement>(null)
   const editor = useEditor({ extensions: getEditorExtensions({ editable: false }), content: page.body as JSONContent,
@@ -50,7 +73,15 @@ function PageContent({ page }: { page: ContentPage }) {
     const heading = body.current?.querySelectorAll<HTMLElement>('.tiptap-content > h1, .tiptap-content > h2')[index]
     if (!heading) return
     heading.tabIndex = -1
-    heading.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+    // Rola só a caixa que tem o texto. `scrollIntoView` também rolaria os contêineres de cima,
+    // inclusive os travados com overflow hidden, e desalinharia a página inteira.
+    const box = scrollBox(heading)
+    if (box) {
+      const top = box.scrollTop + heading.getBoundingClientRect().top - box.getBoundingClientRect().top
+      box.scrollTo({ top: top - stickyOffset(heading, box) - SECTION_GAP, behavior })
+    }
+    else heading.scrollIntoView({ behavior, block: 'start' })
     heading.focus({ preventScroll: true })
   }
   return <>

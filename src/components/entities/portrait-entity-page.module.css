@@ -79,6 +79,13 @@
   z-index: 2;
 }
 
+.statusValue {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
 .personalityBox {
   min-height: 4rem;
   color: var(--foreground);
@@ -378,3 +385,30 @@ a.attributeValue:focus-visible { outline: none; text-decoration: underline; box-
     background: color-mix(in oklch, var(--primary) 60%, transparent);
   }
 }
+
+/* Sem imagem: a coluna do retrato vai para o conteúdo, à esquerda. */
+@container character-page (min-width: 40rem) {
+  .composition.withoutPortrait {
+    grid-template-areas: 'identity summary' 'metadata .' 'details details' 'content content';
+  }
+}
+
+@container character-page (min-width: 54rem) {
+  .composition.withoutPortrait {
+    grid-template-areas: 'identity identity summary' 'metadata metadata content' 'details details content';
+  }
+
+  /*
+   * Cabeçalho mais baixo: a primeira linha (nome, ocupação, afiliação) perde parte da folga acima
+   * do nome, e a caixa de texto ganha a mesma altura. O retrato começa no mesmo lugar.
+   */
+  .composition {
+    --header-trim: clamp(1.5rem, calc(13cqw - 5rem), 4rem);
+    grid-template-rows: minmax(calc(clamp(7rem, 13cqw, 13rem) - var(--header-trim)), auto) auto 1fr;
+  }
+
+  .storyScroll {
+    height: clamp(20rem, calc(100dvh - 17.5rem + var(--header-trim)), calc(42rem + var(--header-trim)));
+  }
+}
+

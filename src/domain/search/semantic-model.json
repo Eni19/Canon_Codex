@@ -1,0 +1,7 @@
+{
+  "version": "assin2-q8-v1",
+  "model": "ricardo-filho/bert-base-portuguese-cased-nli-assin-2",
+  "revision": "1946af0f5090676d2aaf4774efb123bdb7735bcd",
+  "weightsSha256": "64b4ccd3212cb0fcb77f73dc2f42666fa8761264ce89c074be8f6ec2130d617f",
+  "dimensions": 768
+}

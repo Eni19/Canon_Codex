@@ -1,6 +1,6 @@
 # Armazenamento em SQLite
 
-> **Estado:** implementado · **Última verificação:** 27/11/2026, tabelas em
+> **Estado:** implementado · **Última verificação:** 29/11/2026, tabelas em
 > `src/repositories/sqlite/schema.ts` e comandos `preview`, `import` e `backup` de
 > `scripts/sqlite-storage.ts`.
 
@@ -29,6 +29,12 @@ pnpm storage import /dados/codex-legado /dados/codex-sqlite/canon-codex.sqlite
 A prévia inventaria documentos e contabiliza alvos ausentes nas relações, aparições e origens,
 além de origens que referenciam um registro de outro tipo. Os erros mostram o arquivo que precisa
 de revisão, como um ID duplicado, um original ausente ou uma operação de calendário interrompida.
+Uma pasta dentro de `worlds/` que não tem `world.json` não interrompe a prévia nem a importação:
+ela é pulada sem alterações, gera um aviso `pasta ignorada` no terminal e aparece na lista
+`ignoradas` do resumo, com o caminho e o motivo. Confira essa lista antes de ativar o banco, porque
+um mundo cujo `world.json` se perdeu fica fora do SQLite. **Carregar pasta**, na interface, também
+desconsidera subpastas sem `world.json`, mas sem listá-las; se nenhuma tiver o arquivo, avisa que
+nenhum mundo válido foi encontrado.
 A importação valida um banco temporário antes de publicar o destino. A origem permanece disponível para inspeção e para
 operar com `PERSISTENCE_DRIVER=filesystem`. A biblioteca antiga contém o estado até a migração.
 Edições posteriores existem apenas no SQLite. **Carregar pasta** continua disponível na interface
@@ -86,4 +92,20 @@ registros convertidos continuam compatíveis com o backup.
 A leitura interna `SqliteWorldRepository.listArticleSources` entrega metadados, conteúdo e revisão
 numérica por mundo ativo, com cursor por UUID e limite por página. A revisão muda com gravações de
 metadados e conteúdo. Isso prepara a indexação incremental descrita no
-[ADR-006](../architecture/ADR-006-sqlite-storage.md). A indexação semântica e o chat são planejados.
+[ADR-006](../architecture/ADR-006-sqlite-storage.md).
+
+## Índice semântico
+
+A sexta migração SQL adiciona `semantic_indexes`, `semantic_records` e `semantic_chunks`.
+Ela também recupera arrays de propriedades do tipo Objeto que a quarta migração pode ter
+gravado como strings, conforme a versão do SQLite.
+O índice é derivado dos registros, ativado por mundo e atualizado conforme seus IDs e revisões.
+Cada trecho tem origem, rótulo, texto, vetor `float32` e, para páginas de conteúdo, o ID da
+página. A consulta filtra registros ativos e revisões atuais. Um novo perfil de modelo ou extração
+reconstrói o índice do mundo. A cascata SQLite remove trechos de registros definitivamente apagados.
+
+O perfil da inferência no navegador invalida os trechos e vetores produzidos pelo ambiente Python
+quando o navegador prepara o índice do mundo. O aplicativo recompõe os dados derivados a partir
+dos registros. O backup inclui os trechos indexados e os vetores. O cache do modelo fica no
+navegador. Consulte o [ADR-013](../architecture/ADR-013-inferencia-semantica-no-navegador.md)
+e a [configuração](../reference/configuration.md#configuração-da-pesquisa-semântica).

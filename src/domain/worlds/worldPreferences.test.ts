@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createDefaultWorldSeed } from '@/domain/worlds/defaultWorldSeed'
 import { WorldSchema } from '@/domain/worlds/world'
-import { CONTENT_GUIDE, INTERACTIVE_INTERFACES, TOOL_GUIDE, TOOL_IDS, WorldPreferencesSchema, defaultWorldPreferences, hasInteractiveInterface, moveInOrder, normalizeWorldPreferences, orderByPreference, usesInteractiveInterface } from './worldPreferences'
+import { CONTENT_GUIDE, INTERACTIVE_CATALOGS, INTERACTIVE_INTERFACES, TOOL_GUIDE, TOOL_IDS, WorldPreferencesSchema, defaultWorldPreferences, hasInteractiveInterface, moveInOrder, normalizeWorldPreferences, orderByPreference, usesCharacterAlbum, usesInteractiveCatalog, usesInteractiveInterface } from './worldPreferences'
 
 const typeIds = createDefaultWorldSeed().entityTypes.map((type) => type.id)
 
@@ -18,12 +18,14 @@ describe('preferências do Codex', () => {
       hiddenTools: ['boards', 'boards', 'calendar'],
       plainInterfaces: ['organization', 'event', 'tipo-removido', 'artifact'],
       contentOrder: [],
+      characterAlbum: false,
+      interactiveCatalogs: [],
     }, typeIds)
-    expect(normalized).toEqual({ hiddenEntityTypes: ['event'], hiddenTools: ['boards', 'calendar'], plainInterfaces: ['organization', 'artifact'], contentOrder: [] })
+    expect(normalized).toEqual({ hiddenEntityTypes: ['event'], hiddenTools: ['boards', 'calendar'], plainInterfaces: ['organization', 'artifact'], contentOrder: [], characterAlbum: false, interactiveCatalogs: [] })
   })
 
   it('usa a versão prática só para os tipos escolhidos', () => {
-    const preferences = { ...defaultWorldPreferences(), plainInterfaces: ['evidence'], contentOrder: [] }
+    const preferences = { ...defaultWorldPreferences(), plainInterfaces: ['evidence'], contentOrder: [], characterAlbum: false, interactiveCatalogs: [] }
     expect(usesInteractiveInterface(preferences, 'evidence')).toBe(false)
     expect(usesInteractiveInterface(preferences, 'organization')).toBe(true)
     expect(usesInteractiveInterface(preferences, 'event')).toBe(false)
@@ -51,6 +53,41 @@ describe('preferências do Codex', () => {
   it('normaliza a ordem: sem repetição e só tipos do mundo', () => {
     const normalized = normalizeWorldPreferences({ ...defaultWorldPreferences(), contentOrder: ['event', 'removido', 'character', 'event'] }, typeIds)
     expect(normalized.contentOrder).toEqual(['event', 'character'])
+  })
+
+  it('deixa o álbum de personagens desligado por padrão e só o liga para personagens', () => {
+    expect(usesCharacterAlbum(defaultWorldPreferences(), 'character')).toBe(false)
+    const album = { ...defaultWorldPreferences(), characterAlbum: true }
+    expect(usesCharacterAlbum(album, 'character')).toBe(true)
+    expect(usesCharacterAlbum(album, 'creature')).toBe(false)
+  })
+
+  it('desliga o álbum ao gravar num mundo sem o tipo personagem', () => {
+    const album = { ...defaultWorldPreferences(), characterAlbum: true }
+    expect(normalizeWorldPreferences(album, typeIds).characterAlbum).toBe(true)
+    expect(normalizeWorldPreferences(album, typeIds.filter((id) => id !== 'character')).characterAlbum).toBe(false)
+  })
+
+  it('começa com o catálogo padrão e usa o interativo só nos tipos escolhidos', () => {
+    expect(usesInteractiveCatalog(defaultWorldPreferences(), 'species')).toBe(false)
+    const preferences = { ...defaultWorldPreferences(), interactiveCatalogs: ['species', 'evidence'] }
+    expect(usesInteractiveCatalog(preferences, 'species')).toBe(true)
+    expect(usesInteractiveCatalog(preferences, 'evidence')).toBe(true)
+    expect(usesInteractiveCatalog(preferences, 'organization')).toBe(false)
+  })
+
+  it('grava o catálogo interativo só para tipos que existem e o têm', () => {
+    const preferences = { ...defaultWorldPreferences(), interactiveCatalogs: ['species', 'species', 'event', 'tipo-removido', 'artifact'] }
+    expect(normalizeWorldPreferences(preferences, typeIds).interactiveCatalogs).toEqual(['species', 'artifact'])
+    for (const id of Object.keys(INTERACTIVE_CATALOGS)) expect(typeIds).toContain(id)
+  })
+
+  it('lê preferências gravadas antes do catálogo interativo com o catálogo padrão', () => {
+    expect(WorldPreferencesSchema.parse({ hiddenEntityTypes: [], hiddenTools: [], plainInterfaces: [], contentOrder: [] }).interactiveCatalogs).toEqual([])
+  })
+
+  it('lê preferências gravadas antes do álbum com o álbum desligado', () => {
+    expect(WorldPreferencesSchema.parse({ hiddenEntityTypes: [], hiddenTools: [], plainInterfaces: [], contentOrder: [] }).characterAlbum).toBe(false)
   })
 
   it('lê preferências gravadas antes da ordem com a ordem padrão', () => {

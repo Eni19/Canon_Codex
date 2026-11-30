@@ -1,5 +1,7 @@
 # dependencies
 /node_modules/
+/.venv/
+__pycache__/
 /.pnpm-store/
 /.pnp/
 .pnp.*
@@ -11,6 +13,7 @@
 
 # build and test output
 /.next/
+/public/semantic-model/
 /out/
 /build/
 /coverage/

@@ -30,8 +30,8 @@ describe('FileSystemWorldRepository', () => {
   })
 
   it('saves codex preferences normalized against the world types', async () => {
-    const saved = await repo.updateWorldPreferences(worldId, { hiddenEntityTypes: ['event', 'removido'], hiddenTools: ['scenes'], plainInterfaces: ['organization', 'event'], contentOrder: [] })
-    expect(saved.preferences).toEqual({ hiddenEntityTypes: ['event'], hiddenTools: ['scenes'], plainInterfaces: ['organization'], contentOrder: [] })
+    const saved = await repo.updateWorldPreferences(worldId, { hiddenEntityTypes: ['event', 'removido'], hiddenTools: ['scenes'], plainInterfaces: ['organization', 'event'], contentOrder: [], characterAlbum: false, interactiveCatalogs: [] })
+    expect(saved.preferences).toEqual({ hiddenEntityTypes: ['event'], hiddenTools: ['scenes'], plainInterfaces: ['organization'], contentOrder: [], characterAlbum: false, interactiveCatalogs: [] })
     expect((await repo.getWorld(worldId)).preferences).toEqual(saved.preferences)
   })
 

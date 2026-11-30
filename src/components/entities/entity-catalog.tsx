@@ -91,13 +91,24 @@ export function EntityCatalog({
   entities,
   relatedEntities,
   entityType,
+  createButton,
   breadcrumbs,
+  album = false,
+  interactive = false,
   activeId, sheet, editing, creating, standalone,
 }: {
   entities: Entity[]
   relatedEntities: Entity[]
   entityType: EntityTypeDefinition
+  createButton?: ReactNode
   breadcrumbs?: ReactNode
+  /** Configurações do Codex: personagens no álbum de retratos (opcional). */
+  album?: boolean
+  /**
+   * Configurações do Codex: catálogo interativo (opcional) de organizações, evidências, objetos e
+   * espécies. Desligado, vale o catálogo padrão em grade.
+   */
+  interactive?: boolean
   activeId?: string
   sheet?: ReactNode
   editing?: boolean
@@ -110,7 +121,7 @@ export function EntityCatalog({
   const [turn, setTurn] = useState(FIRST_SPREAD)
   const [drawerPosition, setDrawerPosition] = useState<DrawerPosition>()
   useEffect(() => {
-    if (entityType.id !== 'species') return
+    if (!interactive || entityType.id !== 'species') return
     const frame = requestAnimationFrame(() => {
       try {
         const saved = sessionStorage.getItem('species-mapoteca-return')
@@ -128,7 +139,7 @@ export function EntityCatalog({
       }
     })
     return () => cancelAnimationFrame(frame)
-  }, [entityType.id, creating, activeId])
+  }, [interactive, entityType.id, creating, activeId])
   const titleById = useMemo(() => new Map(relatedEntities.map((entity) => [entity.id, entity.title])), [relatedEntities])
   const normalizedQuery = tagKey(query)
   const filtered = useMemo(
@@ -138,7 +149,8 @@ export function EntityCatalog({
     [entities, normalizedQuery],
   )
 
-  const catalogEntities = entityType.id === 'species' ? entities : filtered
+  const speciesDrawer = interactive && entityType.id === 'species'
+  const catalogEntities = speciesDrawer ? entities : filtered
   const groups = useMemo(() => {
     if (mode === 'organization') {
       return groupedByLabel(catalogEntities, (entity) => {
@@ -172,12 +184,29 @@ export function EntityCatalog({
   }, [catalogEntities, mode, titleById])
 
   function search(value: string) {
-    if (entityType.id !== 'species' && tagKey(value) !== normalizedQuery) setTurn(FIRST_SPREAD)
+    if (!speciesDrawer && tagKey(value) !== normalizedQuery) setTurn(FIRST_SPREAD)
     setQuery(value)
   }
 
-  const toolbar = <>
-    {!activeId && !creating && <CategoryControls category={entityType} query={query} onQuery={search} onCreate={entityType.id === 'species' ? () => {
+  const toolbar = <div className={styles.toolbar}>
+      <label className={styles.search}>
+        <Search aria-hidden="true" />
+        <span className="sr-only">Pesquisar por nome, apelido ou tag</span>
+        <input value={query} onChange={(event) => search(event.target.value)} placeholder="Pesquisar por nome, apelido ou tag" />
+        {query && <button type="button" onClick={() => search('')}>Limpar</button>}
+      </label>
+      {modes.length > 1 && <div className={styles.modes} aria-label="Organizar catálogo">
+        <span><SlidersHorizontal />Organizar</span>
+        {modes.map((option) => <button key={option.id} type="button" onClick={() => {
+          if (mode !== option.id) setTurn(FIRST_SPREAD)
+          setMode(option.id)
+        }} aria-pressed={mode === option.id} data-active={mode === option.id}>{option.label}</button>)}
+      </div>}
+    </div>
+
+  // Catálogo interativo: busca, criação e ordem nos controles da categoria.
+  const interactiveToolbar = <>
+    {!activeId && !creating && <CategoryControls category={entityType} query={query} onQuery={search} onCreate={speciesDrawer ? () => {
       try {
         const scrollLeft = document.querySelector('[data-species-drawer]')?.scrollLeft ?? 0
         sessionStorage.setItem('species-mapoteca-return', JSON.stringify({
@@ -189,16 +218,16 @@ export function EntityCatalog({
       }
     } : undefined} />}
       {modes.length > 1 && <div className={styles.modes} aria-label="Organizar catálogo">
-        <span><SlidersHorizontal />{entityType.id === 'species' ? 'Ordem das abas' : 'Organizar'}</span>
+        <span><SlidersHorizontal />{speciesDrawer ? 'Ordem das abas' : 'Organizar'}</span>
         {modes.map((option) => <button key={option.id} type="button" onClick={() => {
           if (mode !== option.id) setTurn(FIRST_SPREAD)
           setMode(option.id)
-        }} aria-pressed={mode === option.id} data-active={mode === option.id}>{entityType.id === 'species' ? (option.id === 'name' ? 'Por nome' : 'Por tipo') : option.label}</button>)}
+        }} aria-pressed={mode === option.id} data-active={mode === option.id}>{speciesDrawer ? (option.id === 'name' ? 'Por nome' : 'Por tipo') : option.label}</button>)}
       </div>}
     </>
 
-  if (entityType.id === 'species') return <SpeciesCatalog groups={groups} title={entityType.pluralLabel}
-    toolbar={toolbar} breadcrumbs={breadcrumbs} position={drawerPosition} activeId={activeId} sheet={sheet} editing={editing} creating={creating} standalone={standalone}
+  if (speciesDrawer) return <SpeciesCatalog groups={groups} title={entityType.pluralLabel}
+    toolbar={interactiveToolbar} breadcrumbs={breadcrumbs} position={drawerPosition} activeId={activeId} sheet={sheet} editing={editing} creating={creating} standalone={standalone}
     matchIds={normalizedQuery ? new Set(filtered.map(entity => entity.id)) : undefined}
     onOpen={(position) => {
       setDrawerPosition(position)
@@ -209,11 +238,11 @@ export function EntityCatalog({
       }
     }} />
 
-  if (entityType.id === 'character') return <div className={cn(styles.albumWorkspace, hand.variable, typewriter.variable)}>
+  if (album && entityType.id === 'character') return <div className={cn(styles.albumWorkspace, hand.variable, typewriter.variable)}>
     <div className={styles.albumBreadcrumbs}>{breadcrumbs}</div>
     <NotebookDeskStage className={styles.albumDesk} backgroundClass={styles.albumBackground} overlayClass={styles.albumOverlay}>
       <CharacterAlbum groups={groups} entityType={entityType} total={entities.length}
-        showGroup={mode !== 'name'} turn={turn} onTurn={setTurn} toolbar={toolbar} />
+        showGroup={mode !== 'name'} turn={turn} onTurn={setTurn} toolbar={toolbar} createButton={createButton} />
       <nav className={styles.albumIndex} aria-label="Índice de personagens">
         <h2>Índice</h2>
         {entities.length > 0 ? <ul>
@@ -225,13 +254,13 @@ export function EntityCatalog({
     </NotebookDeskStage>
   </div>
 
-  if (entityType.id === 'evidence' || entityType.id === 'artifact') return <VisualCatalog kind={entityType.id} breadcrumbs={breadcrumbs}
+  if (interactive && (entityType.id === 'evidence' || entityType.id === 'artifact')) return <VisualCatalog kind={entityType.id} breadcrumbs={breadcrumbs}
     entries={groups.flatMap(group => group.items)} total={entities.length} title={entityType.pluralLabel}
-    toolbar={toolbar} searchKey={normalizedQuery} />
+    toolbar={interactiveToolbar} searchKey={normalizedQuery} />
 
-  if (entityType.id === 'organization') return <div className={styles.albumWorkspace}>
+  if (interactive && entityType.id === 'organization') return <div className={styles.albumWorkspace}>
     <OrganizationArchiveCatalog breadcrumbs={breadcrumbs} entries={groups.flatMap(group => group.items)} total={entities.length}
-      title={entityType.pluralLabel} icon={entityType.icon} toolbar={toolbar} searchKey={normalizedQuery} />
+      title={entityType.pluralLabel} icon={entityType.icon} toolbar={interactiveToolbar} searchKey={normalizedQuery} />
   </div>
 
   return <div className={styles.catalog}>
@@ -255,6 +284,7 @@ function CharacterAlbum({
   turn,
   onTurn,
   toolbar,
+  createButton,
 }: {
   groups: ReturnType<typeof alphabeticGroups>
   entityType: EntityTypeDefinition
@@ -263,6 +293,7 @@ function CharacterAlbum({
   turn: typeof FIRST_SPREAD
   onTurn: (turn: typeof FIRST_SPREAD) => void
   toolbar: ReactNode
+  createButton?: ReactNode
 }) {
   const entries = groups.flatMap(({ label, items }) => items.map((entity) => ({ label, entity })))
   const lastPage = Math.max(0, Math.ceil((entries.length - PORTRAITS_PER_SHEET) / PORTRAITS_PER_SPREAD))
@@ -284,7 +315,7 @@ function CharacterAlbum({
           <CutoutTitle text={entityType.pluralLabel} seed="character-album" size="clamp(1.15rem, 3.7cqi, 2.5rem)" x={0} y={0} />
         </h1>
       </div>
-      <div className={styles.albumTools}>{toolbar}</div>
+      <div className={styles.albumTools}>{toolbar}{createButton}</div>
       {first && <p className={styles.albumNote} role="status">{entries.length} {entries.length === 1 ? 'personagem' : 'personagens'}{entries.length !== total ? ` de ${total}` : ''}</p>}
     </header>
     <div className={styles.albumSheets}>

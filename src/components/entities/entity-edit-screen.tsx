@@ -7,6 +7,7 @@ import { getWorldRepository } from '@/repositories'
 import { getEntityEditorData } from '@/services/entities/getEntityEditorData'
 import { SpeciesDesk } from './species-desk'
 import { getCurrentWorld } from '@/services/worlds/getCurrentWorld'
+import { usesCharacterAlbum, usesInteractiveCatalog } from '@/domain/worlds/worldPreferences'
 
 export async function EntityEditScreen({ entityId, speciesSheet }: { entityId: string; speciesSheet?: boolean }) {
   const world = await getCurrentWorld()
@@ -15,10 +16,13 @@ export async function EntityEditScreen({ entityId, speciesSheet }: { entityId: s
   if (!entity) notFound()
   const entityType = world.entityTypes.find((type) => type.id === entity.type)
   if (!entityType) notFound()
+  // Catálogo interativo (opcional): espécies editadas sobre a mapoteca, e prévias 3D no editor.
+  const interactive = usesInteractiveCatalog(world.preferences, entityType.id)
+  const speciesDesk = interactive && entity.type === 'species'
 
   const [data, references] = await Promise.all([
     getEntityEditorData(world, entityType, entity),
-    entity.type === 'species' ? Promise.all([
+    speciesDesk ? Promise.all([
       repo.getBacklinks(world.id, entity.id),
       Promise.all(entity.relations.map(async relation => ({
         relation,
@@ -52,10 +56,12 @@ export async function EntityEditScreen({ entityId, speciesSheet }: { entityId: s
           <BacklinksPanel backlinks={references[0]} />
         </section>
       </>}
-      embedded={entity.type === 'species'}
+      embedded={speciesDesk}
+      interactive={interactive}
+      album={usesCharacterAlbum(world.preferences, entityType.id)}
       action={(speciesSheet ? updateSpeciesSheetAction : updateEntityAction).bind(null, entity.id)}
       deleteAction={deleteEntityAction.bind(null, entity.id, entityType.id, world.id)}
     />
   )
-  return entity.type === 'species' && !speciesSheet ? <SpeciesDesk recordId={entity.id} editing>{editor}</SpeciesDesk> : editor
+  return speciesDesk && !speciesSheet ? <SpeciesDesk recordId={entity.id} editing>{editor}</SpeciesDesk> : editor
 }

@@ -1,12 +1,16 @@
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { Plus } from 'lucide-react'
 import { EntityReadScreen } from '@/components/entities/entity-read-screen'
 import { EntityEditScreen } from '@/components/entities/entity-edit-screen'
-import { notFound } from 'next/navigation'
 import { Breadcrumbs } from '@/components/wiki/breadcrumbs'
 import { EntityCatalog } from '@/components/entities/entity-catalog'
 import { EntityTypeIcon } from '@/components/entities/entity-type-icon'
+import { Button } from '@/components/ui/button'
 import { PageContainer } from '@/components/wiki/page-container'
 import { getWorldRepository } from '@/repositories'
 import { getCurrentWorld } from '@/services/worlds/getCurrentWorld'
+import { usesCharacterAlbum, usesInteractiveCatalog } from '@/domain/worlds/worldPreferences'
 
 export default async function EntityTypeListingPage(props: PageProps<'/[entityType]'>) {
   const { entityType: entityTypeId } = await props.params
@@ -22,17 +26,34 @@ export default async function EntityTypeListingPage(props: PageProps<'/[entityTy
         repo.listEntities(world.id, { type: 'location' }),
       ])).flat()
     : []
-  const { record, mode } = entityType.id === 'species' ? await props.searchParams : {}
-  const selected = typeof record === 'string' ? entities.find(entity => entity.id === record) : undefined
-  if (record !== undefined && !selected) notFound()
-  const editing = mode === 'edit'
-  const sheet = selected && (editing
-    ? <EntityEditScreen key={selected.id} entityId={selected.id} speciesSheet />
-    : <EntityReadScreen entityId={selected.id} speciesSheet />)
+  const album = usesCharacterAlbum(world.preferences, entityType.id)
+  const interactive = usesInteractiveCatalog(world.preferences, entityType.id)
+  const createButton = (
+    <Button asChild size="sm" className="rounded-sm">
+      <Link href={`/${entityType.id}/new`}>
+        <Plus className="size-4" />
+        Nova entidade
+      </Link>
+    </Button>
+  )
+
   const breadcrumbs = <Breadcrumbs items={[{ label: world.name, href: '/codex' }, { label: entityType.pluralLabel }]} />
 
-  if (['character', 'organization', 'evidence', 'artifact', 'species'].includes(entityType.id)) return <EntityCatalog entities={entities} relatedEntities={relatedEntities}
-    entityType={entityType} breadcrumbs={breadcrumbs} activeId={selected?.id} sheet={sheet} editing={editing} />
+  if (album) return <EntityCatalog album entities={entities} relatedEntities={relatedEntities}
+    entityType={entityType} createButton={createButton} breadcrumbs={breadcrumbs} />
+
+  // Catálogo interativo (opcional, nas configurações): a ficha de espécie abre sobre a mapoteca.
+  if (interactive) {
+    const { record, mode } = entityType.id === 'species' ? await props.searchParams : {}
+    const selected = typeof record === 'string' ? entities.find(entity => entity.id === record) : undefined
+    if (record !== undefined && !selected) notFound()
+    const editing = mode === 'edit'
+    const sheet = selected && (editing
+      ? <EntityEditScreen key={selected.id} entityId={selected.id} speciesSheet />
+      : <EntityReadScreen entityId={selected.id} speciesSheet />)
+    return <EntityCatalog interactive entities={entities} relatedEntities={relatedEntities}
+      entityType={entityType} breadcrumbs={breadcrumbs} activeId={selected?.id} sheet={sheet} editing={editing} />
+  }
 
   return (
     <PageContainer className="max-w-6xl">
@@ -48,9 +69,17 @@ export default async function EntityTypeListingPage(props: PageProps<'/[entityTy
             <h1 className="truncate font-serif text-3xl font-medium">{entityType.pluralLabel}</h1>
           </div>
         </div>
+        {createButton}
       </header>
 
-      <EntityCatalog entities={entities} relatedEntities={relatedEntities} entityType={entityType} />
+      {entities.length === 0 ? (
+        <div className="mt-8 border border-dashed border-border py-16 text-center">
+          <EntityTypeIcon name={entityType.icon} className="mx-auto size-7 text-primary/65" />
+          <p className="mt-3 text-sm text-muted-foreground">Nenhum(a) {entityType.label.toLowerCase()} criado(a) ainda.</p>
+        </div>
+      ) : (
+        <EntityCatalog entities={entities} relatedEntities={relatedEntities} entityType={entityType} />
+      )}
     </PageContainer>
   )
 }

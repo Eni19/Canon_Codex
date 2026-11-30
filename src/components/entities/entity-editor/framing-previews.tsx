@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { ContentRenderer } from '@/components/editor/content-renderer'
 import { CreatureComposition, CreatureSection, CreatureVisual, creaturePresentation, creatureProperties } from '@/components/entities/creature-composition'
 import { PortraitAttributesCard } from '@/components/entities/portrait-attributes'
-import { PortraitComposition, PortraitSection, portraitAttributes, portraitSummary } from '@/components/entities/portrait-composition'
+import { PortraitComposition, PortraitPersonality, PortraitSection, portraitAttributes, portraitSummary } from '@/components/entities/portrait-composition'
 import { PortraitHero } from '@/components/entities/portrait-hero'
 import { useFramingArt, type FramingPreviewSnapshot } from '@/components/entities/entity-editor/cover-framing-studio'
 import { Breadcrumbs } from '@/components/wiki/breadcrumbs'
@@ -26,6 +26,8 @@ export interface FramingPreviewProps {
   calendar: Calendar
   titleById: Record<string, string>
   snapshot: FramingPreviewSnapshot
+  /** Prévia nas folhas do álbum de personagens (opcional nas Configurações). */
+  album?: boolean
 }
 
 const previewBadge = <span className="inline-flex h-7 shrink-0 items-center rounded-md border border-border px-2.5 text-[0.8rem] text-muted-foreground">Prévia da página</span>
@@ -37,7 +39,7 @@ function previewBreadcrumbs({ worldName, entityType, snapshot }: FramingPreviewP
 export function CharacterFramingPreview(props: FramingPreviewProps) {
   const { framing, coverAssetId, entityType, calendar, titleById, snapshot } = props
   const { className: artClass, ...artProps } = useFramingArt()
-  const album = entityType.id === 'character'
+  const album = Boolean(props.album) && entityType.id === 'character'
   return (
     <div className="h-full px-4 pt-6 sm:px-8 sm:pt-8">
       <div className={portraitStyles.page}>
@@ -53,11 +55,7 @@ export function CharacterFramingPreview(props: FramingPreviewProps) {
           portrait={<div {...artProps} className={`relative rounded-sm ${artClass ?? ''}`}><PortraitHero coverAssetId={coverAssetId} fallbackIcon={entityType.icon} className={album ? 'aspect-square' : portraitStyles.art} framing={framing}/></div>}
           content={<>
             <PortraitAttributesCard attributes={portraitAttributes(entityType, snapshot.aliases, snapshot.properties, titleById)}/>
-            <PortraitSection title="Personalidade">
-              <div className={portraitStyles.personalityBox}>
-                {typeof snapshot.properties.personality === 'string' && snapshot.properties.personality.trim() ? snapshot.properties.personality : 'Nenhuma descrição de personalidade.'}
-              </div>
-            </PortraitSection>
+            <PortraitPersonality personality={snapshot.properties.personality} status={album ? undefined : snapshot.status} />
           </>}
         />
       </div>

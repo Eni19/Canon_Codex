@@ -1,6 +1,6 @@
 # Configuração e ambientes
 
-> **Estado:** implementado · **Última verificação:** 27/11/2026, `.env.example` e `next.config.ts`.
+> **Estado:** implementado · **Última verificação:** 28/11/2026, carregamento do modelo no navegador e `next.config.ts`.
 
 ## Variáveis suportadas
 
@@ -20,10 +20,21 @@ Exemplo seguro:
 Use .env.local, que é ignorado pelo Git. Não coloque conteúdo de usuário, tokens ou chaves reais
 em .env.example, README, testes ou commits.
 
+## Configuração da pesquisa semântica
+
+O servidor local entrega os arquivos versionados de `public/semantic-model/assin2-q8-v1/`.
+Ao abrir **Pesquisa semântica** em um mundo SQLite, um Web Worker carrega os arquivos da
+mesma origem e executa a inferência em CPU com WebAssembly. A URL inclui a versão dos arquivos
+e o cache HTTP pode reutilizá-los por um ano. Veja como
+[preparar os arquivos do modelo](../contributing/development.md#preparar-os-arquivos-do-modelo).
+
 ## Variáveis que não são mais lidas
 
 `NEXT_PUBLIC_TLDRAW_LICENSE_KEY` era a chave do tldraw de Quadros e Cenas. Os dois canvas usam
 Konva e nenhum código lê mais a variável; ela pode sair do `.env.local`.
+
+`CANON_SEMANTIC_PYTHON` e `CANON_SEMANTIC_MODEL_PATH` pertenciam ao ambiente Python da pesquisa
+semântica. Podem sair do `.env.local` após a migração para o navegador.
 
 ## Desenvolvimento e produção local
 
@@ -35,7 +46,7 @@ O next.config.ts configura:
 
 - sem o indicador do Next.js no canto da tela em desenvolvimento (`devIndicators: false`); erros de
   compilação e de execução continuam aparecendo;
-- exclusão do workspace e arquivos SQLite do rastreamento de dependências do build;
+- exclusão do workspace e dos arquivos SQLite do rastreamento do build;
 - limite de corpo de 2mb para Server Actions;
 - imagens Next sem otimização (unoptimized: true) porque o optimizer não encaminha o cookie do
   mundo ativo aos assets locais;

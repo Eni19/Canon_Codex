@@ -4,7 +4,7 @@ import { Pencil } from 'lucide-react'
 import { BacklinksPanel } from '@/components/entities/backlinks-panel'
 import { ContentRenderer } from '@/components/editor/content-renderer'
 import { Gallery } from '@/components/entities/gallery'
-import { PortraitComposition, PortraitSection, portraitAttributes, portraitSummary } from '@/components/entities/portrait-composition'
+import { PortraitComposition, PortraitPersonality, PortraitSection, portraitAttributes, portraitSummary } from '@/components/entities/portrait-composition'
 import { PortraitHero } from '@/components/entities/portrait-hero'
 import { PortraitAttributesCard } from '@/components/entities/portrait-attributes'
 import { PageScrollLock } from '@/components/entities/page-scroll-lock'
@@ -35,6 +35,7 @@ export function PortraitEntityPage({
   backlinks,
   relationTargetOptions,
   calendar,
+  characterAlbum = false,
 }: {
   entity: Entity
   entityType: EntityTypeDefinition
@@ -44,10 +45,11 @@ export function PortraitEntityPage({
   backlinks: Backlink[]
   relationTargetOptions: RelationTargetOption[]
   calendar: Calendar
+  characterAlbum?: boolean
 }) {
   const blocks = entityType.layout
   const attributes = portraitAttributes(entityType, entity.aliases, entity.properties, entityTitleById)
-  const album = entityType.id === 'character'
+  const album = characterAlbum && entityType.id === 'character'
 
   const breadcrumbs = <Breadcrumbs items={[
     { label: worldName, href: '/codex' },
@@ -63,6 +65,7 @@ export function PortraitEntityPage({
   const composition = (
     <PortraitComposition
       album={album}
+      hasPortrait={Boolean(entity.coverAssetId)}
       albumActions={album ? <div className="flex flex-wrap justify-end">{editButton}</div> : undefined}
       title={entity.title}
       status={entity.status}
@@ -107,13 +110,7 @@ export function PortraitEntityPage({
           <PortraitSection title="Objetivo atual"><p>{entity.properties.currentGoal}</p></PortraitSection>
         )}
 
-        <PortraitSection title="Personalidade">
-          <div className={styles.personalityBox}>
-            {typeof entity.properties.personality === 'string' && entity.properties.personality.trim()
-              ? entity.properties.personality
-              : 'Nenhuma descrição de personalidade.'}
-          </div>
-        </PortraitSection>
+        <PortraitPersonality personality={entity.properties.personality} status={album ? undefined : entity.status} />
 
         {blocks.includes('backlinks') && (
           <PortraitSection title="Backlinks">

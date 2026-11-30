@@ -6,7 +6,7 @@ import { ImagePlus, Loader2, RefreshCw, X } from 'lucide-react'
 import { assetVariantUrl } from '@/lib/assetUrl'
 import { cn } from '@/lib/utils'
 import styles from '../entity-card.module.css'
-import paperStyles from '../species-guide-page.module.css'
+import paperStyles from '../species-field-guide-page.module.css'
 
 const ACCEPT = 'image/png,image/jpeg,image/webp,image/gif'
 

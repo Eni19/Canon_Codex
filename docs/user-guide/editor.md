@@ -1,6 +1,7 @@
 # Editor e conteúdo
 
-> **Estado:** implementado · **Última verificação:** 26/11/2026, rótulos em negrito contra os textos
+> **Estado:** implementado · **Última verificação:** 29/11/2026, índice **Seções** em
+> `src/components/editor/content-renderer.tsx`; em 26/11/2026, rótulos em negrito contra os textos
 > de `src/`.
 
 ## Páginas e salvamento
@@ -23,7 +24,9 @@ Esses limites são da tela; o schema de conteúdo aceita de 1 a 50 páginas.
 Na leitura, as páginas aparecem como abas; as setas, Home e End trocam de aba pelo teclado.
 Dentro de uma página longa, use **Título 1** e **Título 2** para criar seções: com dois ou mais
 desses títulos, a ficha mostra um índice **Seções** no topo da página, e cada item leva até o
-título correspondente. O índice é derivado do texto e não muda o formato salvo.
+título correspondente. Quando o texto rola dentro de uma caixa própria, como na página do
+personagem, só essa caixa rola, e o título fica logo abaixo das abas. O índice é derivado do texto
+e não muda o formato salvo.
 
 ## Datas do calendário do mundo
 

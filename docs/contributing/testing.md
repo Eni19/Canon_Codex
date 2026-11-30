@@ -1,7 +1,14 @@
 # Testes e qualidade
 
 > **Estado:** implementado (as seções datadas são registros históricos) · **Última verificação:**
-> 26/11/2026, padrão de inclusão em `vitest.config.mts`; a suíte completa tinha 310 testes.
+> 28/11/2026, extração, SQLite e validação da rota de pesquisa semântica.
+
+Os testes da pesquisa semântica verificam extração de texto, filtros, ordenação, revisão dos
+registros e lixeira usando SQLite em memória. A suíte simula vetores para rodar sem baixar o
+modelo.
+
+A validação da implementação histórica em Python, em 28/11/2026, incluiu uma indexação e uma
+consulta em português no Next.js, com registros sintéticos, e a abertura da página no Chrome.
 
 Grafo de relacionamentos (16/11/2026): `graphGeometry.test.ts` verifica posições automáticas
 reproduzíveis com cartões fixos, a âncora do zoom/pinça e o centro no resize. Os testes do

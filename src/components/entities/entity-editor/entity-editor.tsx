@@ -74,6 +74,13 @@ export interface EntityEditorProps {
   data: EntityEditorData
   action: (formData: FormData) => Promise<EntityFormState>
   deleteAction?: () => Promise<void>
+  /** Configurações do Codex: o personagem é criado e editado nas folhas do álbum (opcional). */
+  album?: boolean
+  /**
+   * Configurações do Codex: organizações, evidências e objetos editados ao lado da prévia 3D
+   * (catálogo interativo, opcional).
+   */
+  interactive?: boolean
 }
 
 /**
@@ -81,7 +88,7 @@ export interface EntityEditorProps {
  * (name, sheet, long texts, content), its visual identity on a sticky right rail (images, color,
  * status). The chosen color re-tints the whole form live.
  */
-export function EntityEditor({ mode, entityType, entity, worldName, worldId, calendar, campaignToday, initialEventDate, initialTitle, hasOriginEvent, data, action, deleteAction, embedded, fieldReferences }: EntityEditorProps) {
+export function EntityEditor({ mode, entityType, entity, worldName, worldId, calendar, campaignToday, initialEventDate, initialTitle, hasOriginEvent, data, action, deleteAction, embedded, fieldReferences, album = false, interactive = false }: EntityEditorProps) {
   const sheetActions = useContext(SpeciesSheetActions)
   const reportSheetTitle = useContext(SpeciesSheetTitle)
   const formRef = useRef<HTMLFormElement>(null)
@@ -90,10 +97,10 @@ export function EntityEditor({ mode, entityType, entity, worldName, worldId, cal
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [dirty, setDirty] = useState(false)
   const [theme, setTheme] = useState<CharacterTheme>(entity?.theme ?? 'amber')
-  const characterAlbum = entityType.id === 'character' && supportsCover(entityType)
-  const organizationArchive = entityType.id === 'organization'
-  const evidenceWall = entityType.id === 'evidence'
-  const objectBench = entityType.id === 'artifact'
+  const characterAlbum = album && entityType.id === 'character' && supportsCover(entityType)
+  const organizationArchive = interactive && entityType.id === 'organization'
+  const evidenceWall = interactive && entityType.id === 'evidence'
+  const objectBench = interactive && entityType.id === 'artifact'
   const splitEditor = organizationArchive || evidenceWall || objectBench
   const deskEditor = characterAlbum || splitEditor
   const [draftTitle, setDraftTitle] = useState(entity?.title ?? initialTitle ?? '')
@@ -282,7 +289,7 @@ export function EntityEditor({ mode, entityType, entity, worldName, worldId, cal
 
   const visualFields = (
     <aside aria-label="Identidade visual" data-reveal={deskEditor ? undefined : 1}
-      className={cn('flex min-w-0 flex-col', deskEditor || embedded ? 'mt-4 gap-4' : 'gap-8 xl:sticky xl:top-24')}>
+      className={cn('flex min-w-0 flex-col', characterAlbum ? 'mt-6 gap-6' : splitEditor || embedded ? 'mt-4 gap-4' : 'gap-8 xl:sticky xl:top-24')}>
       {!characterAlbum && coverFields}
       {supportsSymbol(entityType) && <ImageField
         name="symbolAssetId"
@@ -305,7 +312,7 @@ export function EntityEditor({ mode, entityType, entity, worldName, worldId, cal
 
   const formActions = (
   <div className={cn("ml-auto flex max-w-full flex-wrap items-center justify-end gap-2", embedded && speciesStyles.editorActions)}>
-    <span className="mr-2 text-xs text-muted-foreground">
+    <span className={cn('mr-2 text-xs text-muted-foreground', !splitEditor && !embedded && 'hidden lg:inline')}>
       <kbd className="rounded border border-border px-1 py-0.5 font-sans text-[0.7rem]">Ctrl</kbd> <kbd className="rounded border border-border px-1 py-0.5 font-sans text-[0.7rem]">S</kbd> para salvar
     </span>
     {deleteAction && entity && <DeleteEntityButton action={deleteAction} label={entity.title}/>}
@@ -457,6 +464,7 @@ export function EntityEditor({ mode, entityType, entity, worldName, worldId, cal
             calendar={calendar}
             titleById={Object.fromEntries(Object.values(data.referenceOptionsByKey).flat().map((option) => [option.id, option.title]))}
             snapshot={studio}
+            album={characterAlbum}
           />
         }}
         onApply={(next) => { setFraming(next); setDirty(true) }}
