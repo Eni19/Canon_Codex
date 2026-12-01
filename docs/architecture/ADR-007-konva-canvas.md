@@ -65,7 +65,8 @@ motor, não o motor.
 - **Quadros migrados, etapa 1 (26/11/2026):** canvas infinito com a câmera do tldraw, cartões de
   registro nas cinco visualizações, texto e setas vinculadas, seleção, alças, desfazer/refazer,
   copiar/colar e os atalhos do tldraw. As fontes do tldraw (Shantell Sans e IBM Plex) são servidas
-  pelo app. A base comum (câmera, geometria, histórico) foi extraída para `src/domain/canvas/`,
+  pelo app; a Shantell Sans fica no repositório (`src/components/boards/fonts/`, OFL), porque o
+  Google passou a entregá-la por uma URL que o `next/font/google` do Turbopack não resolve. A base comum (câmera, geometria, histórico) foi extraída para `src/domain/canvas/`,
   agora que há dois consumidores.
 - **Quadros, etapa 2 (26/11/2026):** desenho livre, borracha, nota, 20 formas geométricas, linha e
   imagem (seletor, arrastar e colar). O traço livre usa `perfect-freehand` (MIT), a biblioteca
