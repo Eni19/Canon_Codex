@@ -4,10 +4,12 @@ import {
   CreateSceneInputSchema,
   SceneGridSchema,
   SceneSchema,
+  UpdateSceneInputSchema,
   type CreateSceneInput,
   type Scene,
   type SceneGrid,
   type SceneSummary,
+  type UpdateSceneInput,
 } from '@/domain/scenes/scene'
 import { newId } from '@/lib/ids'
 import type { SceneRepository } from '@/repositories/contracts/sceneRepository'
@@ -57,6 +59,23 @@ export class SqliteSceneRepository implements SceneRepository {
       updatedAt: now,
     })
     return this.scenes.write(worldId, () => this.scenes.insert(scene))
+  }
+
+  async updateScene(worldId: string, sceneId: string, input: UpdateSceneInput): Promise<Scene> {
+    return this.scenes.write(worldId, () => {
+      const current = this.scenes.get(worldId, sceneId)
+      if (!current) throw new Error(`Scene not found: ${sceneId}`)
+      const data = UpdateSceneInputSchema.parse(input)
+      const next = SceneSchema.parse({
+        ...current,
+        title: data.title,
+        description: data.description || undefined,
+        tags: data.tags,
+        background: { locationId: data.locationId, assetId: data.assetId, width: data.width, height: data.height },
+        updatedAt: new Date().toISOString(),
+      })
+      return this.scenes.update(worldId, sceneId, next)
+    })
   }
 
   async saveScene(worldId: string, sceneId: string, patch: { canvasSnapshot?: unknown; grid?: SceneGrid }): Promise<Scene> {

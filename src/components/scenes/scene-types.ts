@@ -9,3 +9,4 @@ export interface ScenePoiSummary {
   discoveries: Array<{ id: string; approach: string; condition: string; information: string }>
 }
 export interface SceneNavigationSummary { id: string; title: string; locationTitle: string; description?: string; backgroundAssetId: string }
+export interface SceneLocationOption { id: string; title: string; subtitle?: string; coverAssetId?: string; assets: Array<{ id: string; label: string }> }

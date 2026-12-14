@@ -19,4 +19,37 @@ describe('FileSystemSceneRepository', () => {
     expect(copy.grid.enabled).toBe(true)
     expect(await repository.listScenes(worldId)).toHaveLength(2)
   })
+
+  it('updates scene metadata and background while preserving canvasSnapshot and grid', async () => {
+    const locationId = crypto.randomUUID(), assetId = crypto.randomUUID()
+    const scene = await repository.createScene(worldId, { title: 'Entrada', locationId, assetId, width: 1600, height: 900 })
+    const saved = await repository.saveScene(worldId, scene.id, {
+      canvasSnapshot: { format: 'canon-scene-canvas', version: 1, shapes: [] },
+      grid: { ...scene.grid, enabled: true, cellSize: 80 },
+    })
+    const nextLocationId = crypto.randomUUID(), nextAssetId = crypto.randomUUID()
+    const updated = await repository.updateScene(worldId, scene.id, {
+      title: 'Entrada — Noite',
+      description: 'Portão trancado',
+      tags: ['furtividade'],
+      locationId: nextLocationId,
+      assetId: nextAssetId,
+      width: 1920,
+      height: 1080,
+    })
+    expect(updated.title).toBe('Entrada — Noite')
+    expect(updated.description).toBe('Portão trancado')
+    expect(updated.tags).toEqual(['furtividade'])
+    expect(updated.background).toEqual({ locationId: nextLocationId, assetId: nextAssetId, width: 1920, height: 1080 })
+    expect(updated.canvasSnapshot).toEqual(saved.canvasSnapshot)
+    expect(updated.grid).toEqual(saved.grid)
+    expect(updated.createdAt).toBe(scene.createdAt)
+    await expect(repository.updateScene(worldId, crypto.randomUUID(), {
+      title: 'Ausente',
+      locationId: nextLocationId,
+      assetId: nextAssetId,
+      width: 800,
+      height: 600,
+    })).rejects.toThrow('Scene not found')
+  })
 })

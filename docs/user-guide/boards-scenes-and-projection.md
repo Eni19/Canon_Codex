@@ -1,6 +1,6 @@
 # Quadros, cenas e projeção
 
-> **Estado:** implementado · **Última verificação:** 27/11/2026, rótulos em negrito e rotas contra
+> **Estado:** implementado · **Última verificação:** 14/12/2026, rótulos em negrito e rotas contra
 > `src/`, cartões de registro em `src/components/boards/board-render.ts`.
 
 ## Quadro de investigação
@@ -74,6 +74,14 @@ continua guardando o ID mesmo se o registro for movido para a lixeira; nesse cas
 
 A cena guarda o local e o asset de fundo por UUID, além de largura/altura da imagem. Ela começa com
 grade quadrada desativada, célula 70, opacidade 0,25 e encaixe desligado.
+
+## Editar uma cena
+
+Depois de criada, uma cena pode ser editada pelo botão **Editar** no cartão em `/scenes` ou pelo
+botão **Editar cena** na barra superior da cena (nos modos **Preparar** e **Mestrar**). É possível
+alterar nome, local, imagem/mapa, descrição e tags sem perder os tokens nem as configurações da
+grade; quando o local ou a imagem muda, os pontos de interesse do local são reposicionados sobre o
+novo fundo.
 
 ## Preparar e mestrar
 

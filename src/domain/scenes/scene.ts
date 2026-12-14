@@ -23,3 +23,6 @@ export const CreateSceneInputSchema = z.object({
   locationId: z.uuid(), assetId: z.uuid(), width: z.number().positive(), height: z.number().positive(),
 })
 export type CreateSceneInput = z.input<typeof CreateSceneInputSchema>
+
+export const UpdateSceneInputSchema = CreateSceneInputSchema
+export type UpdateSceneInput = z.input<typeof UpdateSceneInputSchema>

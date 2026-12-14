@@ -1,6 +1,6 @@
 # Referência HTTP e Server Actions
 
-> **Estado:** implementado · **Última verificação:** 28/11/2026, todas as rotas de `src/app/api/` e
+> **Estado:** implementado · **Última verificação:** 14/12/2026, todas as rotas de `src/app/api/` e
 > todas as actions exportadas de `src/app/actions/` têm seção aqui; filtros de busca conferidos em
 > `src/app/api/entities/search/route.ts` e `src/services/search/searchEntities.ts`.
 
@@ -387,9 +387,12 @@ O prazo e a limpeza automática estão no [ADR-009](../architecture/ADR-009-tras
 ### Quadros e cenas
 
 createBoardAction e createSceneAction validam os campos do formulário e redirecionam para o
-recurso criado. A cena exige um asset de imagem com dimensões válidas. deleteBoardAction e
-deleteSceneAction fazem exclusão lógica; duplicateSceneAction mantém referências e snapshot com
-novo ID.
+recurso criado. A cena exige um asset de imagem com dimensões válidas. `updateSceneAction(sceneId, formData)`
+atualiza `title`, `description`, `tags` (separadas por vírgula), `locationId` e `assetId` (com
+dimensões do asset ou preservando as atuais quando a imagem da cena não muda), mantém o
+`canvasSnapshot` e a `grid` existentes, revalida `/scenes` e `/scenes/<sceneId>` e retorna
+`{ ok: true } | { ok: false, error }`. deleteBoardAction e deleteSceneAction fazem exclusão lógica;
+duplicateSceneAction mantém referências e snapshot com novo ID.
 
 ### Playlists
 

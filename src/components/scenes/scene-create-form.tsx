@@ -7,8 +7,9 @@ import { CardPickerField } from '@/components/ui/card-picker'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import type { SceneLocationOption } from './scene-types'
 
-export interface SceneLocationOption { id: string; title: string; subtitle?: string; coverAssetId?: string; assets: Array<{ id: string; label: string }> }
+export type { SceneLocationOption }
 export function SceneCreateForm({ locations }: { locations: SceneLocationOption[] }) {
   const [locationId, setLocationId] = useState(locations[0]?.id ?? '')
   const locationItems = useMemo(() => locations.map((l) => ({ id: l.id, title: l.title, subtitle: l.subtitle, imageAssetId: l.coverAssetId ?? l.assets[0]?.id })), [locations])

@@ -1,7 +1,7 @@
 import 'server-only'
 import { readdir, rename } from 'node:fs/promises'
 import path from 'node:path'
-import { SCENE_SCHEMA_VERSION, SceneGridSchema, SceneSchema, CreateSceneInputSchema, type CreateSceneInput, type Scene, type SceneSummary, type SceneGrid } from '@/domain/scenes/scene'
+import { SCENE_SCHEMA_VERSION, SceneGridSchema, SceneSchema, CreateSceneInputSchema, UpdateSceneInputSchema, type CreateSceneInput, type Scene, type SceneSummary, type SceneGrid, type UpdateSceneInput } from '@/domain/scenes/scene'
 import { atomicWriteJson, ensureDir, pathExists, readJsonFile } from '@/lib/fs/atomicWrite'
 import { getSceneDir, getSceneJsonPath, getScenesDir, getTrashDir } from '@/lib/fs/paths'
 import { newId } from '@/lib/ids'
@@ -23,6 +23,16 @@ export class FileSystemSceneRepository implements SceneRepository {
     const scene = SceneSchema.parse({ schemaVersion: SCENE_SCHEMA_VERSION, id: newId(), worldId, title: data.title, description: data.description || undefined, tags: data.tags, background: { locationId: data.locationId, assetId: data.assetId, width: data.width, height: data.height }, grid: { enabled: false, type: 'square', cellSize: 70, offsetX: 0, offsetY: 0, opacity: .25, snapTokens: false }, canvasSnapshot: null, createdAt: now, updatedAt: now })
     const worldDir = await resolveWorldDir(worldId)
     await withWorldWriteLock(worldDir, () => atomicWriteJson(getSceneJsonPath(worldDir, scene.id), scene)); return scene
+  }
+  async updateScene(worldId: string, sceneId: string, input: UpdateSceneInput): Promise<Scene> {
+    const worldDir = await resolveWorldDir(worldId)
+    return withWorldWriteLock(worldDir, async () => {
+      const current = await this.read(worldDir, sceneId)
+      if (!current) throw new Error(`Scene not found: ${sceneId}`)
+      const data = UpdateSceneInputSchema.parse(input)
+      const next = SceneSchema.parse({ ...current, title: data.title, description: data.description || undefined, tags: data.tags, background: { locationId: data.locationId, assetId: data.assetId, width: data.width, height: data.height }, updatedAt: new Date().toISOString() })
+      await atomicWriteJson(getSceneJsonPath(worldDir, sceneId), next); return next
+    })
   }
   async saveScene(worldId: string, sceneId: string, patch: { canvasSnapshot?: unknown; grid?: SceneGrid }) {
     const worldDir = await resolveWorldDir(worldId)
