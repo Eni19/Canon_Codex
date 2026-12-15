@@ -8,6 +8,7 @@ import { discardWorldAction, restoreWorldAction } from '@/app/actions/trash'
 import { TrashItemActions } from '@/components/trash/trash-item-actions'
 import type { World } from '@/domain/worlds/world'
 import { Button } from '@/components/ui/button'
+import { WorldExportButton } from '@/components/wiki/world-export-button'
 import { CreateWorldDialog, ImportWorldDialog } from '@/components/wiki/world-library-dialogs'
 import { WorldManageDialog } from '@/components/wiki/world-manage-dialog'
 import { cn } from '@/lib/utils'
@@ -44,7 +45,7 @@ export function CodexLauncher({ worlds, activeWorldId, missingWorldMetadata = []
       <nav className="flex-1 overflow-y-auto px-2 py-3">
         <RailHeading first>Biblioteca</RailHeading>
         <RailButton onClick={() => setPanel('create')} icon={<Plus className="size-4"/>}>Criar Codex</RailButton>
-        <RailButton onClick={() => setPanel('import')} icon={<FolderInput className="size-4"/>}>Carregar pasta</RailButton>
+        <RailButton onClick={() => setPanel('import')} icon={<FolderInput className="size-4"/>}>Importar mundo</RailButton>
 
       </nav>
 
@@ -79,9 +80,9 @@ export function CodexLauncher({ worlds, activeWorldId, missingWorldMetadata = []
                     {others.map((world, index) => <WorldRow key={world.id} world={world} index={index} onManage={() => setManagedWorld(world)}/>)}
                   </ul>
                 : <div className={cn('mt-4 flex items-center justify-between gap-6 rounded-lg bg-surface px-6 py-5', enter)} style={stagger(1)}>
-                    <p className="text-sm text-muted-foreground">Nenhum outro mundo por enquanto. Comece um do zero ou traga uma pasta de outro Codex.</p>
+                    <p className="text-sm text-muted-foreground">Nenhum outro mundo por enquanto. Comece um do zero ou importe um mundo de outro Codex.</p>
                     <div className="flex shrink-0 gap-2">
-                      <Button variant="outline" onClick={() => setPanel('import')}><FolderInput/>Carregar pasta</Button>
+                      <Button variant="outline" onClick={() => setPanel('import')}><FolderInput/>Importar mundo</Button>
                       <Button onClick={() => setPanel('create')}><Plus/>Criar Codex</Button>
                     </div>
                   </div>}
@@ -153,7 +154,7 @@ function EmptyLibrary({ onCreate, onImport }: { onCreate: () => void; onImport: 
 
         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
           <Button size="lg" onClick={onCreate} className="gap-2 px-4"><Plus/>Criar primeiro Codex</Button>
-          <Button size="lg" variant="outline" onClick={onImport} className="gap-2 px-4"><FolderInput/>Carregar pasta</Button>
+          <Button size="lg" variant="outline" onClick={onImport} className="gap-2 px-4"><FolderInput/>Importar mundo</Button>
         </div>
         <p className="mt-6 text-xs text-muted-foreground">Seus mundos ficam salvos em pastas locais no seu dispositivo.</p>
       </div>
@@ -176,6 +177,7 @@ function ActiveWorld({ world, onManage }: { world: World; onManage: () => void }
         <p className="mt-4 text-xs text-muted-foreground tabular-nums">Atualizado em {dateFormat.format(new Date(world.updatedAt))}</p>
       </div>
       <div className="flex shrink-0 items-center gap-2">
+        <WorldExportButton worldId={world.id} worldName={world.name} size="icon-lg"/>
         <Button variant="ghost" size="icon-lg" onClick={onManage} aria-label={'Gerenciar ' + world.name} title="Gerenciar"><Settings2/></Button>
         <form action={openWorldAction}>
           <input type="hidden" name="worldId" value={world.id}/>
@@ -194,11 +196,12 @@ function ContinueButton() {
 }
 
 function WorldRow({ world, index, onManage }: { world: World; index: number; onManage: () => void }) {
-  return <li className={cn('grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1 border-b border-border pr-1', enter)} style={stagger(index + 1)}>
+  return <li className={cn('grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-1 border-b border-border pr-1', enter)} style={stagger(index + 1)}>
     <form action={openWorldAction} className="min-w-0">
       <input type="hidden" name="worldId" value={world.id}/>
       <OpenWorldButton world={world}/>
     </form>
+    <WorldExportButton worldId={world.id} worldName={world.name} className="text-muted-foreground"/>
     <Button variant="ghost" size="icon" onClick={onManage} aria-label={'Gerenciar ' + world.name} title="Gerenciar" className="text-muted-foreground"><Settings2/></Button>
   </li>
 }

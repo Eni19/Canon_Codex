@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { WorldExportButton } from '@/components/wiki/world-export-button'
 import { FormError, SubmitButton } from '@/components/wiki/world-library-dialogs'
 
 const initialState: WorldLibraryActionState = {}
@@ -32,6 +33,15 @@ export function WorldManageDialog({ world, onClose }: { world: World; onClose: (
           <SubmitButton pending={pending} pendingLabel="Salvando…">Salvar novo nome</SubmitButton>
         </div>
       </form>
+      <div className="flex items-center justify-between gap-4 border-t border-border pt-4">
+        <div>
+          <p className="text-sm font-medium">Exportar este Codex</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Baixa um arquivo .zip com os dados ativos do mundo.</p>
+        </div>
+        <WorldExportButton worldId={world.id} worldName={world.name} variant="outline" size="default">
+          Exportar .zip
+        </WorldExportButton>
+      </div>
       <form
         action={action}
         className="-mx-6 -mb-6 flex items-center justify-between gap-4 rounded-b-xl border-t border-border bg-destructive/5 px-6 py-4"

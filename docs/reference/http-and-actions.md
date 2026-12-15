@@ -2,7 +2,8 @@
 
 > **Estado:** implementado · **Última verificação:** 14/12/2026, todas as rotas de `src/app/api/` e
 > todas as actions exportadas de `src/app/actions/` têm seção aqui; filtros de busca conferidos em
-> `src/app/api/entities/search/route.ts` e `src/services/search/searchEntities.ts`.
+> `src/app/api/entities/search/route.ts` e `src/services/search/searchEntities.ts`; exportação e
+> importação de mundos conferidas em `src/app/api/worlds/`.
 
 Estas são interfaces internas da aplicação. O SQLite é o driver padrão. Detalhes de caminhos e
 escritas de arquivos nesta referência descrevem o driver legado. Elas usam o mundo ativo
@@ -59,6 +60,20 @@ ser JSON.
 `GET /api/calendar-pdf?year=<ano>&worldId=<id>` responde com um PDF para download do ano
 selecionado para o mundo ativo. Retorna 400 para ano inválido, 409 quando o ID diverge do mundo
 ativo e 422 para anos com mais de 5.000 dias. O arquivo usa `Cache-Control: private, no-store`.
+
+### Exportação e importação de mundos
+
+- `GET /api/worlds/[worldId]/export`: exporta os dados ativos do mundo (`world.json`, `entities/`,
+  `assets/`, `boards/`, `scenes/`, `playlists/` e `relationship-graph.json`) em um arquivo `.zip`
+  no formato de pasta reconhecido pelo Canon Codex, sem lixeira, históricos ou índice semântico.
+  Retorna `400` para UUID inválido, `404` quando o mundo não existe ou está na lixeira e `200` com
+  `Content-Type: application/zip` e `Cache-Control: private, no-store`.
+- `POST /api/worlds/import`: recebe `multipart/form-data` com `mode=zip` (`file`) ou
+  `mode=directory` (`files` e `paths` paralelos). Valida caminhos contra traversal, desempacota em
+  diretório temporário e importa via `importWorldsFromFolder`, rejeitando IDs já existentes na
+  biblioteca ou na lixeira. Em sucesso, define o cookie `canon-codex-world` com o primeiro mundo
+  importado, revalida `/` e responde `200 { worlds: [{ id, name }] }`; em erro de pacote ou
+  validação responde `400 { error }`.
 
 ### POST /api/assets
 

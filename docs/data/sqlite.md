@@ -1,7 +1,8 @@
 # Armazenamento em SQLite
 
-> **Estado:** implementado · **Última verificação:** 29/11/2026, tabelas em
-> `src/repositories/sqlite/schema.ts` e comandos `preview`, `import` e `backup` de
+> **Estado:** implementado · **Última verificação:** 14/12/2026, tabelas em
+> `src/repositories/sqlite/schema.ts`, exportação/importação de mundos em
+> `src/services/worlds/worldPackage.ts` e comandos `preview`, `import` e `backup` de
 > `scripts/sqlite-storage.ts`.
 
 SQLite é o driver padrão. Uma biblioteca usa um arquivo `canon-codex.sqlite`, que reúne os
@@ -32,13 +33,13 @@ de revisão, como um ID duplicado, um original ausente ou uma operação de cale
 Uma pasta dentro de `worlds/` que não tem `world.json` não interrompe a prévia nem a importação:
 ela é pulada sem alterações, gera um aviso `pasta ignorada` no terminal e aparece na lista
 `ignoradas` do resumo, com o caminho e o motivo. Confira essa lista antes de ativar o banco, porque
-um mundo cujo `world.json` se perdeu fica fora do SQLite. **Carregar pasta**, na interface, também
+um mundo cujo `world.json` se perdeu fica fora do SQLite. **Importar mundo**, na interface, também
 desconsidera subpastas sem `world.json`, mas sem listá-las; se nenhuma tiver o arquivo, avisa que
 nenhum mundo válido foi encontrado.
 A importação valida um banco temporário antes de publicar o destino. A origem permanece disponível para inspeção e para
 operar com `PERSISTENCE_DRIVER=filesystem`. A biblioteca antiga contém o estado até a migração.
-Edições posteriores existem apenas no SQLite. **Carregar pasta** continua disponível na interface
-para adicionar um ou mais mundos ativos do formato antigo.
+Edições posteriores existem apenas no SQLite. **Importar mundo** continua disponível na interface
+para adicionar um ou mais mundos ativos via `.zip`, seleção de pasta ou caminho local.
 
 Para ativar o banco importado, use estas variáveis em `.env.local`.
 
@@ -59,7 +60,8 @@ condições de publicação da importação. Para restaurar, preserve o backup o
 com o mesmo comando e aponte `SQLITE_DATABASE_PATH` para essa cópia. Abra a biblioteca e confira
 mundos, imagens e documentos. Para mover a biblioteca inteira a outra instalação, use o backup.
 O backup é a única forma de recuperar o que já saiu da lixeira depois do prazo de 7 dias.
-O aplicativo ainda não oferece exportação de um mundo isolado em formato legado.
+Para exportar um mundo isolado (apenas dados ativos, em `.zip` no formato de pasta padrão), use o
+botão de exportação na biblioteca (`/`).
 
 ## Schema e leitura de artigos
 

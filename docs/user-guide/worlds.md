@@ -1,6 +1,8 @@
 # Mundos e biblioteca
 
-> **Estado:** implementado · **Última verificação:** 29/11/2026, álbum de personagens e catálogos interativos em
+> **Estado:** implementado · **Última verificação:** 14/12/2026, exportação e importação de mundos em
+> `src/components/wiki/codex-launcher.tsx`, `src/components/wiki/world-library-dialogs.tsx` e
+> `src/components/wiki/world-manage-dialog.tsx`; álbum de personagens e catálogos interativos em
 > `src/components/wiki/codex-settings-dialog.tsx`; em 27/11/2026, rótulos em negrito contra os textos
 > de `src/`.
 
@@ -9,11 +11,11 @@
 Abra `/`. A biblioteca lista os mundos ativos: o mundo ativo aparece em
 destaque, com o botão **Continuar**, e os demais ficam em **Outros mundos**, do atualizado mais
 recentemente ao mais antigo. Escolha **Continuar** ou clique no nome de um mundo para gravar o cookie
-`canon-codex-world` e abrir `/codex`. A barra lateral da biblioteca reúne as ações **Criar Codex**,
-**Carregar pasta** e os atlas incluídos.
+`canon-codex-world` e abrir `/codex`. A barra lateral da biblioteca reúne as ações **Criar Codex** e
+**Importar mundo**.
 
 Se não houver mundo, `/` ainda abre a biblioteca sem exigir um mundo ativo. Use **Criar Codex**
-ou **Carregar pasta** no estado vazio para começar. Na primeira abertura de um banco novo, a biblioteca cria o mundo inicial `Canon Codex` com 17
+ou **Importar mundo** no estado vazio para começar. Na primeira abertura de um banco novo, a biblioteca cria o mundo inicial `Canon Codex` com 17
 tipos. Para uma biblioteca antiga, veja a [migração para SQLite](../data/sqlite.md).
 
 No driver legado, se uma pasta de mundo estiver sem `world.json`, a biblioteca exibe um aviso com o nome da pasta
@@ -171,18 +173,23 @@ bissexto desse calendário corresponder a 29 de fevereiro e ajusta os dias da se
 normal aplica a migração em memória. A importação grava o `world.json` já migrado na cópia local, e
 uma alteração feita na tela grava o calendário validado de forma atômica.
 
-## Importar uma pasta
+## Exportar um mundo
 
-1. Na barra lateral da biblioteca, selecione **Carregar pasta**.
-2. Informe uma pasta que contenha `world.json` ou a raiz de outro Canon Codex. Também são
-   reconhecidos `workspace/worlds/` e `worlds/` dentro da pasta escolhida.
-3. Use uma cópia privada ou um backup; a aplicação copia a fonte para sua biblioteca e não move a
-   origem.
-4. Escolha **Importar e abrir**.
+1. Na biblioteca (`/`), clique no ícone de exportação na linha do mundo (ou no destaque do mundo ativo), ou abra **Gerenciar** e escolha **Exportar .zip**.
+2. O navegador baixa um arquivo `<slug>.zip` contendo `world.json`, `entities/`, `assets/`, `boards/`, `scenes/`, `playlists/` e `relationship-graph.json`.
 
-O importador aceita vários mundos ativos encontrados na raiz. Ele rejeita documentos inválidos,
-pasta ausente e IDs duplicados. Em colisão de slug, o mundo importado recebe um sufixo e mantém
-o `World.id`.
+A exportação inclui apenas os dados ativos do mundo: itens na lixeira, históricos de conversão do calendário e o índice semântico derivado não entram no `.zip`.
+
+## Importar um mundo
+
+1. Na barra lateral da biblioteca (ou no estado vazio), selecione **Importar mundo**.
+2. Escolha uma das três origens:
+   - **Arquivo .zip**: selecione um pacote `.zip` exportado pelo Canon Codex;
+   - **Pasta**: selecione pelo navegador a pasta que contém `world.json` ou a raiz (`worlds/` / `workspace/worlds/`) de outro Canon Codex;
+   - **Caminho**: informe o caminho local da pasta no dispositivo.
+3. Escolha **Importar e abrir**.
+
+O importador aceita vários mundos ativos encontrados na raiz. Ele rejeita pacotes corrompidos, documentos inválidos, pasta ausente e IDs já existentes na biblioteca ou na lixeira. Em colisão de slug, o mundo importado recebe um sufixo e mantém o `World.id`.
 
 ## Renomear e remover
 
@@ -200,5 +207,5 @@ só o [backup](../data/sqlite.md#backup-e-restauração) recupera.
 
 - O cookie seleciona contexto; não identifica usuário nem impede acesso a quem consegue acessar o
   processo local.
-- Não há sincronização entre computadores, colaboração ou importação por upload HTTP.
+- Não há sincronização entre computadores ou colaboração em rede.
 - Alterar o caminho de workspace exige reiniciar o servidor para que o processo leia a nova variável.

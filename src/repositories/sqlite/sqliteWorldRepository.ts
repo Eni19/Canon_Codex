@@ -1,12 +1,16 @@
 import 'server-only'
+import { AssetSchema, AssetVariantSchema } from '@/domain/assets/asset'
+import { BoardDocumentSchema } from '@/domain/boards/board'
 import { WorldPreferencesSchema, normalizeWorldPreferences, type WorldPreferences } from '@/domain/worlds/worldPreferences'
+import { ContentDocumentSchema, type ContentDocument } from '@/domain/content/contentDocument'
 import { EntityPatchSchema, EntitySchema, type EntityPatch, type NewEntityInput } from '@/domain/entities/entity'
-import type { ContentDocument } from '@/domain/content/contentDocument'
+import { PlaylistSchema } from '@/domain/playlists/playlist'
 import { indexGraphFolders, InvalidFolderMemberError } from '@/domain/relations/graphFolders'
 import { emptyGraphSettings, GraphSettingsSchema, parseGraphSettings, type GraphSettings } from '@/domain/relations/graphSettings'
 import {
   NewRelationInputSchema, RelationChangesSchema, RelationSchema, type NewRelationInput, type Relation, type RelationChanges,
 } from '@/domain/relations/relation'
+import { SceneSchema } from '@/domain/scenes/scene'
 import { createDefaultWorldSeed } from '@/domain/worlds/defaultWorldSeed'
 import { WorldSchema, type World } from '@/domain/worlds/world'
 import { validateCalendarDateValue } from '@/domain/worlds/calendar-date'
@@ -99,6 +103,81 @@ export class SqliteWorldRepository implements WorldRepository {
       const imported = sources.map((source) => this.importWorld(source, freshLibrary))
       this.markInitialized()
       return imported
+    })
+  }
+
+  /** Reads all active records, content, timelines, assets, boards, scenes, playlists, and graph settings for export. */
+  exportActiveWorld(worldId: string): LegacyWorld {
+    return this.db.read(() => {
+      const world = this.readWorld(worldId)
+      const entities = this.records.list(worldId)
+      const contentStmt = this.db.connection.prepare(
+        'SELECT content FROM entities WHERE world_id = ? AND id = ? AND deleted_at IS NULL',
+      )
+      const timelineStmt = this.db.connection.prepare(
+        'SELECT 1 FROM timelines WHERE world_id = ? AND id = ?',
+      )
+      const exportedEntities: LegacyWorld['entities'] = entities.map((entity) => {
+        const contentRow = contentStmt.get(worldId, entity.id) as { content: string | null } | undefined
+        const content = contentRow?.content
+          ? ContentDocumentSchema.parse(JSON.parse(String(contentRow.content)))
+          : null
+        const timeline = entity.type === 'timeline' && timelineStmt.get(worldId, entity.id)
+          ? this.timelines.read(worldId, entity.id)
+          : null
+        return { entity, content, timeline, deletedAt: null }
+      })
+
+      const assetRows = this.db.connection.prepare(
+        'SELECT document FROM assets WHERE world_id = ? AND deleted_at IS NULL ORDER BY id',
+      ).all(worldId) as { document: string }[]
+      const variantStmt = this.db.connection.prepare(
+        'SELECT variant, mime_type AS mimeType, bytes FROM asset_variants WHERE world_id = ? AND asset_id = ? ORDER BY variant',
+      )
+      const assets: LegacyWorld['assets'] = assetRows.map((row) => {
+        const asset = AssetSchema.parse(JSON.parse(String(row.document)))
+        const variantRows = variantStmt.all(worldId, asset.id) as {
+          variant: string
+          mimeType: string
+          bytes: Uint8Array
+        }[]
+        const variants = variantRows.map((variantRow) => ({
+          variant: AssetVariantSchema.parse(variantRow.variant),
+          mimeType: String(variantRow.mimeType),
+          readBytes: () => new Uint8Array(variantRow.bytes),
+        }))
+        return { asset, variants, deletedAt: null }
+      })
+
+      const boards = (this.db.connection.prepare(
+        'SELECT document FROM boards WHERE world_id = ? AND deleted_at IS NULL ORDER BY id',
+      ).all(worldId) as { document: string }[])
+        .map((row) => ({ document: BoardDocumentSchema.parse(JSON.parse(String(row.document))), deletedAt: null }))
+      const scenes = (this.db.connection.prepare(
+        'SELECT document FROM scenes WHERE world_id = ? AND deleted_at IS NULL ORDER BY id',
+      ).all(worldId) as { document: string }[])
+        .map((row) => ({ document: SceneSchema.parse(JSON.parse(String(row.document))), deletedAt: null }))
+      const playlists = (this.db.connection.prepare(
+        'SELECT document FROM playlists WHERE world_id = ? AND deleted_at IS NULL ORDER BY id',
+      ).all(worldId) as { document: string }[])
+        .map((row) => ({ document: PlaylistSchema.parse(JSON.parse(String(row.document))), deletedAt: null }))
+
+      const graphRow = this.db.connection.prepare(
+        'SELECT document FROM graph_settings WHERE world_id = ?',
+      ).get(worldId) as { document: string } | undefined
+      const graphSettings = graphRow ? parseGraphSettings(JSON.parse(String(graphRow.document))) : null
+
+      return {
+        world,
+        deletedAt: null,
+        entities: exportedEntities,
+        assets,
+        boards,
+        scenes,
+        playlists,
+        histories: [],
+        graphSettings,
+      }
     })
   }
 

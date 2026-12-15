@@ -1,6 +1,7 @@
 # Backup, restauração, importação e descarte
 
-> **Estado:** implementado · **Última verificação:** 28/11/2026, schema do índice e comando `backup` de
+> **Estado:** implementado · **Última verificação:** 14/12/2026, exportação/importação em `.zip` em
+> `src/services/worlds/worldPackage.ts`, schema do índice e comando `backup` de
 > `scripts/sqlite-storage.ts`; o ensaio de restauração do filesystem é de 23/09/2026.
 
 Para o driver padrão, siga o [backup e a restauração do SQLite](sqlite.md#backup-e-restauração).
@@ -68,9 +69,11 @@ mundos. Se copiou apenas uma pasta de mundo, coloque-a em
 navegador; abra `/` e clique no mundo desejado. Se o cookie não encontrar o ID, o código usa o
 primeiro mundo disponível.
 
-Outra opção é usar a interface **Carregar pasta** em `/`: informe a pasta que contém
-`world.json` ou a raiz de outro Canon Codex. A aplicação copia o mundo para a biblioteca, ajusta o
-slug de diretório em caso de colisão e preserva o `World.id`.
+Outra opção é usar a interface **Importar mundo** em `/`: selecione um arquivo `.zip` exportado,
+escolha pelo navegador a pasta que contém `world.json` (ou a raiz de outro Canon Codex) ou informe
+o caminho local. A aplicação copia os dados para a biblioteca, ajusta o slug em caso de colisão e
+preserva o `World.id`. Para gerar um `.zip` de um mundo ativo pela interface, use o botão de
+exportação na tela inicial (`/`).
 
 Se você arquivou uma pasta incompleta pelo aviso da biblioteca, os arquivos ficam em
 `trash/worlds/<nome>-<sufixo>/` no diretório de dados. Trabalhe sobre uma cópia dessa pasta e
