@@ -1,7 +1,8 @@
 # Quadros, cenas e projeção
 
 > **Estado:** implementado · **Última verificação:** 14/12/2026, rótulos em negrito e rotas contra
-> `src/`, cartões de registro em `src/components/boards/board-render.ts`.
+> `src/`, ordenação de cenas em `src/domain/scenes/sceneOrder.ts`, e cartões de registro em
+> `src/components/boards/board-render.ts`.
 
 ## Quadro de investigação
 
@@ -73,6 +74,8 @@ continua guardando o ID mesmo se o registro for movido para a lixeira; nesse cas
 4. Escolha **Criar cena**.
 
 A cena guarda o asset de fundo (e, quando informado, o local vinculado) por UUID, além de largura/altura da imagem. Ela começa com grade quadrada desativada, célula 70, opacidade 0,25 e encaixe desligado.
+
+Em `/scenes`, as cenas são listadas por padrão em ordem alfabética natural (**A–Z**); use os botões **Ordenar** acima da grade para alternar entre **A–Z**, **Z–A**, **Recentes** e **Antigas**. A escolha fica salva no navegador e também ordena a lista de **Trocar cena** dentro de uma cena aberta.
 
 ## Editar uma cena
 
