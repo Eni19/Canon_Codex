@@ -149,7 +149,7 @@ _Evitar_: board, mural, grafo.
 _No código_: `BoardDocument`.
 
 **Cena**:
-Mapa de jogo baseado na imagem de um local, com grade, tokens e pontos de interesse.
+Mapa de jogo baseado na imagem de um local ou em uma imagem própria, com grade, tokens e (quando usa a imagem do local associado) pontos de interesse.
 _Evitar_: mapa, quadro.
 _No código_: `Scene`.
 

@@ -402,12 +402,13 @@ O prazo e a limpeza automática estão no [ADR-009](../architecture/ADR-009-tras
 ### Quadros e cenas
 
 createBoardAction e createSceneAction validam os campos do formulário e redirecionam para o
-recurso criado. A cena exige um asset de imagem com dimensões válidas. `updateSceneAction(sceneId, formData)`
-atualiza `title`, `description`, `tags` (separadas por vírgula), `locationId` e `assetId` (com
-dimensões do asset ou preservando as atuais quando a imagem da cena não muda), mantém o
-`canvasSnapshot` e a `grid` existentes, revalida `/scenes` e `/scenes/<sceneId>` e retorna
-`{ ok: true } | { ok: false, error }`. deleteBoardAction e deleteSceneAction fazem exclusão lógica;
-duplicateSceneAction mantém referências e snapshot com novo ID.
+recurso criado. A cena exige um asset de imagem com dimensões válidas e aceita `locationId`
+opcional. `updateSceneAction(sceneId, formData)` atualiza `title`, `description`, `tags` (separadas
+por vírgula), `locationId` (opcional) e `assetId` (com dimensões do asset ou preservando as atuais
+quando a imagem da cena não muda), mantém o `canvasSnapshot` e a `grid` existentes, revalida
+`/scenes` e `/scenes/<sceneId>` e retorna `{ ok: true } | { ok: false, error }`. deleteBoardAction e
+deleteSceneAction fazem exclusão lógica; duplicateSceneAction mantém referências e snapshot com
+novo ID.
 
 ### Playlists
 

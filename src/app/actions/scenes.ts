@@ -12,7 +12,8 @@ export async function createSceneAction(formData: FormData) {
   const world = await getCurrentWorld(), assetId = String(formData.get('assetId') ?? '')
   const asset = await getAssetStore().getAsset(world.id, assetId)
   if (!asset?.width || !asset.height) throw new Error('A imagem escolhida não possui dimensões válidas')
-  const scene = await getSceneRepository().createScene(world.id, { title: String(formData.get('title') ?? ''), description: String(formData.get('description') ?? ''), tags: tags(formData.get('tags')), locationId: String(formData.get('locationId') ?? ''), assetId, width: asset.width, height: asset.height })
+  const locationId = String(formData.get('locationId') ?? '').trim() || undefined
+  const scene = await getSceneRepository().createScene(world.id, { title: String(formData.get('title') ?? ''), description: String(formData.get('description') ?? ''), tags: tags(formData.get('tags')), locationId, assetId, width: asset.width, height: asset.height })
   revalidatePath('/scenes'); redirect(`/scenes/${scene.id}`)
 }
 export async function updateSceneAction(sceneId: string, formData: FormData): Promise<UpdateSceneActionResult> {
@@ -25,7 +26,7 @@ export async function updateSceneAction(sceneId: string, formData: FormData): Pr
   if (!title) return { ok: false, error: 'Informe um nome para a cena.' }
 
   const description = String(formData.get('description') ?? '').trim()
-  const locationId = String(formData.get('locationId') ?? '')
+  const locationId = String(formData.get('locationId') ?? '').trim() || undefined
   const assetId = String(formData.get('assetId') ?? '')
   const asset = assetId ? await getAssetStore().getAsset(world.id, assetId) : null
 

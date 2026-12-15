@@ -22,6 +22,7 @@ export type SceneView = {
   mode: SceneMode
   entities: Map<string, SceneEntitySummary>
   pois: Map<string, ScenePoiSummary>
+  poisEnabled: boolean
   grid: SceneGrid
   presentationPoisVisible: boolean
 }
@@ -302,6 +303,7 @@ export function createSceneEditor(host: HTMLElement, options: {
   }
 
   const drawPoi = (ctx: CanvasRenderingContext2D, marker: ScenePoiMarker) => {
+    if (!view.poisEnabled) return
     const hidden = marker.visibility === 'hidden'
     if (view.mode === 'presentation' && (hidden || !view.presentationPoisVisible)) return
     const poi = view.pois.get(marker.poiId)
@@ -730,7 +732,7 @@ export function createSceneEditor(host: HTMLElement, options: {
         if (ended.shift && ended.wasSelected) setSelection(selectedIds.filter((id) => id !== ended.targetId))
         else if (!ended.shift && ended.wasSelected) setSelection([ended.targetId])
       } else if (!ended.shift) setSelection([])
-      const poi = shapesAt(page).find((shape): shape is ScenePoiMarker => shape.kind === 'poi')
+      const poi = view.poisEnabled ? shapesAt(page).find((shape): shape is ScenePoiMarker => shape.kind === 'poi') : undefined
       if (poi) callbacks.openPoi(poi.poiId)
     }
     if (snapRoundTokens()) commit()

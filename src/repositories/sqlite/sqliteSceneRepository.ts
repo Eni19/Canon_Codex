@@ -52,7 +52,7 @@ export class SqliteSceneRepository implements SceneRepository {
       title: data.title,
       description: data.description || undefined,
       tags: data.tags,
-      background: { locationId: data.locationId, assetId: data.assetId, width: data.width, height: data.height },
+      background: { ...(data.locationId ? { locationId: data.locationId } : {}), assetId: data.assetId, width: data.width, height: data.height },
       grid: { enabled: false, type: 'square', cellSize: 70, offsetX: 0, offsetY: 0, opacity: 0.25, snapTokens: false },
       canvasSnapshot: null,
       createdAt: now,
@@ -71,7 +71,7 @@ export class SqliteSceneRepository implements SceneRepository {
         title: data.title,
         description: data.description || undefined,
         tags: data.tags,
-        background: { locationId: data.locationId, assetId: data.assetId, width: data.width, height: data.height },
+        background: { ...(data.locationId ? { locationId: data.locationId } : {}), assetId: data.assetId, width: data.width, height: data.height },
         updatedAt: new Date().toISOString(),
       })
       return this.scenes.update(worldId, sceneId, next)

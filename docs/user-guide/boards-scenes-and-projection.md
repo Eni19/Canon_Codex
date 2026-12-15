@@ -67,28 +67,30 @@ continua guardando o ID mesmo se o registro for movido para a lixeira; nesse cas
 
 ## Criar uma cena
 
-1. Antes, edite um **Local** e importe ao menos uma imagem de capa ou galeria.
-2. Abra `/scenes` e escolha **Preparar nova cena**.
-3. Informe nome, local, imagem/mapa, descrição e tags.
+1. Abra `/scenes` e escolha **Preparar nova cena**.
+2. Informe o nome da cena e, se desejar, selecione um **Local (opcional)** — descrição e tags também são opcionais.
+3. Em **Origem da imagem**, escolha uma imagem cadastrada no local selecionado (**Imagem do local**) ou envie uma imagem do seu dispositivo (**Imagem própria**). Quando não há local selecionado ou o local ainda não possui imagens, o envio de imagem própria fica disponível diretamente.
 4. Escolha **Criar cena**.
 
-A cena guarda o local e o asset de fundo por UUID, além de largura/altura da imagem. Ela começa com
-grade quadrada desativada, célula 70, opacidade 0,25 e encaixe desligado.
+A cena guarda o asset de fundo (e, quando informado, o local vinculado) por UUID, além de largura/altura da imagem. Ela começa com grade quadrada desativada, célula 70, opacidade 0,25 e encaixe desligado.
 
 ## Editar uma cena
 
 Depois de criada, uma cena pode ser editada pelo botão **Editar** no cartão em `/scenes` ou pelo
 botão **Editar cena** na barra superior da cena (nos modos **Preparar** e **Mestrar**). É possível
-alterar nome, local, imagem/mapa, descrição e tags sem perder os tokens nem as configurações da
-grade; quando o local ou a imagem muda, os pontos de interesse do local são reposicionados sobre o
-novo fundo.
+alterar nome, local (inclusive removê-lo), imagem/mapa (do local ou imagem própria), descrição e tags
+sem perder os tokens nem as configurações da grade; quando o local ou a imagem muda para uma imagem
+do local, os pontos de interesse do local são reposicionados sobre o novo fundo. Quando a cena não
+usa uma imagem do local vinculado, os pontos de interesse ficam ocultos.
 
 ## Preparar e mestrar
 
 Na cena, use **Preparar** para adicionar tokens de personagem, criatura, organização, evidência e
 objeto. Você pode mover, redimensionar, alternar entre recorte e círculo, inverter, travar,
-ocultar/revelar, ordenar camadas e configurar a grade. Pontos de interesse vêm dos pontos do local;
-no modo **Mestrar**, revele-os individualmente ou todos e revele descobertas progressivamente.
+ocultar/revelar, ordenar camadas e configurar a grade. Pontos de interesse aparecem quando a cena usa
+uma imagem do local vinculado; no modo **Mestrar**, revele-os individualmente ou todos e revele
+descobertas progressivamente. Se a cena estiver sem local ou usando uma imagem própria, os pontos de
+interesse do local não são exibidos no mapa, nos painéis nem na projeção.
 
 ### Mexer no canvas da cena
 

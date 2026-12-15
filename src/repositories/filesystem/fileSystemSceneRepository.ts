@@ -20,7 +20,7 @@ export class FileSystemSceneRepository implements SceneRepository {
   async getScene(worldId: string, sceneId: string) { return this.read(await resolveWorldDir(worldId), sceneId) }
   async createScene(worldId: string, input: CreateSceneInput) {
     const data = CreateSceneInputSchema.parse(input), now = new Date().toISOString()
-    const scene = SceneSchema.parse({ schemaVersion: SCENE_SCHEMA_VERSION, id: newId(), worldId, title: data.title, description: data.description || undefined, tags: data.tags, background: { locationId: data.locationId, assetId: data.assetId, width: data.width, height: data.height }, grid: { enabled: false, type: 'square', cellSize: 70, offsetX: 0, offsetY: 0, opacity: .25, snapTokens: false }, canvasSnapshot: null, createdAt: now, updatedAt: now })
+    const scene = SceneSchema.parse({ schemaVersion: SCENE_SCHEMA_VERSION, id: newId(), worldId, title: data.title, description: data.description || undefined, tags: data.tags, background: { ...(data.locationId ? { locationId: data.locationId } : {}), assetId: data.assetId, width: data.width, height: data.height }, grid: { enabled: false, type: 'square', cellSize: 70, offsetX: 0, offsetY: 0, opacity: .25, snapTokens: false }, canvasSnapshot: null, createdAt: now, updatedAt: now })
     const worldDir = await resolveWorldDir(worldId)
     await withWorldWriteLock(worldDir, () => atomicWriteJson(getSceneJsonPath(worldDir, scene.id), scene)); return scene
   }
@@ -30,7 +30,7 @@ export class FileSystemSceneRepository implements SceneRepository {
       const current = await this.read(worldDir, sceneId)
       if (!current) throw new Error(`Scene not found: ${sceneId}`)
       const data = UpdateSceneInputSchema.parse(input)
-      const next = SceneSchema.parse({ ...current, title: data.title, description: data.description || undefined, tags: data.tags, background: { locationId: data.locationId, assetId: data.assetId, width: data.width, height: data.height }, updatedAt: new Date().toISOString() })
+      const next = SceneSchema.parse({ ...current, title: data.title, description: data.description || undefined, tags: data.tags, background: { ...(data.locationId ? { locationId: data.locationId } : {}), assetId: data.assetId, width: data.width, height: data.height }, updatedAt: new Date().toISOString() })
       await atomicWriteJson(getSceneJsonPath(worldDir, sceneId), next); return next
     })
   }

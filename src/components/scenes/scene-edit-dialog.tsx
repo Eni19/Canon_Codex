@@ -6,12 +6,14 @@ import { useRouter } from 'next/navigation'
 import { MapPin, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { updateSceneAction } from '@/app/actions/scenes'
+import { ImageField } from '@/components/entities/entity-editor/image-field'
 import { Button } from '@/components/ui/button'
 import { CardPickerField } from '@/components/ui/card-picker'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import type { SceneSummary } from '@/domain/scenes/scene'
+import { cn } from '@/lib/utils'
 import type { SceneLocationOption } from './scene-types'
 
 interface SceneEditDialogProps {
@@ -21,13 +23,32 @@ interface SceneEditDialogProps {
   onBeforeSubmit?: () => Promise<boolean>
 }
 
+type ImageSourceMode = 'location' | 'custom'
+
 export function SceneEditDialog({ scene, locations, onClose, onBeforeSubmit }: SceneEditDialogProps) {
   const router = useRouter()
   const formId = useId()
   const titleInputRef = useRef<HTMLInputElement>(null)
+  const initialLocationId = scene.background.locationId ?? ''
+  const initialLocation = locations.find((l) => l.id === initialLocationId)
+  const initiallyUsesLocationAsset = Boolean(
+    initialLocation && initialLocation.assets.some((asset) => asset.id === scene.background.assetId),
+  )
+
   const [title, setTitle] = useState(scene.title)
-  const [locationId, setLocationId] = useState(scene.background.locationId)
-  const [assetId, setAssetId] = useState(scene.background.assetId)
+  const [locationId, setLocationId] = useState(initialLocationId)
+  const [imageSource, setImageSource] = useState<ImageSourceMode>(
+    initiallyUsesLocationAsset ? 'location' : 'custom',
+  )
+  const [locationAssetId, setLocationAssetId] = useState(
+    initiallyUsesLocationAsset
+      ? scene.background.assetId
+      : initialLocation?.coverAssetId ?? initialLocation?.assets[0]?.id ?? '',
+  )
+  const [customAssetId, setCustomAssetId] = useState(
+    initiallyUsesLocationAsset ? '' : scene.background.assetId,
+  )
+  const [uploading, setUploading] = useState(false)
   const [description, setDescription] = useState(scene.description ?? '')
   const [tagsText, setTagsText] = useState(scene.tags.join(', '))
   const [error, setError] = useState<string | null>(null)
@@ -48,27 +69,26 @@ export function SceneEditDialog({ scene, locations, onClose, onBeforeSubmit }: S
     [locations],
   )
 
-  const assets = useMemo(() => {
-    const currentAssets = locations.find((l) => l.id === locationId)?.assets ?? []
-    if (
-      locationId === scene.background.locationId
-      && scene.background.assetId
-      && !currentAssets.some((asset) => asset.id === scene.background.assetId)
-    ) {
-      return [{ id: scene.background.assetId, label: 'Imagem atual da cena' }, ...currentAssets]
-    }
-    return currentAssets
-  }, [locations, locationId, scene.background.locationId, scene.background.assetId])
+  const assets = useMemo(() => locations.find((l) => l.id === locationId)?.assets ?? [], [locations, locationId])
+  const hasLocationImages = Boolean(locationId) && assets.length > 0
+  const effectiveMode: ImageSourceMode = hasLocationImages ? imageSource : 'custom'
+  const effectiveAssetId = effectiveMode === 'location' ? locationAssetId : customAssetId
 
   const handleLocationChange = (nextLocationId: string) => {
     const nextLocation = locations.find((l) => l.id === nextLocationId)
     setLocationId(nextLocationId)
-    setAssetId(nextLocation?.coverAssetId ?? nextLocation?.assets[0]?.id ?? '')
+    if (nextLocation && nextLocation.assets.length > 0) {
+      setLocationAssetId(nextLocation.coverAssetId ?? nextLocation.assets[0]?.id ?? '')
+      if (!customAssetId) setImageSource('location')
+    } else {
+      setLocationAssetId('')
+      setImageSource('custom')
+    }
   }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (pending) return
+    if (pending || uploading) return
     setError(null)
     setPending(true)
     try {
@@ -82,7 +102,7 @@ export function SceneEditDialog({ scene, locations, onClose, onBeforeSubmit }: S
       const formData = new FormData()
       formData.set('title', title)
       formData.set('locationId', locationId)
-      formData.set('assetId', assetId)
+      formData.set('assetId', effectiveAssetId)
       formData.set('description', description)
       formData.set('tags', tagsText)
 
@@ -106,9 +126,9 @@ export function SceneEditDialog({ scene, locations, onClose, onBeforeSubmit }: S
   return createPortal(
     <div
       className="fixed inset-0 z-[1500] grid place-items-center bg-black/60 p-4 backdrop-blur-sm"
-      onMouseDown={() => { if (!pending) onClose() }}
+      onMouseDown={() => { if (!pending && !uploading) onClose() }}
       onKeyDown={(event) => {
-        if (event.key === 'Escape' && !pending) {
+        if (event.key === 'Escape' && !pending && !uploading) {
           event.stopPropagation()
           onClose()
         }
@@ -119,7 +139,7 @@ export function SceneEditDialog({ scene, locations, onClose, onBeforeSubmit }: S
         aria-modal="true"
         aria-label="Editar cena"
         onMouseDown={(event) => event.stopPropagation()}
-        className="w-full max-w-md border border-border bg-popover p-6 text-popover-foreground shadow-2xl"
+        className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto border border-border bg-popover p-6 text-popover-foreground shadow-2xl"
       >
         <header className="mb-5 flex items-start justify-between gap-4 border-b border-border pb-4">
           <div>
@@ -128,7 +148,7 @@ export function SceneEditDialog({ scene, locations, onClose, onBeforeSubmit }: S
           </div>
           <button
             type="button"
-            disabled={pending}
+            disabled={pending || uploading}
             onClick={onClose}
             aria-label="Fechar"
             className="grid size-8 place-items-center text-muted-foreground hover:text-primary disabled:opacity-50"
@@ -153,45 +173,85 @@ export function SceneEditDialog({ scene, locations, onClose, onBeforeSubmit }: S
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor={`${formId}-location`}>Local</Label>
+            <Label htmlFor={`${formId}-location`}>Local <span className="font-normal text-muted-foreground">(opcional)</span></Label>
             <CardPickerField
               id={`${formId}-location`}
               name="locationId"
+              clearable
               disabled={pending}
               value={locationId}
               onChange={handleLocationChange}
               items={locationItems}
               title="Escolher local"
-              placeholder="Escolha um local"
+              placeholder="Nenhum local (opcional)"
               searchPlaceholder="Buscar local por nome"
               emptyMessage="Nenhum local encontrado."
               fallbackIcon={<MapPin />}
             />
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor={`${formId}-asset`}>Imagem ou mapa</Label>
-            <select
-              key={locationId}
-              id={`${formId}-asset`}
+          {hasLocationImages && (
+            <div className="space-y-1.5">
+              <Label>Origem da imagem</Label>
+              <div className="grid grid-cols-2 gap-1 rounded-md border border-border bg-muted/40 p-1">
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => setImageSource('location')}
+                  className={cn(
+                    'rounded px-2.5 py-1.5 text-xs font-medium transition-colors',
+                    effectiveMode === 'location' ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  Imagem do local
+                </button>
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => setImageSource('custom')}
+                  className={cn(
+                    'rounded px-2.5 py-1.5 text-xs font-medium transition-colors',
+                    effectiveMode === 'custom' ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  Imagem própria
+                </button>
+              </div>
+            </div>
+          )}
+
+          {effectiveMode === 'location' ? (
+            <div className="space-y-1.5">
+              <Label htmlFor={`${formId}-asset`}>Imagem ou mapa do local</Label>
+              <select
+                key={locationId}
+                id={`${formId}-asset`}
+                name="assetId"
+                required
+                disabled={pending}
+                value={locationAssetId}
+                onChange={(event) => setLocationAssetId(event.target.value)}
+                className="h-9 w-full rounded-md border border-border bg-popover px-3 text-sm text-popover-foreground [color-scheme:dark]"
+              >
+                <option className="bg-popover text-popover-foreground" value="">Escolha uma imagem</option>
+                {assets.map((asset) => (
+                  <option className="bg-popover text-popover-foreground" key={asset.id} value={asset.id}>
+                    {asset.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : (
+            <ImageField
               name="assetId"
-              required
-              disabled={pending}
-              value={assetId}
-              onChange={(event) => setAssetId(event.target.value)}
-              className="h-9 w-full rounded-md border border-border bg-popover px-3 text-sm text-popover-foreground [color-scheme:dark]"
-            >
-              <option className="bg-popover text-popover-foreground" value="">Escolha uma imagem</option>
-              {assets.map((asset) => (
-                <option className="bg-popover text-popover-foreground" key={asset.id} value={asset.id}>
-                  {asset.label}
-                </option>
-              ))}
-            </select>
-            {locationId && assets.length === 0 && (
-              <p className="text-xs text-warning">Este local ainda não possui imagens.</p>
-            )}
-          </div>
+              label="Imagem da cena"
+              aspect="aspect-video"
+              initialAssetId={customAssetId || undefined}
+              onChange={(id) => setCustomAssetId(id ?? '')}
+              onUploadingChange={setUploading}
+              hint={locationId ? 'Com imagem própria, os pontos de interesse do local não aparecem nesta cena.' : 'PNG, JPEG, WebP ou GIF.'}
+            />
+          )}
 
           <div className="space-y-1.5">
             <Label htmlFor={`${formId}-description`}>Descrição</Label>
@@ -224,11 +284,11 @@ export function SceneEditDialog({ scene, locations, onClose, onBeforeSubmit }: S
           )}
 
           <div className="flex justify-end gap-2 border-t border-border pt-4">
-            <Button type="button" variant="outline" disabled={pending} onClick={onClose}>
+            <Button type="button" variant="outline" disabled={pending || uploading} onClick={onClose}>
               Cancelar
             </Button>
-            <Button type="submit" disabled={pending || !title.trim() || !locationId || !assetId || assets.length === 0}>
-              {pending ? 'Salvando...' : 'Salvar alterações'}
+            <Button type="submit" disabled={pending || uploading || !title.trim() || !effectiveAssetId}>
+              {pending ? 'Salvando...' : uploading ? 'Enviando imagem...' : 'Salvar alterações'}
             </Button>
           </div>
         </form>

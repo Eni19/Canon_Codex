@@ -72,6 +72,24 @@ describe('SqliteSceneRepository', () => {
 
     const reloaded = await repository.getScene(worldId, created.id)
     expect(reloaded).toEqual(updated)
+
+    const detached = await repository.updateScene(worldId, created.id, {
+      title: 'Taverna — Sem Local',
+      assetId: assetB,
+      width: 1920,
+      height: 1080,
+    })
+    expect(detached.background).toEqual({ assetId: assetB, width: 1920, height: 1080 })
+
+    const standalone = await repository.createScene(worldId, {
+      title: 'Estrada Deserta',
+      assetId: assetA,
+      width: 1200,
+      height: 800,
+    })
+    expect(standalone.background).toEqual({ assetId: assetA, width: 1200, height: 800 })
+    const duplicated = await repository.duplicateScene(worldId, standalone.id)
+    expect(duplicated.background).toEqual(standalone.background)
   })
 
   it('throws when updating a nonexistent scene or invalid input', async () => {

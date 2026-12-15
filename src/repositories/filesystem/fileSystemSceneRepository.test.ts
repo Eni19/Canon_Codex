@@ -18,6 +18,11 @@ describe('FileSystemSceneRepository', () => {
     expect(copy.canvasSnapshot).toEqual({ document: { token: 'one' } })
     expect(copy.grid.enabled).toBe(true)
     expect(await repository.listScenes(worldId)).toHaveLength(2)
+
+    const standalone = await repository.createScene(worldId, { title: 'Estrada', assetId, width: 1000, height: 700 })
+    expect(standalone.background).toEqual({ assetId, width: 1000, height: 700 })
+    const standaloneCopy = await repository.duplicateScene(worldId, standalone.id)
+    expect(standaloneCopy.background).toEqual(standalone.background)
   })
 
   it('updates scene metadata and background while preserving canvasSnapshot and grid', async () => {
